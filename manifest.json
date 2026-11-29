@@ -12,7 +12,7 @@
     "minimal-ui"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#000000",
+  "background_color": "#ffffff",
   "theme_color": "#000000",
   "lang": "en-IN",
   "dir": "ltr",
