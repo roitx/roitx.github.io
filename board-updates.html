@@ -30,10 +30,11 @@
   .bu-page svg{display:block}
 
   /* ---------- Top bar ---------- */
-  .bu-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+  .bu-top{position:sticky;top:0;z-index:30;
     padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
     background:var(--bu-bg2);border-bottom:1px solid var(--bu-line)}
   body.light .bu-top{background:#fff}
+  .bu-toprow{display:flex;align-items:center;gap:12px}
   .bu-iconbtn{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--bu-line);background:var(--bu-surface);
     color:var(--bu-text);display:grid;place-items:center;cursor:pointer;flex:none;text-decoration:none;padding:0}
   .bu-iconbtn svg{width:20px;height:20px}
@@ -55,19 +56,57 @@
   .bu-seg button svg{width:16px;height:16px}
   .bu-seg button.on{background:var(--bu-accent);color:#fff;box-shadow:0 4px 14px rgba(58,160,255,.35)}
 
-  /* ---------- Search + chips ---------- */
-  .bu-searchbox{position:relative;margin-bottom:12px}
+  /* ---------- Category strip (header me sticky) ---------- */
+  .bu-cats{display:flex;gap:8px;overflow-x:auto;margin:10px -14px 0;padding:2px 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .bu-cats::-webkit-scrollbar{display:none}
+  .bu-cat{--c:#64748b;flex:none;scroll-snap-align:center;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;
+    border:1px solid var(--bu-line);background:var(--bu-surface);color:var(--bu-text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+  .bu-cat i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-style:normal}
+  .bu-cat i svg{width:15px;height:15px}
+  .bu-cat em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:9px;background:rgba(128,128,128,.2)}
+  .bu-cat.zero{opacity:.5}
+  .bu-cat.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 45%,transparent);opacity:1}
+  .bu-cat.on i{background:rgba(255,255,255,.25)}
+  .bu-cat.on em{background:rgba(255,255,255,.28)}
+
+  /* ---------- Search + filter button ---------- */
+  .bu-searchrow{display:flex;gap:8px;margin-bottom:10px}
+  .bu-searchbox{position:relative;flex:1;min-width:0}
   .bu-searchbox svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--bu-muted);pointer-events:none}
   .bu-search{width:100%;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid var(--bu-line);background:var(--bu-surface);
     color:var(--bu-text);font:inherit;font-size:14px;outline:none}
-  .bu-filters{margin-bottom:6px}
-  .bu-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .bu-row::-webkit-scrollbar{display:none}
-  .bu-chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--bu-line);background:var(--bu-surface);
-    color:var(--bu-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
-  .bu-chip svg{width:15px;height:15px}
-  .bu-chip.on{background:var(--bu-accent);border-color:var(--bu-accent);color:#fff}
-  .bu-search:focus-visible,.bu-chip:focus-visible,.bu-open:focus-visible,.bu-iconbtn:focus-visible,.bu-act:focus-visible,.bu-seg button:focus-visible,.bu-bell:focus-visible{outline:2px solid var(--bu-accent);outline-offset:2px}
+  .bu-fbtn{position:relative;flex:none;height:46px;padding:0 14px;border-radius:14px;border:1px solid var(--bu-line);background:var(--bu-surface);color:var(--bu-text);
+    display:flex;align-items:center;gap:7px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .bu-fbtn svg{width:18px;height:18px}
+  .bu-fbtn.has{border-color:var(--bu-accent);color:var(--bu-accent)}
+  .bu-fbtn b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bu-accent);color:#fff;font-size:11px;display:grid;place-items:center}
+  .bu-active{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .bu-ach{display:inline-flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:999px;border:1px solid var(--bu-accent);background:color-mix(in srgb,var(--bu-accent) 14%,transparent);
+    color:var(--bu-accent);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+  .bu-ach svg{width:14px;height:14px}
+  .bu-clear{border:0;background:transparent;color:var(--bu-muted);font:inherit;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 4px}
+  .bu-search:focus-visible,.bu-open:focus-visible,.bu-iconbtn:focus-visible,.bu-act:focus-visible,.bu-seg button:focus-visible,.bu-bell:focus-visible,
+  .bu-cat:focus-visible,.bu-fbtn:focus-visible,.bu-ach:focus-visible,.bu-opt:focus-visible,.bu-sbtn:focus-visible{outline:2px solid var(--bu-accent);outline-offset:2px}
+
+  /* ---------- Filter bottom sheet ---------- */
+  .bu-sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .bu-sheet-bg.open{opacity:1;visibility:visible}
+  .bu-sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:560px;margin:0 auto;background:var(--bu-bg2);color:var(--bu-text);
+    border-radius:24px 24px 0 0;border:1px solid var(--bu-line);border-bottom:0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));
+    transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;box-shadow:0 -20px 50px rgba(0,0,0,.35)}
+  body.light .bu-sheet{background:#fff}
+  .bu-sheet.open{transform:none;visibility:visible}
+  .bu-grab{width:42px;height:5px;border-radius:3px;background:var(--bu-line);margin:0 auto 12px}
+  .bu-sh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .bu-sh-head h2{margin:0;font-size:18px;font-weight:800}
+  .bu-sh-lab{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--bu-muted);margin:16px 2px 8px}
+  .bu-seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bu-cls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bu-opt{padding:13px 8px;border-radius:14px;border:1px solid var(--bu-line);background:var(--bu-surface);color:var(--bu-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
+  .bu-opt.on{background:var(--bu-accent);border-color:var(--bu-accent);color:#fff;box-shadow:0 6px 16px rgba(58,160,255,.3)}
+  .bu-sh-foot{display:flex;gap:10px;margin-top:20px}
+  .bu-sbtn{flex:none;padding:14px 18px;border-radius:14px;border:1px solid var(--bu-line);background:transparent;color:var(--bu-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .bu-sbtn.pri{flex:1;background:var(--bu-accent);border-color:var(--bu-accent);color:#fff;font-weight:800}
 
   .bu-next{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;margin-bottom:12px;
     background:linear-gradient(135deg,rgba(255,183,3,.16),rgba(249,115,22,.08));border:1px solid rgba(255,183,3,.4);font-size:13px}
@@ -138,7 +177,7 @@
     transition:.25s;max-width:90vw;text-align:center}
   .bu-toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-reduced-motion:reduce){.bu-dot,.bu-skel,.bu-card{animation:none}.bu-toast{transition:none}}
-  @media (max-width:340px){.bu-act{width:34px}.bu-open{font-size:12px}}
+  @media (max-width:340px){.bu-fbtn span{display:none}.bu-act{width:34px}.bu-open{font-size:12px}}
 </style>
 </head>
 
@@ -146,6 +185,7 @@
 <div class="bu-page">
 
   <header class="bu-top">
+   <div class="bu-toprow">
     <a class="bu-iconbtn" href="index.html" aria-label="Home par wapas jaayein">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </a>
@@ -157,6 +197,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
       <span class="bu-badge" id="buSavedCount" hidden>0</span>
     </button>
+   </div>
+   <nav class="bu-cats" id="buCat" aria-label="Category chunein"></nav>
   </header>
 
   <main class="bu-wrap">
@@ -168,21 +210,32 @@
       <button type="button" role="tab" id="buTabSaved" aria-selected="false">Saved</button>
     </div>
 
-    <div class="bu-searchbox">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input class="bu-search" id="buSearch" type="search" placeholder="Search karein, jaise admit card" aria-label="Updates search karein">
+    <div class="bu-searchrow">
+      <div class="bu-searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="bu-search" id="buSearch" type="search" placeholder="Search karein, jaise admit card" aria-label="Updates search karein">
+      </div>
+      <button class="bu-fbtn" id="buFbtn" type="button" aria-haspopup="dialog" aria-label="Board aur class filter kholein">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+        <span>Filter</span><b id="buFcount" hidden>0</b>
+      </button>
     </div>
-
-    <div class="bu-filters" id="buFilters">
-      <div class="bu-row" id="buBoard" role="tablist" aria-label="Board"></div>
-      <div class="bu-row" id="buClass" aria-label="Class"></div>
-      <div class="bu-row" id="buCat" aria-label="Category"></div>
-    </div>
+    <div class="bu-active" id="buActive" hidden></div>
 
     <div id="buList"><div class="bu-skel"></div><div class="bu-skel"></div></div>
 
     <p class="bu-note">Ye jaankari official websites aur bharosemand news sources se li gayi hai. Final confirmation ke liye hamesha Official Link kholkar dekhein.</p>
   </main>
+
+<div class="bu-sheet-bg" id="buSheetBg"></div>
+<section class="bu-sheet" id="buSheet" role="dialog" aria-modal="true" aria-labelledby="buSheetT" aria-hidden="true">
+  <div class="bu-grab"></div>
+  <div class="bu-sh-head"><h2 id="buSheetT">Filter</h2>
+    <button class="bu-iconbtn" id="buSheetX" type="button" aria-label="Band karein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="bu-sh-lab">Board</div><div class="bu-seg3" id="buShBoard"></div>
+  <div class="bu-sh-lab">Class</div><div class="bu-cls" id="buShClass"></div>
+  <div class="bu-sh-foot"><button class="bu-sbtn" id="buShReset" type="button">Reset</button><button class="bu-sbtn pri" id="buShApply" type="button">Updates dekhein</button></div>
+</section>
 </div>
 <div class="bu-toast" id="buToast" role="status" aria-live="polite"></div>
 
@@ -257,28 +310,75 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ============ FILTER BARS ============ */
-function chips(el, list, key) {
-  el.innerHTML = list.map(([v, label, ic]) =>
-    `<button class="bu-chip ${f[key] === v ? 'on' : ''}" data-v="${v}" role="tab" aria-selected="${f[key] === v}">${ic || ''}${label}</button>`).join('');
-  el.onclick = e => {
-    const b = e.target.closest('.bu-chip'); if (!b) return;
-    f[key] = b.dataset.v; save('bu_filters', f); drawBars(); drawList();
-  };
+/* ============ FILTERS (category strip + filter sheet) ============ */
+const matchQ = i => { const t = q.trim().toLowerCase(); return !t || (i.title + ' ' + (CATS[i.category] || {}).label + ' ' + i.board).toLowerCase().includes(t); };
+const matchBC = i => (f.board === 'ALL' || i.board === f.board) && (f.cls === 'ALL' || !i.class || String(i.class) === f.cls);
+const activeCount = () => (f.board !== 'ALL') + (f.cls !== 'ALL');
+const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+function drawCats() {
+  const base = items.filter(i => matchBC(i) && matchQ(i));
+  const count = c => c === 'ALL' ? base.length : base.filter(i => i.category === c).length;
+  const list = [['ALL', 'Sab', ICON.all, '#2f80ed'], ...Object.entries(CATS).map(([k, c]) => [k, c.label, ICON[k], c.color])];
+  $('buCat').innerHTML = list.map(([k, label, ic, col]) => {
+    const n = count(k), on = f.cat === k;
+    return `<button type="button" class="bu-cat ${on ? 'on' : ''} ${n === 0 && !on ? 'zero' : ''}" style="--c:${col}" data-c="${k}" aria-pressed="${on}"><i>${ic}</i>${label}<em>${n}</em></button>`;
+  }).join('');
 }
-function drawBars() {
-  chips($('buBoard'), [['ALL','Sab'],['BSEB','BSEB'],['CBSE','CBSE']], 'board');
-  chips($('buClass'), [['ALL','Sab class'],['9','Class 9'],['10','Class 10'],['11','Class 11'],['12','Class 12']], 'cls');
-  chips($('buCat'), [['ALL','Sab',ICON.all], ...Object.entries(CATS).map(([k, c]) => [k, c.label, ICON[k]])], 'cat');
+function drawActive() {
+  const chips = [];
+  if (f.board !== 'ALL') chips.push(`<button type="button" class="bu-ach" data-k="board" aria-label="${f.board} filter hataein">${esc(f.board)}${X_ICON}</button>`);
+  if (f.cls !== 'ALL') chips.push(`<button type="button" class="bu-ach" data-k="cls" aria-label="Class ${esc(f.cls)} filter hataein">Class ${esc(f.cls)}${X_ICON}</button>`);
+  const box = $('buActive');
+  box.hidden = view !== 'all' || !chips.length;
+  box.innerHTML = chips.join('') + (chips.length > 1 ? '<button type="button" class="bu-clear" data-k="all">Sab hatayein</button>' : '');
+  const n = activeCount(), fc = $('buFcount');
+  fc.hidden = !n; fc.textContent = n; $('buFbtn').classList.toggle('has', n > 0);
+}
+function drawSheet() {
+  const opt = (key, v, label) => `<button type="button" class="bu-opt ${f[key] === v ? 'on' : ''}" data-key="${key}" data-v="${v}" aria-pressed="${f[key] === v}">${label}</button>`;
+  $('buShBoard').innerHTML = opt('board', 'ALL', 'Sab') + opt('board', 'BSEB', 'BSEB') + opt('board', 'CBSE', 'CBSE');
+  $('buShClass').innerHTML = opt('cls', 'ALL', 'Sab class') + ['9', '10', '11', '12'].map(c => opt('cls', c, 'Class ' + c)).join('');
+  const n = items.filter(i => matchBC(i) && (f.cat === 'ALL' || i.category === f.cat) && matchQ(i)).length;
+  $('buShApply').textContent = n + ' update' + (n === 1 ? '' : 's') + ' dekhein';
 }
 function drawTabs() {
   const all = view === 'all';
   $('buTabAll').classList.toggle('on', all);   $('buTabAll').setAttribute('aria-selected', all);
   $('buTabSaved').classList.toggle('on', !all); $('buTabSaved').setAttribute('aria-selected', !all);
   $('buTabSaved').textContent = 'Saved' + (saved.length ? ' (' + saved.length + ')' : '');
-  $('buFilters').hidden = !all;
+  $('buCat').hidden = !all; $('buFbtn').hidden = !all;
   const c = $('buSavedCount'); c.hidden = !saved.length; c.textContent = saved.length;
 }
+function drawFilters() { drawTabs(); drawCats(); drawActive(); drawSheet(); }
+function setF(key, v) { f[key] = v; save('bu_filters', f); drawFilters(); drawList(); }
+
+let lastFocus = null;
+function openSheet() {
+  lastFocus = document.activeElement; drawSheet();
+  $('buSheetBg').classList.add('open'); $('buSheet').classList.add('open'); $('buSheet').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden'; setTimeout(() => $('buShApply').focus(), 50);
+}
+function closeSheet() {
+  $('buSheetBg').classList.remove('open'); $('buSheet').classList.remove('open'); $('buSheet').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$('buCat').addEventListener('click', e => {
+  const b = e.target.closest('.bu-cat'); if (!b) return;
+  setF('cat', b.dataset.c);
+  const sel = $('buCat').querySelector('.on');
+  if (sel && sel.scrollIntoView) { try { sel.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+});
+$('buFbtn').onclick = openSheet;
+$('buSheetBg').onclick = closeSheet; $('buSheetX').onclick = closeSheet; $('buShApply').onclick = closeSheet;
+$('buShReset').onclick = () => { f.board = 'ALL'; f.cls = 'ALL'; save('bu_filters', f); drawFilters(); drawList(); };
+$('buSheet').addEventListener('click', e => { const b = e.target.closest('.bu-opt'); if (b) setF(b.dataset.key, b.dataset.v); });
+$('buActive').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k === 'all') { f.board = 'ALL'; f.cls = 'ALL'; save('bu_filters', f); drawFilters(); drawList(); }
+  else setF(b.dataset.k, 'ALL');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('buSheet').classList.contains('open')) closeSheet(); });
 
 /* ============ CARD ============ */
 function card(it) {
@@ -330,9 +430,8 @@ function groupName(iso) {
   return 'Pehle ke updates';
 }
 function drawList() {
-  drawTabs();
-  const t = q.trim().toLowerCase();
-  const match = i => !t || (i.title + ' ' + (CATS[i.category] || {}).label + ' ' + i.board).toLowerCase().includes(t);
+  drawFilters();
+  const match = matchQ;
   let rows;
   if (view === 'saved') {
     rows = saved.map(s => items.find(i => keyOf(i) === keyOf(s)) || s).filter(match);
@@ -341,10 +440,7 @@ function drawList() {
       return;
     }
   } else {
-    rows = items.filter(i =>
-      (f.board === 'ALL' || i.board === f.board) &&
-      (f.cls === 'ALL' || !i.class || String(i.class) === f.cls) &&
-      (f.cat === 'ALL' || i.category === f.cat) && match(i))
+    rows = items.filter(i => matchBC(i) && (f.cat === 'ALL' || i.category === f.cat) && match(i))
       .sort((a, b) => (!!b.is_pinned - !!a.is_pinned) || (new Date(b.published_at) - new Date(a.published_at)));
     if (!rows.length) {
       $('buList').innerHTML = `<div class="bu-empty">${ICON.all}<br>Is filter me abhi koi update nahi hai.<br>Filter badal kar dekhein, naya update aate hi yahan dikhega.</div>`;
@@ -417,7 +513,7 @@ function setChecked(ok) {
   $('buChecked').textContent = ok ? 'Live · abhi update kiya gaya' : 'Offline · saved data dikh raha hai';
 }
 async function init() {
-  drawBars(); drawNext(); drawTabs();
+  drawNext(); drawFilters();
   // supabase.js defer hai, thoda intezaar
   for (let i = 0; i < 20 && !window.supabaseClient; i++) await new Promise(r => setTimeout(r, 150));
   const sb = window.supabaseClient;
