@@ -33,6 +33,9 @@ jobs:
 
       - name: Keep schedule alive
         if: always()
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow enable "Board Updates Scraper" --repo ${{ github.repository }}
+        run: |
+          f=$(echo "${{ github.workflow_ref }}" | sed 's|.*/workflows/||; s|@.*||')
+          gh workflow enable "$f" --repo ${{ github.repository }}
