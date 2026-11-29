@@ -6,13 +6,20 @@
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#000000",
   "theme_color": "#000000",
   "lang": "en-IN",
   "dir": "ltr",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "share_target": {
     "action": "/solver.html",
     "method": "GET",
@@ -20,75 +27,82 @@
       "title": "name",
       "text": "text",
       "url": "url"
-    }
+    },
+    "enctype": "application/x-www-form-urlencoded"
   },
   "icons": [
     {
-      "src": "icon-512.png",
+      "src": "pwa-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "pwa-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "pwa-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "screenshots": [
     {
       "src": "mobile-1.png",
-      "sizes": "1080x2400",
+      "sizes": "720x1520",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Roitx Mobile Dashboard - Home"
     },
     {
       "src": "mobile-2.png",
-      "sizes": "1080x2400",
+      "sizes": "720x1520",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Roitx Mobile - Ask Chat"
     },
     {
       "src": "mobile-3.png",
-      "sizes": "1080x2400",
+      "sizes": "720x1520",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Roitx Mobile - Calendar"
     },
     {
       "src": "mobile-4.png",
-      "sizes": "1080x2400",
+      "sizes": "720x1520",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Roitx Mobile - Study Timer"
     },
     {
       "src": "desktop-1.png",
-      "sizes": "2400x1080",
+      "sizes": "1520x720",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Roitx Desktop Hub - Main Board"
     },
     {
       "src": "desktop-2.png",
-      "sizes": "2400x1080",
+      "sizes": "1520x720",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Roitx Desktop - Study Timer"
     },
     {
       "src": "desktop-3.png",
-      "sizes": "2400x1080",
+      "sizes": "1520x720",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Roitx Desktop - Ask chat Ai"
     },
     {
       "src": "desktop-4.png",
-      "sizes": "2400x1080",
+      "sizes": "1520x720",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Roitx Desktop - study Timer"
@@ -96,28 +110,65 @@
   ],
   "shortcuts": [
     {
+      "name": "Board Updates",
+      "short_name": "Updates",
+      "description": "BSEB aur CBSE ke date sheet, admit card, result",
+      "url": "/board-updates.html",
+      "icons": [
+        {
+          "src": "board.png",
+          "sizes": "256x256",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Study Timer",
       "short_name": "Timer",
       "url": "/study-timer.html",
-      "icons": [{ "src": "study.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "study.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Notes",
       "short_name": "Notes",
       "url": "/view.html",
-      "icons": [{ "src": "notes.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "notes.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Reference Book",
       "short_name": "Books",
       "url": "/refbook.html",
-      "icons": [{ "src": "books.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "books.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Calendar",
       "short_name": "Calendar",
       "url": "/calendar.html",
-      "icons": [{ "src": "calendar.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "calendar.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "prefer_related_applications": false,
