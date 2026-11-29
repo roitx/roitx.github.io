@@ -15,66 +15,130 @@
 <script defer src="supabase.js"></script>
 
 <style>
-  /* Sirf is page ke liye (bu- prefix), baaki theme style.css ke variables se */
-  .bu-page{min-height:100vh;margin:0;background:linear-gradient(180deg,var(--bg-dark-2),var(--bg-dark-1) 60%);color:var(--text);
-    padding:0 0 calc(32px + env(safe-area-inset-bottom,0px));}
-  .bu-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
-    padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;
-    background:var(--bg-dark-2);border-bottom:1px solid var(--glass-border);}
+  /* Sirf is page ke liye (bu- prefix). Colors style.css ke variables se aate hain, fallback ke saath. */
+  .bu-page{
+    --bu-bg1:#0b1220; --bu-bg2:#0f1b33;
+    --bu-text:#e8eefc; --bu-muted:#93a1bd;
+    --bu-surface:rgba(255,255,255,.07); --bu-line:rgba(255,255,255,.13);
+    --bu-accent:var(--accent,#2f80ed);
+    min-height:100vh;margin:0;background:linear-gradient(180deg,var(--bu-bg2),var(--bu-bg1) 60%);color:var(--bu-text);
+    padding:0 0 calc(40px + env(safe-area-inset-bottom,0px));
+  }
+  body.light .bu-page{--bu-bg1:#f3f6fc;--bu-bg2:#e8eefa;--bu-text:#0f1b33;--bu-muted:#5b6b86;--bu-surface:#ffffff;--bu-line:rgba(15,27,51,.11)}
+  .bu-page *{box-sizing:border-box}
+  .bu-page [hidden]{display:none !important}
+  .bu-page svg{display:block}
+
+  /* ---------- Top bar ---------- */
+  .bu-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+    background:var(--bu-bg2);border-bottom:1px solid var(--bu-line)}
   body.light .bu-top{background:#fff}
-  .bu-back{width:38px;height:38px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass);
-    color:var(--text);display:grid;place-items:center;cursor:pointer;flex:none;text-decoration:none}
-  .bu-back svg,.bu-ic svg{width:20px;height:20px;display:block}
+  .bu-iconbtn{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--bu-line);background:var(--bu-surface);
+    color:var(--bu-text);display:grid;place-items:center;cursor:pointer;flex:none;text-decoration:none;padding:0}
+  .bu-iconbtn svg{width:20px;height:20px}
+  .bu-titles{flex:1;min-width:0}
   .bu-title{font-size:18px;font-weight:800;margin:0;line-height:1.2}
-  .bu-live{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
-  .bu-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:bu-pulse 2s infinite}
+  .bu-live{font-size:12px;color:var(--bu-muted);display:flex;align-items:center;gap:6px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bu-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:bu-pulse 2s infinite}
   .bu-dot.off{background:#f59e0b;animation:none}
   @keyframes bu-pulse{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-  @media (prefers-reduced-motion:reduce){.bu-dot{animation:none}}
+  .bu-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;
+    font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1}
 
-  .bu-wrap{max-width:720px;margin:0 auto;padding:16px}
-  .bu-page [hidden]{display:none !important}
-  .bu-next{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;margin-bottom:14px;
-    background:linear-gradient(135deg,rgba(255,183,3,.16),rgba(249,115,22,.08));border:1px solid rgba(255,183,3,.4);font-size:13px}
-  .bu-next b{color:#f59e0b}
-  body.light .bu-next b{color:#b45309}
+  .bu-wrap{max-width:720px;margin:0 auto;padding:14px 14px 0}
 
-  .bu-search{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--glass-border);
-    background:var(--glass);color:var(--text);font:inherit;font-size:14px;margin-bottom:12px;outline:none}
-  .bu-search:focus-visible,.bu-chip:focus-visible,.bu-open:focus-visible,.bu-bell:focus-visible,.bu-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* ---------- Segmented tabs ---------- */
+  .bu-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bu-surface);border:1px solid var(--bu-line);margin-bottom:12px}
+  .bu-seg button{border:0;background:transparent;color:var(--bu-muted);font:inherit;font-size:14px;font-weight:700;padding:10px;border-radius:10px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:7px}
+  .bu-seg button svg{width:16px;height:16px}
+  .bu-seg button.on{background:var(--bu-accent);color:#fff;box-shadow:0 4px 14px rgba(58,160,255,.35)}
 
-  .bu-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+  /* ---------- Search + chips ---------- */
+  .bu-searchbox{position:relative;margin-bottom:12px}
+  .bu-searchbox svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--bu-muted);pointer-events:none}
+  .bu-search{width:100%;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid var(--bu-line);background:var(--bu-surface);
+    color:var(--bu-text);font:inherit;font-size:14px;outline:none}
+  .bu-filters{margin-bottom:6px}
+  .bu-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .bu-row::-webkit-scrollbar{display:none}
-  .bu-chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--glass-border);background:var(--glass);
-    color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .bu-chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--bu-line);background:var(--bu-surface);
+    color:var(--bu-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
   .bu-chip svg{width:15px;height:15px}
-  .bu-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bu-chip.on{background:var(--bu-accent);border-color:var(--bu-accent);color:#fff}
+  .bu-search:focus-visible,.bu-chip:focus-visible,.bu-open:focus-visible,.bu-iconbtn:focus-visible,.bu-act:focus-visible,.bu-seg button:focus-visible,.bu-bell:focus-visible{outline:2px solid var(--bu-accent);outline-offset:2px}
 
-  .bu-label{font-size:12px;color:var(--muted);margin:14px 2px 8px;font-weight:700}
-  .bu-card{display:flex;gap:12px;padding:14px;border-radius:16px;margin-bottom:10px;
-    background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(8px)}
-  .bu-card.pin{border-color:rgba(255,183,3,.7);box-shadow:0 0 0 1px rgba(255,183,3,.25),0 8px 24px rgba(255,183,3,.12)}
-  .bu-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
-  .bu-body{min-width:0;flex:1}
-  .bu-h{font-size:15px;font-weight:700;line-height:1.35;margin:0 0 6px}
-  .bu-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
-  .bu-tag{padding:2px 8px;border-radius:6px;font-weight:700;font-size:11px;background:rgba(58,160,255,.18);color:var(--accent)}
-  .bu-new{background:#ef4444;color:#fff}
-  .bu-ok{display:inline-flex;align-items:center;gap:3px;color:#22c55e;font-weight:700}
-  .bu-ok svg{width:13px;height:13px}
-  .bu-acts{display:flex;gap:8px;margin-top:10px;align-items:center}
-  .bu-open{padding:8px 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;text-decoration:none}
-  .bu-bell{width:36px;height:36px;border-radius:10px;border:1px solid var(--glass-border);background:transparent;color:var(--muted);
-    display:grid;place-items:center;cursor:pointer}
+  .bu-next{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;margin-bottom:12px;
+    background:linear-gradient(135deg,rgba(255,183,3,.16),rgba(249,115,22,.08));border:1px solid rgba(255,183,3,.4);font-size:13px}
+  .bu-next b{color:#f59e0b} body.light .bu-next b{color:#b45309}
+  .bu-demo{font-size:12px;padding:9px 12px;border-radius:12px;margin-bottom:12px;background:rgba(245,158,11,.14);border:1px dashed #f59e0b}
+
+  .bu-group{display:flex;align-items:center;gap:10px;margin:18px 2px 10px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--bu-muted)}
+  .bu-group::after{content:"";flex:1;height:1px;background:var(--bu-line)}
+  .bu-group:first-child{margin-top:8px}
+
+  /* ---------- Card ---------- */
+  .bu-card{--c:#94a3b8;border-radius:20px;margin-bottom:16px;overflow:hidden;background:var(--bu-surface);border:1px solid var(--bu-line);
+    box-shadow:0 10px 30px rgba(0,0,0,.18);animation:bu-in .35s ease both}
+  body.light .bu-card{box-shadow:0 8px 24px rgba(15,27,51,.08)}
+  @keyframes bu-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .bu-card.pin{border-color:rgba(255,183,3,.7);box-shadow:0 0 0 1px rgba(255,183,3,.25),0 10px 28px rgba(255,183,3,.14)}
+
+  .bu-vis{position:relative;height:142px;padding:12px 12px;color:#fff;overflow:hidden;
+    background:var(--c);background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 40%,#0b1220))}
+  .bu-vis::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.28),transparent 55%)}
+  .bu-vis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .bu-vis.has-img{height:184px}
+  .bu-vis.has-img::before{z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.05) 42%,rgba(0,0,0,.65))}
+  .bu-vis.has-img .bu-mark{display:none}
+  .bu-vtop,.bu-bell,.bu-vic{z-index:2}
+  .bu-mark{position:absolute;right:-6px;bottom:-14px;font-size:76px;font-weight:900;letter-spacing:-.03em;line-height:1;opacity:.16;user-select:none;pointer-events:none}
+  .bu-vic{position:absolute;left:14px;bottom:14px;width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.22);
+    border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);display:grid;place-items:center}
+  .bu-vic svg{width:28px;height:28px}
+  .bu-vtop{position:relative;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-right:44px}
+  .bu-pill{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(0,0,0,.28);backdrop-filter:blur(4px);white-space:nowrap}
+  .bu-pill.new{background:#ef4444}
+  .bu-pill.pinp{background:#f59e0b;color:#1a1200}
+  .bu-bell{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;
+    display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px);padding:0}
   .bu-bell svg{width:17px;height:17px}
-  .bu-bell.on{color:#f59e0b;border-color:#f59e0b}
+  .bu-bell.off{opacity:.6}
 
-  .bu-empty{text-align:center;color:var(--muted);padding:36px 12px;font-size:14px}
-  .bu-skel{height:92px;border-radius:16px;margin-bottom:10px;background:linear-gradient(90deg,var(--glass),rgba(255,255,255,.18),var(--glass));
+  .bu-cbody{padding:14px 14px 12px}
+  .bu-h{font-size:16px;font-weight:800;line-height:1.4;margin:0 0 10px;word-break:break-word}
+  .bu-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--bu-muted);margin-bottom:12px}
+  .bu-meta span{display:inline-flex;align-items:center;gap:5px}
+  .bu-meta svg{width:14px;height:14px}
+  .bu-ok{color:#22c55e;font-weight:700}
+  .bu-src{color:var(--bu-accent);font-weight:700}
+
+  .bu-foot{display:flex;align-items:center;gap:8px}
+  .bu-open{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 12px;border-radius:12px;
+    background:var(--bu-accent);color:#fff;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;
+    box-shadow:0 6px 16px rgba(58,160,255,.3)}
+  .bu-open svg{width:16px;height:16px;flex:none}
+  .bu-acts{display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--bu-surface);border:1px solid var(--bu-line)}
+    .bu-act{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--bu-muted);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s}
+  .bu-act:active{transform:scale(.88)}
+  .bu-act svg{width:19px;height:19px}
+  .bu-act.wa{color:#25d366}
+  .bu-act.saved{color:#f59e0b}
+
+  /* ---------- States ---------- */
+  .bu-empty{text-align:center;color:var(--bu-muted);padding:44px 16px;font-size:14px;line-height:1.6}
+  .bu-empty svg{width:44px;height:44px;margin:0 auto 12px;opacity:.6}
+  .bu-skel{height:230px;border-radius:20px;margin-bottom:16px;background:linear-gradient(90deg,var(--bu-surface),rgba(255,255,255,.16),var(--bu-surface));
     background-size:200% 100%;animation:bu-sh 1.2s infinite}
   @keyframes bu-sh{to{background-position:-200% 0}}
-  .bu-demo{font-size:12px;padding:8px 12px;border-radius:10px;margin-bottom:12px;background:rgba(245,158,11,.14);border:1px dashed #f59e0b}
-  .bu-note{font-size:12px;color:var(--muted);text-align:center;margin-top:22px;line-height:1.6}
+  .bu-note{font-size:12px;color:var(--bu-muted);text-align:center;margin:22px 8px 0;line-height:1.6}
+  .bu-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;
+    background:#111827;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);
+    transition:.25s;max-width:90vw;text-align:center}
+  .bu-toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){.bu-dot,.bu-skel,.bu-card{animation:none}.bu-toast{transition:none}}
+  @media (max-width:340px){.bu-act{width:34px}.bu-open{font-size:12px}}
 </style>
 </head>
 
@@ -82,55 +146,79 @@
 <div class="bu-page">
 
   <header class="bu-top">
-    <a class="bu-back" href="index.html" aria-label="Home par wapas jaayein">
+    <a class="bu-iconbtn" href="index.html" aria-label="Home par wapas jaayein">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </a>
-    <div>
+    <div class="bu-titles">
       <h1 class="bu-title">Board Updates</h1>
       <div class="bu-live"><span class="bu-dot" id="buDot"></span><span id="buChecked">Load ho raha hai…</span></div>
     </div>
+    <button class="bu-iconbtn" id="buSavedBtn" type="button" aria-label="Saved updates dekhein">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span class="bu-badge" id="buSavedCount" hidden>0</span>
+    </button>
   </header>
 
   <main class="bu-wrap">
     <div class="bu-next" id="buNext" hidden></div>
     <div class="bu-demo" id="buDemo" hidden>Abhi koi asli update nahi aaya, isliye ye <b>demo</b> cards hain. Pehli asli update aate hi ye hat jaayenge.</div>
 
-    <input class="bu-search" id="buSearch" type="search" placeholder="Search karein, jaise admit card" aria-label="Updates search karein">
+    <div class="bu-seg" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="buTabAll" class="on" aria-selected="true">Latest</button>
+      <button type="button" role="tab" id="buTabSaved" aria-selected="false">Saved</button>
+    </div>
 
-    <div class="bu-row" id="buBoard" role="tablist" aria-label="Board"></div>
-    <div class="bu-row" id="buClass" aria-label="Class"></div>
-    <div class="bu-row" id="buCat" aria-label="Category"></div>
+    <div class="bu-searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="bu-search" id="buSearch" type="search" placeholder="Search karein, jaise admit card" aria-label="Updates search karein">
+    </div>
 
-    <div id="buList"><div class="bu-skel"></div><div class="bu-skel"></div><div class="bu-skel"></div></div>
+    <div class="bu-filters" id="buFilters">
+      <div class="bu-row" id="buBoard" role="tablist" aria-label="Board"></div>
+      <div class="bu-row" id="buClass" aria-label="Class"></div>
+      <div class="bu-row" id="buCat" aria-label="Category"></div>
+    </div>
 
-    <p class="bu-note">Ye jaankari official websites se li gayi hai. Final confirmation ke liye hamesha Official Link kholkar dekhein.</p>
+    <div id="buList"><div class="bu-skel"></div><div class="bu-skel"></div></div>
+
+    <p class="bu-note">Ye jaankari official websites aur bharosemand news sources se li gayi hai. Final confirmation ke liye hamesha Official Link kholkar dekhein.</p>
   </main>
 </div>
+<div class="bu-toast" id="buToast" role="status" aria-live="polite"></div>
 
 <script>
-/* ============ ICONS (sab SVG, Lucide style) ============ */
+/* ============ ICONS ============ */
+const S = (p, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
 const ICON = {
-  date:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-  admit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><line x1="13" y1="5" x2="13" y2="19" stroke-dasharray="2 2"/></svg>',
-  result:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0z"/></svg>',
-  syllabus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
-  other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
-  all:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>',
-  bell:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+  date:  S('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+  admit: S('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><line x1="13" y1="5" x2="13" y2="19" stroke-dasharray="2 2"/>'),
+  result:S('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0z"/>'),
+  syllabus:S('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'),
+  other: S('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'),
+  all:   S('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'),
+  bell:  S('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'),
+  bellOff: S('<path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.9 17.9 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/>'),
+  check: S('<polyline points="20 6 9 17 4 12"/>', 3),
+  clock: S('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
+  link:  S('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'),
+  news:  S('<path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8z"/>'),
+  share: S('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>'),
+  mark:  S('<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
+  markOn:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  wa:    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>'
 };
 ICON.model = ICON.syllabus; ICON.form = ICON.other;
 const CATS = {
-  date:     { label: 'Date Sheet',  color: '#38bdf8' },
+  date:     { label: 'Date Sheet',  color: '#0ea5e9' },
   admit:    { label: 'Admit Card',  color: '#f59e0b' },
-  result:   { label: 'Result',      color: '#22c55e' },
-  syllabus: { label: 'Syllabus',    color: '#a78bfa' },
+  result:   { label: 'Result',      color: '#16a34a' },
+  syllabus: { label: 'Syllabus',    color: '#8b5cf6' },
   model:    { label: 'Model Paper', color: '#ec4899' },
   form:     { label: 'Form',        color: '#14b8a6' },
-  other:    { label: 'Other',       color: '#94a3b8' }
+  other:    { label: 'Other',       color: '#64748b' }
 };
 
-/* ============ DEMO DATA (jab tak table nahi banta) ============ */
+/* ============ DEMO DATA ============ */
 const H = 3600e3, now = Date.now();
 const DEMO = [
   { id:'d1', board:'BSEB',  class:'12', category:'admit',    title:'Demo: BSEB Class 12 Admit Card', source_url:'https://secondary.biharboardonline.com/', published_at:new Date(now-2*H).toISOString(), is_pinned:true },
@@ -140,17 +228,20 @@ const DEMO = [
 ];
 const EXAM_DATES = [ /* { board:'BSEB', class:'12', label:'BSEB 12th exam', date:'2027-02-01' } -- asli date daalein */ ];
 
-/* ============ STATE ============ */
+/* ============ HELPERS / STATE ============ */
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const keyOf = it => it.source_url || String(it.id);
 
 let items = [];
 let isDemo = false;
+let view = 'all';                                   // 'all' | 'saved'
 const f = load('bu_filters', { board:'ALL', cls:'ALL', cat:'ALL' });
 let q = '';
-let muted = load('bu_muted', []); // jin categories ka alert band hai
+let muted = load('bu_muted', []);                    // jin categories ka alert band hai
+let saved = load('bu_saved_items', []);              // poora item save hota hai, taaki auto-delete ke baad bhi dikhe
 
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
@@ -158,9 +249,16 @@ function ago(iso) {
   if (m < 1440) return Math.round(m / 60) + ' ghante pehle';
   return Math.round(m / 1440) + ' din pehle';
 }
+const fmtDate = iso => new Date(iso).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+const isSaved = it => saved.some(s => keyOf(s) === keyOf(it));
+let toastT;
+function toast(msg) {
+  const t = $('buToast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
 
 /* ============ FILTER BARS ============ */
-function chips(el, list, key, extra) {
+function chips(el, list, key) {
   el.innerHTML = list.map(([v, label, ic]) =>
     `<button class="bu-chip ${f[key] === v ? 'on' : ''}" data-v="${v}" role="tab" aria-selected="${f[key] === v}">${ic || ''}${label}</button>`).join('');
   el.onclick = e => {
@@ -173,54 +271,136 @@ function drawBars() {
   chips($('buClass'), [['ALL','Sab class'],['9','Class 9'],['10','Class 10'],['11','Class 11'],['12','Class 12']], 'cls');
   chips($('buCat'), [['ALL','Sab',ICON.all], ...Object.entries(CATS).map(([k, c]) => [k, c.label, ICON[k]])], 'cat');
 }
+function drawTabs() {
+  const all = view === 'all';
+  $('buTabAll').classList.toggle('on', all);   $('buTabAll').setAttribute('aria-selected', all);
+  $('buTabSaved').classList.toggle('on', !all); $('buTabSaved').setAttribute('aria-selected', !all);
+  $('buTabSaved').textContent = 'Saved' + (saved.length ? ' (' + saved.length + ')' : '');
+  $('buFilters').hidden = !all;
+  const c = $('buSavedCount'); c.hidden = !saved.length; c.textContent = saved.length;
+}
 
-/* ============ LIST ============ */
+/* ============ CARD ============ */
 function card(it) {
   const c = CATS[it.category] || CATS.other;
   const fresh = Date.now() - new Date(it.published_at) < 24 * 3600e3;
   const m = muted.includes(it.category);
-  return `<article class="bu-card ${it.is_pinned ? 'pin' : ''}">
-    <div class="bu-ic" style="background:${c.color}22;color:${c.color}">${ICON[it.category] || ICON.other}</div>
-    <div class="bu-body">
+  const sv = isSaved(it);
+  const news = it.is_official === false;
+  const k = esc(keyOf(it));
+  const cls = it.class ? 'Class ' + esc(it.class) : 'Sab class';
+  return `<article class="bu-card ${it.is_pinned ? 'pin' : ''}" style="--c:${c.color}" data-k="${k}">
+    <div class="bu-vis ${it.image_url ? 'has-img' : ''}">
+      ${it.image_url ? `<img src="${esc(it.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-img');this.remove()">` : ''}
+      <span class="bu-mark" aria-hidden="true">${esc(it.board)}</span>
+      <div class="bu-vtop">
+        ${it.is_pinned ? '<span class="bu-pill pinp">PINNED</span>' : ''}
+        ${fresh ? '<span class="bu-pill new">NEW</span>' : ''}
+        <span class="bu-pill">${esc(it.board)} · ${cls}</span>
+        <span class="bu-pill">${esc(c.label)}</span>
+      </div>
+      <button class="bu-bell ${m ? 'off' : ''}" data-act="bell" data-cat="${esc(it.category)}" type="button"
+        aria-label="${esc(c.label)} ka alert ${m ? 'on' : 'off'} karein" title="${esc(c.label)} alerts">${m ? ICON.bellOff : ICON.bell}</button>
+      <div class="bu-vic">${ICON[it.category] || ICON.other}</div>
+    </div>
+    <div class="bu-cbody">
       <h3 class="bu-h">${esc(it.title)}</h3>
       <div class="bu-meta">
-        ${fresh ? '<span class="bu-tag bu-new">NEW</span>' : ''}
-        <span class="bu-tag">${esc(it.board)}${it.class ? ' · ' + esc(it.class) : ''}</span>
-        <span>${ago(it.published_at)}</span>
-        ${it.is_official === false ? `<span class="bu-tag">Khabar · ${esc(it.source_name || 'News')}</span>` : `<span class="bu-ok">${ICON.check}Official Source</span>`}
+        <span>${ICON.date}${fmtDate(it.published_at)}</span>
+        <span>${ICON.clock}${ago(it.published_at)}</span>
+        ${news ? `<span class="bu-src">${ICON.news}${esc(it.source_name || 'News')}</span>` : `<span class="bu-ok">${ICON.check}Official Source</span>`}
       </div>
-      <div class="bu-acts">
-        <a class="bu-open" href="${esc(it.source_url)}" target="_blank" rel="noopener noreferrer">${it.is_official === false ? 'Khabar padhein' : 'Official Link kholein'}</a>
-        <button class="bu-bell ${m ? '' : 'on'}" data-cat="${esc(it.category)}" aria-label="${esc(c.label)} ka alert ${m ? 'on' : 'off'} karein" title="${esc(c.label)} alerts">${ICON.bell}</button>
+      <div class="bu-foot">
+        <a class="bu-open" href="${esc(it.source_url)}" target="_blank" rel="noopener noreferrer">${ICON.link}${news ? 'Khabar padhein' : 'Official Link kholein'}</a>
+        <div class="bu-acts">
+          <button class="bu-act wa" data-act="wa" type="button" aria-label="WhatsApp par share karein" title="WhatsApp">${ICON.wa}</button>
+          <button class="bu-act" data-act="share" type="button" aria-label="Share karein" title="Share">${ICON.share}</button>
+          <button class="bu-act ${sv ? 'saved' : ''}" data-act="save" type="button" aria-pressed="${sv}" aria-label="${sv ? 'Saved hataein' : 'Save karein'}" title="${sv ? 'Saved' : 'Save'}">${sv ? ICON.markOn : ICON.mark}</button>
+        </div>
       </div>
     </div></article>`;
 }
+
+/* ============ LIST ============ */
+function groupName(iso) {
+  const d = new Date(iso), n = new Date();
+  if (d.toDateString() === n.toDateString()) return 'Aaj';
+  const days = (n - d) / 864e5;
+  if (days < 7) return 'Is hafte';
+  return 'Pehle ke updates';
+}
 function drawList() {
+  drawTabs();
   const t = q.trim().toLowerCase();
-  const rows = items.filter(i =>
-    (f.board === 'ALL' || i.board === f.board) &&
-    (f.cls === 'ALL' || !i.class || String(i.class) === f.cls) &&
-    (f.cat === 'ALL' || i.category === f.cat) &&
-    (!t || (i.title + ' ' + (CATS[i.category] || {}).label).toLowerCase().includes(t)))
-    .sort((a, b) => (b.is_pinned - a.is_pinned) || (new Date(b.published_at) - new Date(a.published_at)));
-
-  const recent = rows.filter(r => Date.now() - new Date(r.published_at) < 30 * 864e5);
-  const old = rows.filter(r => Date.now() - new Date(r.published_at) >= 30 * 864e5);
-
-  if (!rows.length) {
-    $('buList').innerHTML = '<div class="bu-empty">Is filter me abhi koi update nahi hai. Filter badal kar dekhein, naya update aate hi yahan dikhega.</div>';
-    return;
+  const match = i => !t || (i.title + ' ' + (CATS[i.category] || {}).label + ' ' + i.board).toLowerCase().includes(t);
+  let rows;
+  if (view === 'saved') {
+    rows = saved.map(s => items.find(i => keyOf(i) === keyOf(s)) || s).filter(match);
+    if (!rows.length) {
+      $('buList').innerHTML = `<div class="bu-empty">${ICON.mark}<br>${saved.length ? 'Search se kuch nahi mila.' : 'Abhi kuch save nahi kiya.<br>Kisi bhi update par bookmark dabayein, wo yahan hamesha rahega.'}</div>`;
+      return;
+    }
+  } else {
+    rows = items.filter(i =>
+      (f.board === 'ALL' || i.board === f.board) &&
+      (f.cls === 'ALL' || !i.class || String(i.class) === f.cls) &&
+      (f.cat === 'ALL' || i.category === f.cat) && match(i))
+      .sort((a, b) => (!!b.is_pinned - !!a.is_pinned) || (new Date(b.published_at) - new Date(a.published_at)));
+    if (!rows.length) {
+      $('buList').innerHTML = `<div class="bu-empty">${ICON.all}<br>Is filter me abhi koi update nahi hai.<br>Filter badal kar dekhein, naya update aate hi yahan dikhega.</div>`;
+      return;
+    }
   }
-  $('buList').innerHTML = recent.map(card).join('') + (old.length ? '<div class="bu-label">Purane updates</div>' + old.map(card).join('') : '');
+  let html = '', last = '';
+  rows.forEach(r => {
+    const g = view === 'saved' ? '' : (r.is_pinned ? 'Zaroori' : groupName(r.published_at));
+    if (g !== last) { if (g) html += `<div class="bu-group">${g}</div>`; last = g; }
+    html += card(r);
+  });
+  $('buList').innerHTML = html;
 }
 
-$('buSearch').addEventListener('input', e => { q = e.target.value; drawList(); });
+/* ============ ACTIONS ============ */
+function findItem(k) {
+  return items.find(i => keyOf(i) === k) || saved.find(i => keyOf(i) === k);
+}
+function shareText(it) {
+  const c = (CATS[it.category] || CATS.other).label;
+  return `*${it.title}*\n\n${it.board}${it.class ? ' Class ' + it.class : ''} · ${c}\n\nPadhein: ${it.source_url}\n\nAur board updates: ${location.origin}${location.pathname}`;
+}
+async function doShare(it) {
+  const text = shareText(it);
+  if (navigator.share) {
+    try { await navigator.share({ title: it.title, text }); } catch (e) { /* user ne cancel kiya */ }
+    return;
+  }
+  try { await navigator.clipboard.writeText(text); toast('Link copy ho gaya'); }
+  catch (e) { toast('Share nahi ho paya'); }
+}
 $('buList').addEventListener('click', e => {
-  const b = e.target.closest('.bu-bell'); if (!b) return;
-  const c = b.dataset.cat;
-  muted = muted.includes(c) ? muted.filter(x => x !== c) : muted.concat(c);
-  save('bu_muted', muted); drawList();
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'bell') {
+    const c = b.dataset.cat, label = (CATS[c] || CATS.other).label;
+    muted = muted.includes(c) ? muted.filter(x => x !== c) : muted.concat(c);
+    save('bu_muted', muted); drawList();
+    toast(label + ' alerts ' + (muted.includes(c) ? 'band' : 'chalu'));
+    return;
+  }
+  const it = findItem(b.closest('.bu-card').dataset.k); if (!it) return;
+  if (act === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(shareText(it)), '_blank', 'noopener');
+  else if (act === 'share') doShare(it);
+  else if (act === 'save') {
+    if (isSaved(it)) { saved = saved.filter(s => keyOf(s) !== keyOf(it)); toast('Saved se hata diya'); }
+    else { saved = [it, ...saved].slice(0, 50); toast('Save ho gaya'); }
+    save('bu_saved_items', saved); drawList();
+  }
 });
+
+$('buSearch').addEventListener('input', e => { q = e.target.value; drawList(); });
+$('buTabAll').onclick = () => { view = 'all'; drawList(); };
+$('buTabSaved').onclick = () => { view = 'saved'; drawList(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('buSavedBtn').onclick = () => { view = view === 'saved' ? 'all' : 'saved'; drawList(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
 /* ============ COUNTDOWN ============ */
 function drawNext() {
@@ -237,7 +417,7 @@ function setChecked(ok) {
   $('buChecked').textContent = ok ? 'Live · abhi update kiya gaya' : 'Offline · saved data dikh raha hai';
 }
 async function init() {
-  drawBars(); drawNext();
+  drawBars(); drawNext(); drawTabs();
   // supabase.js defer hai, thoda intezaar
   for (let i = 0; i < 20 && !window.supabaseClient; i++) await new Promise(r => setTimeout(r, 150));
   const sb = window.supabaseClient;
