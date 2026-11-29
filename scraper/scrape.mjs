@@ -10,7 +10,7 @@ const SERVICE_KEY  = process.env.SUPABASE_SERVICE_KEY || '';
 const DRY_RUN      = process.env.DRY_RUN === '1';       // 1 = sirf dikhao, DB me mat likho
 
 const MAX_AGE_DAYS      = 45;  // CBSE: isse purane ignore
-const MAX_NEWS_DAYS     = 10;  // News: isse purane ignore
+const MAX_NEWS_DAYS     = 20;  // News: isse purane ignore
 const NOTIFY_MAX_DAYS   = 3;   // isse purane items ki notification nahi
 const NEWS_PER_GROUP    = 6;   // ek (category + class) ki max itni news
 const MAX_NOTIFS_PER_RUN = 5;  // ek run me zyada notification nahi (spam rokne ke liye)
@@ -151,6 +151,19 @@ async function boardHasOfficialRows(board) {
   return rows.length > 0;
 }
 
+/* ---------------- purana data saaf ---------------- */
+// News: 10 din se purani delete. Official: MAX_AGE_DAYS se purani delete.
+// (Scraper itni purani cheezein dobara insert hi nahi karta, isliye baar baar delete-insert nahi hoga.)
+async function cleanup() {
+  try {
+    const newsCut = new Date(Date.now() - MAX_NEWS_DAYS * 864e5).toISOString();
+    const offCut  = new Date(Date.now() - MAX_AGE_DAYS * 864e5).toISOString();
+    const a = await sb(`board_updates?is_official=eq.false&published_at=lt.${newsCut}`, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+    const b = await sb(`board_updates?is_official=eq.true&published_at=lt.${offCut}`,  { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+    console.log(`Purana data delete: news ${a.length}, official ${b.length}`);
+  } catch (e) { console.error('Cleanup fail (ignore):', e.message); }
+}
+
 /* ---------------- main ---------------- */
 let okSources = 0;
 async function collect() {
@@ -229,6 +242,7 @@ async function main() {
   console.log(`Kul ${rows.length} relevant items mile`);
   if (okSources === 0) { console.error('Koi bhi source open nahi hua (blocked ho sakta hai).'); process.exit(1); }
   if (DRY_RUN) { rows.forEach(r => console.log(' -', r.board, r.category, r.class || 'all', r.is_official ? 'OFFICIAL' : 'NEWS:' + r.source_name, '|', r.title.slice(0, 70), '|', r.published_at.slice(0, 10))); return; }
+  await cleanup();
   if (!rows.length) return;
 
   const notifyMap = Object.fromEntries(rows.map(r => [r.source_url, r._notify]));
