@@ -174,9 +174,29 @@ function realUrlFromGoogle(link) {
     return u ? u[0] : null;
   } catch { return null; }
 }
+// Naye Google News links: Google ke apne endpoint se asli article URL poochte hain (best effort, fail ho to skip).
+async function resolveGoogle(link) {
+  const off = realUrlFromGoogle(link); if (off) return off;
+  try {
+    const id = (link.match(/\/articles\/([A-Za-z0-9_-]+)/) || [])[1]; if (!id) return null;
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
+    const page = await (await fetch(`https://news.google.com/rss/articles/${id}`, { headers: { 'User-Agent': UA }, signal: ctrl.signal })).text();
+    const sg = (page.match(/data-n-a-sg="([^"]+)"/) || [])[1], ts = (page.match(/data-n-a-ts="([^"]+)"/) || [])[1];
+    if (!sg || !ts) { clearTimeout(t); return null; }
+    const inner = `["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"${id}",${ts},"${sg}"]`;
+    const body = 'f.req=' + encodeURIComponent(JSON.stringify([[['Fbv4je', inner, null, 'generic']]]));
+    const r = await fetch('https://news.google.com/_/DotsSplashUi/data/batchexecute', {
+      method: 'POST', body, signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'User-Agent': UA }
+    });
+    const txt = await r.text(); clearTimeout(t);
+    const url = JSON.parse(JSON.parse(txt.split('\n\n')[1])[0][2])[1];
+    return /^https?:\/\//.test(url) ? url : null;
+  } catch { return null; }
+}
 async function findImage(link) {
   try {
-    const url = /news\.google\.com/.test(link) ? realUrlFromGoogle(link) : link;
+    const url = /news\.google\.com/.test(link) ? await resolveGoogle(link) : link;
     if (!url) return null;
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 7000);
     const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'text/html' }, signal: ctrl.signal, redirect: 'follow' });
@@ -190,12 +210,14 @@ async function findImage(link) {
     return img.startsWith('https://') ? img.slice(0, 600) : null;
   } catch { return null; }
 }
-async function addImages(inserted) {
+// Pichhle 3 din ki news jinke paas abhi image nahi hai (naye + purane dono), har run me 12 tak.
+async function addImages() {
   try {
-    const news = inserted.filter(r => !r.is_official).slice(0, 12);
+    const since = new Date(Date.now() - 3 * 864e5).toISOString();
+    const news = await sb(`board_updates?select=id,source_url&is_official=eq.false&image_url=is.null&published_at=gte.${since}&order=published_at.desc&limit=12`);
     let ok = 0;
-    for (let i = 0; i < news.length; i += 4) {
-      await Promise.all(news.slice(i, i + 4).map(async r => {
+    for (let i = 0; i < news.length; i += 3) {
+      await Promise.all(news.slice(i, i + 3).map(async r => {
         const img = await findImage(r.source_url);
         if (!img) return;
         await sb(`board_updates?id=eq.${r.id}`, { method: 'PATCH', body: JSON.stringify({ image_url: img }) });
@@ -308,7 +330,7 @@ async function main() {
     await sb('notifications', { method: 'POST', body: JSON.stringify(notifs) });
     console.log(`Notifications bheji: ${notifs.length}`);
   }
-  await addImages(inserted);
+  await addImages();
 }
 
 main().catch(e => { console.error('FAIL:', e.message); process.exit(1); });
