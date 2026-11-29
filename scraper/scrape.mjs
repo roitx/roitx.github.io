@@ -164,6 +164,48 @@ async function cleanup() {
   } catch (e) { console.error('Cleanup fail (ignore):', e.message); }
 }
 
+/* ---------------- poster image (best effort) ---------------- */
+// Google News link ke andar asli article URL chhupa hota hai (purane format me). Wahi nikalte hain.
+function realUrlFromGoogle(link) {
+  try {
+    const m = link.match(/\/articles\/([A-Za-z0-9_-]+)/); if (!m) return null;
+    const txt = Buffer.from(m[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('latin1');
+    const u = txt.match(/https?:\/\/[^\s\x00-\x1f\x7f-\xff"'<>\\]+/);
+    return u ? u[0] : null;
+  } catch { return null; }
+}
+async function findImage(link) {
+  try {
+    const url = /news\.google\.com/.test(link) ? realUrlFromGoogle(link) : link;
+    if (!url) return null;
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 7000);
+    const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'text/html' }, signal: ctrl.signal, redirect: 'follow' });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const html = (await r.text()).slice(0, 250000);
+    const m = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/i)
+           || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']/i);
+    if (!m) return null;
+    const img = new URL(m[1].replace(/&amp;/g, '&'), r.url).href;
+    return img.startsWith('https://') ? img.slice(0, 600) : null;
+  } catch { return null; }
+}
+async function addImages(inserted) {
+  try {
+    const news = inserted.filter(r => !r.is_official).slice(0, 12);
+    let ok = 0;
+    for (let i = 0; i < news.length; i += 4) {
+      await Promise.all(news.slice(i, i + 4).map(async r => {
+        const img = await findImage(r.source_url);
+        if (!img) return;
+        await sb(`board_updates?id=eq.${r.id}`, { method: 'PATCH', body: JSON.stringify({ image_url: img }) });
+        ok++;
+      }));
+    }
+    console.log(`Poster image mili: ${ok}/${news.length}`);
+  } catch (e) { console.error('Image step fail (ignore):', e.message); }
+}
+
 /* ---------------- main ---------------- */
 let okSources = 0;
 async function collect() {
@@ -266,6 +308,7 @@ async function main() {
     await sb('notifications', { method: 'POST', body: JSON.stringify(notifs) });
     console.log(`Notifications bheji: ${notifs.length}`);
   }
+  await addImages(inserted);
 }
 
 main().catch(e => { console.error('FAIL:', e.message); process.exit(1); });
