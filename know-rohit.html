@@ -56,6 +56,15 @@ nav{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;
 .rc video{width:100%;height:100%;object-fit:cover;display:block}
 .rc .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);color:#fff;font-weight:600}
 .snd{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.65);color:#fff;border:0;width:36px;height:36px;border-radius:50%;cursor:pointer;display:grid;place-items:center;z-index:2}
+.rc .th{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rc iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.rc .pl{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:1;transition:opacity .2s;pointer-events:none}
+.rc .pl::after{content:"";border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.rc.on .pl{opacity:0}
+.rc .cap{z-index:2}
+#mb iframe{width:100%;height:100%;max-width:960px;border:0;border-radius:12px;background:#000}
+.rcount{text-align:center;color:var(--mute);font-size:.82rem;margin-top:-6px}
+.reel[data-many]+.rdots{display:none}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .f{border:1px solid var(--line);background:none;color:var(--ink);padding:8px 16px;border-radius:30px;font-weight:500;cursor:pointer;font-size:.88rem}.f.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{columns:3 260px;column-gap:16px}
@@ -303,7 +312,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:9998;pointer-events:non
 
   <section class="story rv"><h2>Jis site par aap read kar rahe ho, wo ek student ne banayi hai.</h2><p>Notes, formulas aur test series tak, every cheez PM Roitx me maine khud design aur code ki hai. Aap bhi apne notes upload karke other students ko help kar sakte ho.</p><div class="cta"><a class="btn main" href="classes.html">Notes read karna start karo</a></div></section>
 
-  <section id="reel"><div class="sec"><h2>Video reel</h2><p>Side me swipe karo, center wala play hoga</p></div><div class="reel" id="reelBox"></div></section>
+  <section id="reel"><div class="sec"><h2>Video reel</h2><p>Side me swipe karo, video par tap karke dekho</p></div><div class="reel" id="reelBox"></div><div class="rcount" id="rcount"></div></section>
 
   <section id="work" style="margin-top:50px" class="rv"><div class="sec"><h2>Mera work</h2><div class="filters" id="filters"><button class="f on" data-f="all">All</button><button class="f" data-f="art">Fine arts</button><button class="f" data-f="gaming">Gaming</button><button class="f" data-f="life">Lifestyle</button></div></div><div class="grid" id="grid"></div></section>
 
@@ -331,11 +340,27 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---- Data: ek jagah badlo, poora page update ---- */
-const ITEMS = [
- {id:'vid1',t:'video',c:'videos',src:'auth/rainbow_withoutrain.mp4',title:'Rainbow Without Rain',l:0,dl:'rainbow_without_rain.mp4'},
- {id:'vid2',t:'video',c:'videos',src:'auth/geometry_box.mp4',title:'Geometry Box Edit',l:0,dl:'geometry_box.mp4'},
- {id:'vid3',t:'video',c:'videos',src:'auth/8_years_celebration.mp4',title:'8 Years Celebration Montage',l:0,dl:'8_years_celebration.mp4'},
- {id:'vid4',t:'video',c:'videos',src:'auth/battery_experiment.mp4',title:'Battery Science Experiment',l:0,dl:'battery_experiment.mp4'},
+/* ===== VIDEOS: naya video? bas niche ek line add karo =====
+   ['YouTube link', 'Title']
+   - link: youtu.be / youtube.com/watch / shorts / ya sirf 11-letter ID, sab chalega
+   - 3rd cheez 'id' optional hai: purane video ke likes/views bachane ke liye. Naye video me mat likho
+   - YouTube me upload karte time Visibility = Unlisted rakho
+   - Title baad me kabhi bhi badal sakte ho. Purana auth/*.mp4 wala bhi chalega: ['auth/x.mp4', 'Title'] */
+const VIDEOS = [
+  // ['https://youtu.be/XXXXXXXXXXX', 'Video ka title'],   <-- naya video: bas aisi line add karo
+  ['https://youtube.com/shorts/bMT5a13c4LY', 'Video 1'],
+  ['https://youtube.com/shorts/LO5BqF8MR0E', 'Video 2'],
+  ['https://youtube.com/shorts/33sCG46lVuE', 'Video 3'],
+  ['https://youtube.com/shorts/d-o1YE0UOfw', 'Video 4'],
+  ['https://youtube.com/shorts/GZ4DLKa3zLE', 'Video 5'],
+  ['https://youtube.com/shorts/QumcydWEN5w', 'Video 6'],
+  ['https://youtube.com/shorts/MyPrzdk_KUc', 'Video 7'],
+  ['https://youtube.com/shorts/FrPOldHa0Kw', 'Video 8'],
+  ['https://youtube.com/shorts/ia3-1skG9_I', 'Video 9']
+];
+const ytId = s => { s = String(s).trim(); const m = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/) || s.match(/^([\w-]{11})$/); return m ? m[1] : null; };
+const toVid = ([link, title, id], n) => { const y = ytId(link); return y ? {id: id || y, t:'video', c:'videos', yt:y, title, l:0} : {id: id || 'vid' + (n + 1), t:'video', c:'videos', src:link, title, l:0, dl:link.split('/').pop()}; };
+const IMAGES = [
  {id:'sivaji',t:'image',c:'art',src:'auth/sivaji.jpg',title:'Chhatrapati Shivaji Maharaj',l:0,dl:'sivaji_maharaj.jpg'},
  {id:'maharna',t:'image',c:'art',src:'auth/maharna.jpg',title:'Maharana Pratap',l:0,dl:'maharana_pratap.jpg'},
  {id:'radhakrisnan',t:'image',c:'art',src:'auth/radhakrisnan.jpg',title:'Dr. S. Radhakrishnan',l:0,dl:'dr_radhakrishnan.jpg'},
@@ -346,6 +371,7 @@ const ITEMS = [
  {id:'news2',t:'image',c:'news',src:'auth/news2.jpg',title:'प्रजापति समन्वय समिति सम्मान',l:0,dl:'news_coverage_2.jpg'},
  {id:'news3',t:'image',c:'news',src:'auth/news3.jpg',title:'प्रतिभा सम्मान एवं कार्यालय उद्घाटन',l:0,dl:'news_coverage_3.jpg'}
 ];
+const ITEMS = [...VIDEOS.map(toVid), ...IMAGES];
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzD-taCyEaPeVOPPgH9aq_4UH4_QwkFMJMnH6TsNq2DoYzWxQ3r4QynFppZ6CFnXiA4DQ/exec';   // <-- Google Apps Script Web App ka /exec link yahan paste karo (khaali ho to sirf likes Abacus se chalenge)
 const LK = 'https://abacus.jasoncameron.dev', NS = 'roitx-know-rohit', cnt = {};
 const c = (id, k) => ((cnt[id] || {})[k]) || 0;
@@ -362,7 +388,15 @@ const ic = {heart:S('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.
 const likeBtn = (it, cls = '') => `<button class="ab like ${liked[it.id] ? 'liked' : ''}" data-lk="${it.id}" onclick="toggleLike('${it.id}')">${ic.heart}<span data-ct="${it.id}:l">${fmt(c(it.id, 'l'))}</span></button>`;
 const ctn = (it, k) => SHEET_URL ? `<span data-ct="${it.id}:${k}">${fmt(c(it.id, k))}</span>` : '';
 const acts = it => `<div class="acts">${likeBtn(it)}<button class="ab" onclick="viewMedia('${it.id}')" aria-label="View">${ic.eye}${ctn(it, 'v')}</button><button class="ab" onclick="shareItem('${it.id}')" aria-label="Share">${ic.share}${ctn(it, 's')}</button><button class="ab" onclick="dl('${it.id}')" aria-label="Download">${ic.dl}${ctn(it, 'd')}</button></div>`;
-document.getElementById('reelBox').innerHTML = ITEMS.filter(i => i.t === 'video').map(i => `<div class="rc" onclick="viewMedia('${i.id}')"><video src="${i.src}" muted loop playsinline preload="metadata"></video><button class="snd" onclick="toggleAudio(this,event)" aria-label="Sound">${ic.mute}</button><div class="cap">${esc(i.title)}</div></div>`).join('');
+/* Auto-preview sirf tab jab Wi-Fi/fast net ho aur Data Saver off ho. Mobile data par sirf thumbnail, tap karke chalao */
+const autoOK = (() => { const n = navigator.connection; if (n) return !n.saveData && n.effectiveType === '4g' && (!n.type || n.type === 'wifi' || n.type === 'ethernet'); return matchMedia('(pointer:fine)').matches; })();
+const rcCard = i => `<div class="rc" data-id="${i.id}"${i.yt ? ` data-yt="${i.yt}"` : ''} onclick="viewMedia('${i.id}')">` +
+  (i.yt ? `<img class="th" src="https://i.ytimg.com/vi/${i.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display='none'">`
+        : `<video class="th" src="${i.src}" muted loop playsinline preload="metadata"></video><button class="snd" onclick="toggleAudio(this,event)" aria-label="Sound">${ic.mute}</button>`) +
+  `<span class="pl"></span><div class="cap">${esc(i.title)}</div></div>`;
+const reelItems = ITEMS.filter(i => i.t === 'video');
+document.getElementById('reelBox').innerHTML = reelItems.map(rcCard).join('');
+if (reelItems.length > 8) document.getElementById('reelBox').dataset.many = '';
 const imgCard = i => `<article class="it" data-c="${i.c}"><div class="m" onclick="viewMedia('${i.id}')"><img src="${i.src}" alt="${esc(i.title)}" loading="lazy"></div><div class="cap2">${esc(i.title)}</div>${acts(i)}</article>`;
 document.getElementById('grid').innerHTML = ITEMS.filter(i => i.t === 'image' && i.c !== 'news').map(imgCard).join('');
 document.getElementById('newsGrid').innerHTML = ITEMS.filter(i => i.c === 'news').map(imgCard).join('');
@@ -391,7 +425,7 @@ async function toggleLike(id) {
 })();
 function dl(id) { const it = find(id), a = document.createElement('a'); a.href = it.src; a.download = it.dl; document.body.appendChild(a); a.click(); a.remove(); if (SHEET_URL) hit(id, 'd'); }
 async function shareItem(id) {
-  const it = find(id), url = location.origin + '/' + it.src;
+  const it = find(id), url = it.yt ? 'https://youtu.be/' + it.yt : location.origin + '/' + it.src;
   if (navigator.share) { try { await navigator.share({ title: it.title, url }); if (SHEET_URL) hit(id, 's'); } catch (e) {} }
   else { try { await navigator.clipboard.writeText(url); toast('Link copy ho gaya'); if (SHEET_URL) hit(id, 's'); } catch (e) { toast('Link copy nahi hua'); } }
 }
@@ -409,24 +443,36 @@ function showAt(i) {
   cur = (i + ITEMS.length) % ITEMS.length; const it = ITEMS[cur];
   if (SHEET_URL && !seenV.has(it.id)) { seenV.add(it.id); hit(it.id, 'v'); }
   document.getElementById('mt').textContent = it.title; document.getElementById('mn').textContent = (cur + 1) + ' / ' + ITEMS.length;
-  mb.innerHTML = it.t === 'video' ? `<video src="${it.src}" controls autoplay playsinline></video>` : `<img src="${it.src}" alt="${esc(it.title)}">`;
-  document.getElementById('ma').innerHTML = likeBtn(it) + `<button class="ab" onclick="shareItem('${it.id}')">${ic.share}Share</button><button class="ab" onclick="dl('${it.id}')">${ic.dl}Save</button>`;
+  mb.innerHTML = it.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${it.yt}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : it.t === 'video' ? `<video src="${it.src}" controls autoplay playsinline></video>` : `<img src="${it.src}" alt="${esc(it.title)}">`;
+  document.getElementById('ma').innerHTML = likeBtn(it) + `<button class="ab" onclick="shareItem('${it.id}')">${ic.share}Share</button>${it.dl ? `<button class="ab" onclick="dl('${it.id}')">${ic.dl}Save</button>` : ''}`;
 }
-function viewMedia(id) { showAt(ITEMS.findIndex(x => x.id === id)); modal.classList.add('on'); }
+function viewMedia(id) { showAt(ITEMS.findIndex(x => x.id === id)); modal.classList.add('on'); reelHold = true; setPlay(); }
 function step(d) { mb.style.transform = `translateX(${d * -30}px)`; setTimeout(() => { showAt(cur + d); mb.style.transform = ''; }, 120); }
-function closeViewer() { modal.classList.remove('on'); mb.innerHTML = ''; }
+function closeViewer() { modal.classList.remove('on'); mb.innerHTML = ''; reelHold = false; setPlay(); }
 modal.addEventListener('pointerdown', e => { sx = e.clientX; });
 modal.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 60) step(e.clientX < sx ? 1 : -1); sx = null; });
 modal.addEventListener('click', e => { if (e.target === modal || e.target === mb) closeViewer(); });
 
 /* ---- Reel: beech wala bada + sirf wahi chale ---- */
 const reel = document.getElementById('reelBox'), rcs = [...reel.children];
+let bestRc = null, reelHold = false, reelVis = true, reelT = 0;
+function setPlay() {                           // playback thodi der ruk kar badlo, taaki tez scroll me iframe na bane-bigde
+  clearTimeout(reelT); reelT = setTimeout(() => rcs.forEach(c => {
+    const on = autoOK && reelVis && !reelHold && c === bestRc; c.classList.toggle('on', on);
+    const v = c.querySelector('video.th'); if (v) { if (on) v.play().catch(() => {}); else v.pause(); return; }
+    const f = c.querySelector('iframe'), y = c.dataset.yt; if (!y) return;
+    if (on && !f) c.querySelector('.th').insertAdjacentHTML('afterend', `<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&mute=1&controls=0&loop=1&playlist=${y}&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media" tabindex="-1" aria-hidden="true"></iframe>`);
+    else if (!on && f) f.remove();
+  }), 250);
+}
 function focusReel() {
-  const mid = reel.scrollLeft + reel.clientWidth / 2; let best = null, bd = 1e9;
-  rcs.forEach(c => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = c; } const k = Math.max(0, 1 - d / (reel.clientWidth * .6)); c.style.setProperty('--s', (.86 + .14 * k).toFixed(3)); c.style.setProperty('--o', (.5 + .5 * k).toFixed(3)); });
-  rcs.forEach(c => { const v = c.querySelector('video'); if (c === best) v.play().catch(() => {}); else v.pause(); });
+  const mid = reel.scrollLeft + reel.clientWidth / 2; let best = null, bd = 1e9, bi = 0;
+  rcs.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = c; bi = i; } const k = Math.max(0, 1 - d / (reel.clientWidth * .6)); c.style.setProperty('--s', (.86 + .14 * k).toFixed(3)); c.style.setProperty('--o', (.5 + .5 * k).toFixed(3)); });
+  if (best !== bestRc) { bestRc = best; setPlay(); }
+  if (reel.hasAttribute('data-many')) document.getElementById('rcount').textContent = (bi + 1) + ' / ' + rcs.length;
 }
 let rraf = 0; reel.addEventListener('scroll', () => { cancelAnimationFrame(rraf); rraf = requestAnimationFrame(focusReel); }, { passive: true });
+if ('IntersectionObserver' in window) new IntersectionObserver(es => { reelVis = es[0].isIntersecting; setPlay(); }, { threshold: .4 }).observe(reel);
 addEventListener('load', focusReel); addEventListener('resize', focusReel);
 
 /* ---- Hero: naam particles se bana hai, ungli se bikharta hai ---- */
@@ -660,14 +706,14 @@ const D = { hl: {}, en: {
  lead:'I built PM Roitx on my own for students of Class 9-12. I write code, edit videos, sketch and play esports.',
  s1:'% Full-stack development', s2:'% Video editing', s3:'% Fine arts', s4:'Gaming level', bm:'See my work', bb:'Back to PM Roitx',
  h1:'The site you are reading was built by a student.', p1:'From notes and formulas to test series, I designed and coded everything in PM Roitx myself. You can also upload your notes and help other students.', b1:'Start reading notes',
- rh:'Video reel', rp:'Swipe sideways, the centre one plays', wh:'My work', f1:'All', f2:'Fine arts', f3:'Gaming', f4:'Lifestyle', nh:'In the news',
+ rh:'Video reel', rp:'Swipe sideways, tap a video to watch', wh:'My work', f1:'All', f2:'Fine arts', f3:'Gaming', f4:'Lifestyle', nh:'In the news',
  ch:'Want to ask something?', cp:'Write to me about studies, notes or a project. I am a solo student, so replies may take a little time.', c1:'Send email', c2:'Copy email', ft:'Code, cuts and colours: Rohit Kumar. © 2026',
  t:['You already liked this','Like not saved, check your internet','Link copied','Could not copy the link','Email copied'] }, hi: {
  a1:'रील', a2:'काम', a3:'प्रेस', a4:'संपर्क', hint:'नाम को छुएँ या उस पर हॉवर करें', pre:'मैं', w:['डेवलपर हूँ.','वीडियो एडिटर हूँ.','आर्टिस्ट हूँ.','गेमर हूँ.'],
  lead:'कक्षा 9-12 के विद्यार्थियों के लिए PM Roitx मैंने अकेले बनाया है। मैं कोड लिखता हूँ, वीडियो एडिट करता हूँ, स्केच बनाता हूँ और eSports खेलता हूँ।',
  s1:'% फुल-स्टैक डेवलपमेंट', s2:'% वीडियो एडिटिंग', s3:'% ललित कला', s4:'गेमिंग लेवल', bm:'मेरा काम देखें', bb:'PM Roitx पर वापस जाएँ',
  h1:'जिस साइट को आप पढ़ रहे हैं, उसे एक विद्यार्थी ने बनाया है।', p1:'नोट्स, फ़ॉर्मूले और टेस्ट सीरीज़ तक, PM Roitx की हर चीज़ मैंने खुद डिज़ाइन और कोड की है। आप भी अपने नोट्स अपलोड करके दूसरे विद्यार्थियों की मदद कर सकते हैं।', b1:'नोट्स पढ़ना शुरू करें',
- rh:'वीडियो रील', rp:'बगल में स्वाइप करें, बीच वाला चलेगा', wh:'मेरा काम', f1:'सभी', f2:'ललित कला', f3:'गेमिंग', f4:'लाइफस्टाइल', nh:'खबरों में',
+ rh:'वीडियो रील', rp:'बगल में स्वाइप करें, वीडियो पर टैप करके देखें', wh:'मेरा काम', f1:'सभी', f2:'ललित कला', f3:'गेमिंग', f4:'लाइफस्टाइल', nh:'खबरों में',
  ch:'कुछ पूछना है?', cp:'पढ़ाई, नोट्स या किसी प्रोजेक्ट के बारे में लिखें। मैं अकेला विद्यार्थी हूँ, इसलिए जवाब देने में थोड़ा समय लग सकता है।', c1:'ईमेल भेजें', c2:'ईमेल कॉपी करें', ft:'कोड, कट्स और कलर्स: रोहित कुमार। © 2026',
  t:['आप इसे पहले ही लाइक कर चुके हैं','लाइक सेव नहीं हुआ, इंटरनेट जाँचें','लिंक कॉपी हो गया','लिंक कॉपी नहीं हुआ','ईमेल कॉपी हो गया'] } };
 for (const k in K) { const e = $(K[k]); D.hl[k] = e ? e.textContent.trim() : ''; }
