@@ -52,60 +52,74 @@
   ],
   "screenshots": [
     {
-      "src": "mobile-1.png",
+      "src": "assets/screenshot/mobile-1.webp",
       "sizes": "720x1520",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "narrow",
-      "label": "Roitx Mobile Dashboard - Home"
+      "label": "Roitx Mobile - Home"
     },
     {
-      "src": "mobile-2.png",
+      "src": "assets/screenshot/mobile-2.webp",
       "sizes": "720x1520",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "narrow",
-      "label": "Roitx Mobile - Ask Chat"
+      "label": "Roitx Mobile - AI Assistant"
     },
     {
-      "src": "mobile-3.png",
+      "src": "assets/screenshot/mobile-3.webp",
       "sizes": "720x1520",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "narrow",
       "label": "Roitx Mobile - Calendar"
     },
     {
-      "src": "mobile-4.png",
+      "src": "assets/screenshot/mobile-4.webp",
       "sizes": "720x1520",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "narrow",
       "label": "Roitx Mobile - Study Timer"
     },
     {
-      "src": "desktop-1.png",
-      "sizes": "1520x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Roitx Desktop Hub - Main Board"
+      "src": "assets/screenshot/mobile-5.webp",
+      "sizes": "720x1520",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Roitx Mobile - Scientific Calculator"
     },
     {
-      "src": "desktop-2.png",
+      "src": "assets/screenshot/desktop-1.webp",
       "sizes": "1520x720",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "wide",
-      "label": "Roitx Desktop - Study Timer"
+      "label": "Roitx Wide View - Home Hub"
     },
     {
-      "src": "desktop-3.png",
+      "src": "assets/screenshot/desktop-2.webp",
       "sizes": "1520x720",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "wide",
-      "label": "Roitx Desktop - Ask chat Ai"
+      "label": "Roitx Wide View - Calendar"
     },
     {
-      "src": "desktop-4.png",
+      "src": "assets/screenshot/desktop-3.webp",
       "sizes": "1520x720",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "wide",
-      "label": "Roitx Desktop - study Timer"
+      "label": "Roitx Wide View - AI Assistant"
+    },
+    {
+      "src": "assets/screenshot/desktop-4.webp",
+      "sizes": "1520x720",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Roitx Wide View - Study Timer"
+    },
+    {
+      "src": "assets/screenshot/desktop-5.webp",
+      "sizes": "1520x720",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Roitx Wide View - Scientific Calculator"
     }
   ],
   "shortcuts": [

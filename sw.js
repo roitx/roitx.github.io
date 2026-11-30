@@ -21,7 +21,7 @@ const CACHE_NAME = 'roitx-study-cache-v3.1.2.2';
 const RUNTIME_CACHE = CACHE_NAME + '-runtime';
 const RUNTIME_MAX_ENTRIES = 50;          // runtime cache me max itni files
 const RUNTIME_MAX_FILE_BYTES = 250 * 1024; // isse badi file cache nahi hogi
-const NEVER_CACHE = /(\/(mobile|desktop)-\d+\.png|\/admin-[^/]*\.html|\.mp4|\.webm|\.mp3|\.zip|\.apk)(\?|$)/i;
+const NEVER_CACHE = /(\/(mobile|desktop)-\d+\.(png|webp)|\/admin-[^/]*\.html|\.mp4|\.webm|\.mp3|\.zip|\.apk)(\?|$)/i;
 
 const ASSETS = [
   './',
