@@ -292,6 +292,12 @@ body::after{content:"";position:fixed;inset:-50%;z-index:9998;pointer-events:non
 #cs.on .cs-g a{animation:tin .6s cubic-bezier(.2,.9,.2,1) calc(var(--i)*80ms + 450ms) backwards}@keyframes tin{from{opacity:0;transform:translateY(24px) scale(.94)}}
 .cs-site{display:inline-block;margin-top:18px;padding:11px 20px;border-radius:40px;background:var(--c);color:#14122b;font-weight:700;font-size:.92rem;text-decoration:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}.cs-site:hover{transform:translateY(-3px) scale(1.04)}
 @media (prefers-reduced-motion:reduce){#cs,.cs-card{transition:none!important}.chip b::after,#cs.on .cs-g a{animation:none!important}}
+/* reel polish: shorts ke liye lambe cards, saaf play button, active border */
+.rc{aspect-ratio:9/14;flex-basis:min(62vw,300px);-webkit-tap-highlight-color:transparent}
+.rc .cap{font-size:.95rem;line-height:1.3}
+.rc .pl{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.85)}
+.rc.on{border-color:var(--saf)}
+.rcount{font-weight:600;letter-spacing:.04em}
 </style>
 <script src="activity-log.js"></script>
 </head>
@@ -348,15 +354,15 @@ document.addEventListener('keydown', e => {
    - Title baad me kabhi bhi badal sakte ho. Purana auth/*.mp4 wala bhi chalega: ['auth/x.mp4', 'Title'] */
 const VIDEOS = [
   // ['https://youtu.be/XXXXXXXXXXX', 'Video ka title'],   <-- naya video: bas aisi line add karo
-  ['https://youtube.com/shorts/bMT5a13c4LY', 'Video 1'],
-  ['https://youtube.com/shorts/LO5BqF8MR0E', 'Video 2'],
-  ['https://youtube.com/shorts/33sCG46lVuE', 'Video 3'],
-  ['https://youtube.com/shorts/d-o1YE0UOfw', 'Video 4'],
-  ['https://youtube.com/shorts/GZ4DLKa3zLE', 'Video 5'],
-  ['https://youtube.com/shorts/QumcydWEN5w', 'Video 6'],
-  ['https://youtube.com/shorts/MyPrzdk_KUc', 'Video 7'],
-  ['https://youtube.com/shorts/FrPOldHa0Kw', 'Video 8'],
-  ['https://youtube.com/shorts/ia3-1skG9_I', 'Video 9']
+  ['https://youtube.com/shorts/bMT5a13c4LY', 'Battery Experiment'],
+  ['https://youtube.com/shorts/LO5BqF8MR0E', 'Rainbow Without Rain'],
+  ['https://youtube.com/shorts/33sCG46lVuE', 'Geometry Box edit'],
+  ['https://youtube.com/shorts/d-o1YE0UOfw', '8 Years old celebration'],
+  ['https://youtube.com/shorts/GZ4DLKa3zLE', 'The Most Independent Girl'],
+  ['https://youtube.com/shorts/QumcydWEN5w', "I'm Your Dad"],
+  ['https://youtube.com/shorts/MyPrzdk_KUc', 'New year party'],
+  ['https://youtube.com/shorts/FrPOldHa0Kw', 'Google Map'],
+  ['https://youtube.com/shorts/ia3-1skG9_I', '7 colus combined in white']
 ];
 const ytId = s => { s = String(s).trim(); const m = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/) || s.match(/^([\w-]{11})$/); return m ? m[1] : null; };
 const toVid = ([link, title, id], n) => { const y = ytId(link); return y ? {id: id || y, t:'video', c:'videos', yt:y, title, l:0} : {id: id || 'vid' + (n + 1), t:'video', c:'videos', src:link, title, l:0, dl:link.split('/').pop()}; };
@@ -469,7 +475,7 @@ function focusReel() {
   const mid = reel.scrollLeft + reel.clientWidth / 2; let best = null, bd = 1e9, bi = 0;
   rcs.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = c; bi = i; } const k = Math.max(0, 1 - d / (reel.clientWidth * .6)); c.style.setProperty('--s', (.86 + .14 * k).toFixed(3)); c.style.setProperty('--o', (.5 + .5 * k).toFixed(3)); });
   if (best !== bestRc) { bestRc = best; setPlay(); }
-  if (reel.hasAttribute('data-many')) document.getElementById('rcount').textContent = (bi + 1) + ' / ' + rcs.length;
+  document.getElementById('rcount').textContent = (bi + 1) + ' / ' + rcs.length;
 }
 let rraf = 0; reel.addEventListener('scroll', () => { cancelAnimationFrame(rraf); rraf = requestAnimationFrame(focusReel); }, { passive: true });
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { reelVis = es[0].isIntersecting; setPlay(); }, { threshold: .4 }).observe(reel);
