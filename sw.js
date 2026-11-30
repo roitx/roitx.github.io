@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.1.1.2)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.1.2.2)
 
    Koi bhi file badlo (index.html, calendar.js, calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,7 +16,13 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.1.1.3';
+const CACHE_NAME = 'roitx-study-cache-v3.1.2.2';
+// Runtime cache alag hai: precache (zaroori files) kabhi trim nahi hota, sirf runtime wala chhota rakha jata hai
+const RUNTIME_CACHE = CACHE_NAME + '-runtime';
+const RUNTIME_MAX_ENTRIES = 50;          // runtime cache me max itni files
+const RUNTIME_MAX_FILE_BYTES = 250 * 1024; // isse badi file cache nahi hogi
+const NEVER_CACHE = /(\/(mobile|desktop)-\d+\.png|\/admin-[^/]*\.html|\.mp4|\.webm|\.mp3|\.zip|\.apk)(\?|$)/i;
+
 const ASSETS = [
   './',
   './index.html',
@@ -49,7 +55,7 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -60,61 +66,90 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys => {
       return Promise.all(
         keys.map(key => {
-          if (key !== CACHE_NAME) {
+          if (key !== CACHE_NAME && key !== RUNTIME_CACHE) {
             return caches.delete(key);
           }
         })
       );
-    }).then(() => self.clients.claim())
+    }).then(() => (self.registration.navigationPreload ? self.registration.navigationPreload.enable() : null)).then(() => self.clients.claim())
   );
 });
 
-// Safe Iterative Cache Limiter (No Call Stack Error)
+// Runtime cache limiter: sabse purani files pehle hatti hain (precache ko haath nahi lagata)
 async function cleanUpCache() {
-  const cache = await caches.open(CACHE_NAME);
+  const cache = await caches.open(RUNTIME_CACHE);
   const keys = await cache.keys();
-  if (keys.length > 40) {
-    for (let i = 0; i < keys.length - 40; i++) {
+  if (keys.length > RUNTIME_MAX_ENTRIES) {
+    for (let i = 0; i < keys.length - RUNTIME_MAX_ENTRIES; i++) {
       await cache.delete(keys[i]);
     }
   }
 }
 
-// 3. Fetch Event: Robust Offline Network Fallback
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+// Sirf chhoti aur kaam ki files cache karo
+function shouldCache(req, res) {
+  if (NEVER_CACHE.test(req.url)) return false;
+  const len = parseInt(res.headers.get('content-length') || '0', 10);
+  return !(len && len > RUNTIME_MAX_FILE_BYTES);
+}
 
-  const url = event.request.url;
+function putRuntime(req, res) {
+  if (!shouldCache(req, res)) return;
+  const copy = res.clone();
+  caches.open(RUNTIME_CACHE).then(cache => { cache.put(req, copy); cleanUpCache(); });
+}
+
+// 3. Fetch Event: HTML = network-first (hamesha fresh), baaki files = cache-first + background update (fast)
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = req.url;
 
   if (
-    url.endsWith('.pdf') || 
-    url.includes('.supabase.co') || 
+    url.endsWith('.pdf') ||
+    url.includes('.supabase.co') ||
     url.includes('googleusercontent.com') ||
-    url.includes('/avatars/')
+    url.includes('/avatars/') ||
+    url.includes('analytics.digitalplat.org')
   ) {
     return;
   }
 
-  event.respondWith(
-    fetch(event.request)
-      .then(networkResponse => {
+  const isPage = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+
+  if (isPage) {
+    // Pages: pehle network (navigation preload se tez), na mile to cache, phir offline page
+    event.respondWith((async () => {
+      try {
+        const preloaded = await event.preloadResponse;
+        const networkResponse = preloaded || await fetch(req);
         if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, responseClone);
-            cleanUpCache();
-          });
+          putRuntime(req, networkResponse);
         }
         return networkResponse;
-      })
-      .catch(() => {
-        return caches.match(event.request).then(cachedResponse => {
-          if (cachedResponse) return cachedResponse;
-          if (event.request.headers.get('accept')?.includes('text/html')) {
-            return caches.match('./offline.html');
-          }
-        });
-      })
+      } catch (err) {
+        const cached = await caches.match(req);
+        return cached || caches.match('./offline.html');
+      }
+    })());
+    return;
+  }
+
+  // CSS / JS / images / fonts: cache se turant, peeche se naya download karke cache update
+  event.respondWith(
+    caches.match(req).then(cached => {
+      const refresh = fetch(req).then(networkResponse => {
+        const ok = networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque');
+        const sameOrigin = networkResponse && networkResponse.type === 'basic';
+        const cdn = url.startsWith('https://cdn.jsdelivr.net/');
+        if (ok && (sameOrigin || cdn)) {
+          putRuntime(req, networkResponse);
+        }
+        return networkResponse;
+      }).catch(() => cached);
+      return cached || refresh;
+    })
   );
 });
 

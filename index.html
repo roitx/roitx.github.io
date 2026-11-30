@@ -484,6 +484,10 @@ body.light #cookieBanner.cookie-banner{background:rgba(255,255,255,.97);border-c
 .switch{position:relative}
 .switch .auto-hint{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;font-size:9px;font-weight:600;line-height:1.2;color:var(--muted,#8a99ad);pointer-events:none}
   </style>
+  <!-- Speed: connections pehle se khol do -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://ktastwehnnqicriknewr.supabase.co" crossorigin />
+  <link rel="dns-prefetch" href="https://analytics.digitalplat.org" />
   <link rel="stylesheet" href="style.css" />
 
   <!-- Analytics & Scripts -->
@@ -576,7 +580,7 @@ body.light #cookieBanner.cookie-banner{background:rgba(255,255,255,.97);border-c
       <span></span>
       <span></span>
     </div>
-    <img src="1profile.jpg" alt="Logo" class="logo" />
+    <img src="1profile.jpg" alt="Logo" class="logo" decoding="async" />
     <div>
       <div class="brand-name glow">PM ROITX</div>
       <div class="brand-sub">Personal Study Hub</div>
@@ -1532,7 +1536,7 @@ function openMoreAppsModal() {
     gridContainer.innerHTML = myMoreAppsList.map(app => `
       <a href="${safeUrl(app.url) || '#'}" class="app-item-box" rel="noopener noreferrer" target="${/^https?:/.test(app.url) ? '_blank' : '_self'}">
         <div class="app-icon-circle app-icon-circle--clip" data-bg="${safeText(app.bg)}">
-          ${app.iconImg ? `<img src="${safeUrl(app.iconImg)}" alt="${safeText(app.name)}" class="app-icon-img">` : `<span>${safeText(app.icon || '📱')}</span>`}
+          ${app.iconImg ? `<img src="${safeUrl(app.iconImg)}" alt="${safeText(app.name)}" class="app-icon-img" loading="lazy" decoding="async">` : `<span>${safeText(app.icon || '📱')}</span>`}
         </div>
         <span class="app-title-label">${safeText(app.name)}</span>
       </a>
@@ -1594,7 +1598,7 @@ document.addEventListener("DOMContentLoaded", () => {
           container.innerHTML = `
             <a href="profile.html" class="sidebar-profile-link">
               ${safeUrl(profile.avatarUrl) 
-                ? `<img src="${safeUrl(profile.avatarUrl)}" referrerpolicy="no-referrer" alt="" class="sidebar-profile-avatar">`
+                ? `<img src="${safeUrl(profile.avatarUrl)}" referrerpolicy="no-referrer" alt="" class="sidebar-profile-avatar" loading="lazy" decoding="async">`
                 : `<div class="sidebar-profile-avatar-fallback">${safeText(firstLetter)}</div>`
               }
               <div class="sidebar-profile-info">
