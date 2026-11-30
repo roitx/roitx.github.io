@@ -298,6 +298,17 @@ body::after{content:"";position:fixed;inset:-50%;z-index:9998;pointer-events:non
 .rc .pl{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.85)}
 .rc.on{border-color:var(--saf)}
 .rcount{font-weight:600;letter-spacing:.04em}
+/* photo gestures */
+#modal{touch-action:none}
+.hb{position:fixed;z-index:310;font-size:84px;line-height:1;margin:-42px 0 0 -42px;pointer-events:none;color:#ff3b5c;filter:drop-shadow(0 6px 18px rgba(255,59,92,.55));animation:hb .75s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes hb{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1) translateY(-40px);opacity:0}}
+#gh{position:absolute;left:12px;right:12px;bottom:66px;z-index:20;max-width:420px;margin:0 auto;display:flex;align-items:stretch;gap:6px;padding:8px;border-radius:16px;background:rgba(23,25,54,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 14px 40px -12px rgba(0,0,0,.7);color:var(--ink);animation:ghIn .45s cubic-bezier(.2,.9,.2,1) both;cursor:pointer}
+@keyframes ghIn{from{opacity:0;transform:translateY(16px)}}
+#gh .g{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px;font-size:.68rem;font-weight:600;line-height:1.2;text-align:center;color:var(--mute)}
+#gh .g svg{width:22px;height:22px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#gh .g:nth-child(3) svg{stroke:var(--teal)}
+#gh .g b{display:block;color:var(--ink);font-size:.72rem;font-weight:700}
+#gh .x{position:absolute;right:10px;top:-9px;background:linear-gradient(90deg,var(--saf),var(--teal));color:#14152b;border-radius:10px;padding:1px 8px;font-size:.6rem;font-weight:700}
 </style>
 <script src="activity-log.js"></script>
 </head>
@@ -451,12 +462,47 @@ function showAt(i) {
   document.getElementById('mt').textContent = it.title; document.getElementById('mn').textContent = (cur + 1) + ' / ' + ITEMS.length;
   mb.innerHTML = it.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${it.yt}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : it.t === 'video' ? `<video src="${it.src}" controls autoplay playsinline></video>` : `<img src="${it.src}" alt="${esc(it.title)}">`;
   document.getElementById('ma').innerHTML = likeBtn(it) + `<button class="ab" onclick="shareItem('${it.id}')">${ic.share}Share</button>${it.dl ? `<button class="ab" onclick="dl('${it.id}')">${ic.dl}Save</button>` : ''}`;
+  if (it.t === 'image') gestHint();
 }
 function viewMedia(id) { showAt(ITEMS.findIndex(x => x.id === id)); modal.classList.add('on'); reelHold = true; setPlay(); }
 function step(d) { mb.style.transform = `translateX(${d * -30}px)`; setTimeout(() => { showAt(cur + d); mb.style.transform = ''; }, 120); }
 function closeViewer() { modal.classList.remove('on'); mb.innerHTML = ''; reelHold = false; setPlay(); }
-modal.addEventListener('pointerdown', e => { sx = e.clientX; });
-modal.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 60) step(e.clientX < sx ? 1 : -1); sx = null; });
+/* ---- Photo gestures: double tap = like, upar swipe = share, dabaye rakho = download (video par nahi: YouTube player touch khud le leta hai) ---- */
+let gy = 0, lp = 0, fired = false, lastTap = 0;
+const isImg = e => e.target.tagName === 'IMG' && !!e.target.closest('#mb');
+function heartBurst(x, y) { const h = document.createElement('span'); h.className = 'hb'; h.textContent = '\u2764'; h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 800); }
+function dragEnd() { clearTimeout(lp); lp = 0; sx = null; mb.style.transition = ''; mb.style.transform = ''; }
+modal.addEventListener('pointerdown', e => {
+  sx = e.clientX; gy = e.clientY; fired = false;
+  if (isImg(e)) lp = setTimeout(() => { lp = 0; fired = true; if (navigator.vibrate) navigator.vibrate(30); dl(ITEMS[cur].id); toast('Download shuru ho gaya'); }, 650);
+});
+modal.addEventListener('pointermove', e => {
+  if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - gy;
+  if (Math.hypot(dx, dy) > 12) { clearTimeout(lp); lp = 0; }
+  if (ITEMS[cur].t === 'image' && dy < -10 && Math.abs(dx) < Math.abs(dy)) { mb.style.transition = 'none'; mb.style.transform = `translateY(${Math.max(dy / 3, -60)}px)`; }
+});
+modal.addEventListener('pointerup', e => {
+  clearTimeout(lp); lp = 0; if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - gy, it = ITEMS[cur], img = isImg(e); sx = null; mb.style.transition = ''; mb.style.transform = '';
+  if (fired) { fired = false; return; }
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { step(dx < 0 ? 1 : -1); return; }
+  if (it.t === 'image' && dy < -80 && Math.abs(dx) < 60) { shareItem(it.id); return; }
+  if (img && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+    const now = Date.now();
+    if (now - lastTap < 320) { lastTap = 0; if (!liked[it.id]) heartBurst(e.clientX, e.clientY); toggleLike(it.id); } else lastTap = now;
+  }
+});
+modal.addEventListener('pointercancel', dragEnd);
+function gestHint() {                          // is device par pehli photo khulne par ek baar
+  let seen = false; try { seen = !!localStorage.getItem('rk_gest'); localStorage.setItem('rk_gest', '1'); } catch (e) {}
+  if (seen || document.getElementById('gh')) return;
+  const g = document.createElement('div'); g.id = 'gh';
+  g.innerHTML = '<span class="x">Tip</span>'
+    + '<div class="g"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span><b>Double tap</b>Like</span></div>'
+    + '<div class="g"><svg viewBox="0 0 24 24"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/><path d="M5 21h14" opacity=".5"/></svg><span><b>Upar swipe</b>Share</span></div>'
+    + '<div class="g"><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="3"/><circle cx="12" cy="11" r="7.5" opacity=".5"/><path d="M12 18.5V22M9.5 20l2.5 2.5 2.5-2.5"/></svg><span><b>Dabaye rakho</b>Download</span></div>';
+  g.onclick = e => { e.stopPropagation(); g.remove(); }; modal.appendChild(g); setTimeout(() => g.remove(), 7000);
+}
 modal.addEventListener('click', e => { if (e.target === modal || e.target === mb) closeViewer(); });
 
 /* ---- Reel: beech wala bada + sirf wahi chale ---- */
