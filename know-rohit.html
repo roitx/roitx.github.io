@@ -86,7 +86,11 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:60px 5% 40px
 .nv{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff;font-size:1.4rem;cursor:pointer}
 #pv{left:10px}#nx{right:10px}
 #ma{display:flex;gap:8px;justify-content:center;padding-top:10px}#ma .ab{color:#fff;border-color:rgba(255,255,255,.25)}
-#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:30px;font-size:.88rem;opacity:0;transition:.3s;z-index:300;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;text-align:center;line-height:1.35;overflow-wrap:anywhere;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:18px;font-size:.88rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transition:.3s;z-index:300;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:360px){#toast{font-size:.82rem;padding:10px 14px}}
+body:has(#modal.on) #toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+body:has(#modal.on){overflow:hidden}
+#mb img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 @media (max-width:600px){.links a{display:none}.stat{border-right:0;border-bottom:1px solid var(--line)}.nv{display:none}}
@@ -339,7 +343,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:9998;pointer-events:non
 <footer>Code, cuts aur colours: Rohit Kumar. &copy; 2026</footer>
 
 <div id="modal" role="dialog" aria-modal="true" aria-label="Media viewer"><div id="mh"><span id="mt"></span><span><span id="mn" style="font-size:.85rem;opacity:.7"></span> <button onclick="closeViewer()" aria-label="Close karo">&times;</button></span></div><div id="mb"></div><button class="nv" id="pv" onclick="step(-1)" aria-label="Previous">&lsaquo;</button><button class="nv" id="nx" onclick="step(1)" aria-label="Next">&rsaquo;</button><div id="ma"></div></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (async () => {
@@ -418,7 +422,8 @@ const imgCard = i => `<article class="it" data-c="${i.c}"><div class="m" onclick
 document.getElementById('grid').innerHTML = ITEMS.filter(i => i.t === 'image' && i.c !== 'news').map(imgCard).join('');
 document.getElementById('newsGrid').innerHTML = ITEMS.filter(i => i.c === 'news').map(imgCard).join('');
 
-function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
+let toastT = 0;
+function toast(m) { const t = document.getElementById('toast'); clearTimeout(toastT); t.classList.remove('on'); void t.offsetWidth; t.textContent = m; t.classList.add('on'); toastT = setTimeout(() => t.classList.remove('on'), Math.max(2200, 1400 + String(m).length * 45)); }
 function paintAll(id) {
   document.querySelectorAll(`[data-lk="${id}"]`).forEach(b => b.classList.toggle('liked', !!liked[id]));
   ['l', 'v', 's', 'd'].forEach(k => document.querySelectorAll(`[data-ct="${id}:${k}"]`).forEach(e => { e.textContent = fmt(c(id, k)); }));
@@ -468,25 +473,27 @@ function viewMedia(id) { showAt(ITEMS.findIndex(x => x.id === id)); modal.classL
 function step(d) { mb.style.transform = `translateX(${d * -30}px)`; setTimeout(() => { showAt(cur + d); mb.style.transform = ''; }, 120); }
 function closeViewer() { modal.classList.remove('on'); mb.innerHTML = ''; reelHold = false; setPlay(); }
 /* ---- Photo gestures: double tap = like, upar swipe = share, dabaye rakho = download (video par nahi: YouTube player touch khud le leta hai) ---- */
-let gy = 0, lp = 0, fired = false, lastTap = 0;
+let gy = 0, lp = 0, fired = false, lastTap = 0, gt = 0, lastSwipe = 0;
 const isImg = e => e.target.tagName === 'IMG' && !!e.target.closest('#mb');
 function heartBurst(x, y) { const h = document.createElement('span'); h.className = 'hb'; h.textContent = '\u2764'; h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 800); }
 function dragEnd() { clearTimeout(lp); lp = 0; sx = null; mb.style.transition = ''; mb.style.transform = ''; }
 modal.addEventListener('pointerdown', e => {
-  sx = e.clientX; gy = e.clientY; fired = false;
+  if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;   // doosri ungli ya right-click gesture na bigade
+  sx = e.clientX; gy = e.clientY; gt = performance.now(); fired = false;
   if (isImg(e)) lp = setTimeout(() => { lp = 0; fired = true; if (navigator.vibrate) navigator.vibrate(30); dl(ITEMS[cur].id); toast('Download shuru ho gaya'); }, 650);
 });
 modal.addEventListener('pointermove', e => {
-  if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - gy;
+  if (sx === null || !e.isPrimary) return; const dx = e.clientX - sx, dy = e.clientY - gy;
   if (Math.hypot(dx, dy) > 12) { clearTimeout(lp); lp = 0; }
   if (ITEMS[cur].t === 'image' && dy < -10 && Math.abs(dx) < Math.abs(dy)) { mb.style.transition = 'none'; mb.style.transform = `translateY(${Math.max(dy / 3, -60)}px)`; }
 });
 modal.addEventListener('pointerup', e => {
-  clearTimeout(lp); lp = 0; if (sx === null) return;
+  clearTimeout(lp); lp = 0; if (sx === null || !e.isPrimary) return;
   const dx = e.clientX - sx, dy = e.clientY - gy, it = ITEMS[cur], img = isImg(e); sx = null; mb.style.transition = ''; mb.style.transform = '';
   if (fired) { fired = false; return; }
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { step(dx < 0 ? 1 : -1); return; }
-  if (it.t === 'image' && dy < -80 && Math.abs(dx) < 60) { shareItem(it.id); return; }
+  const ax = Math.abs(dx), ay = Math.abs(dy), flick = Math.hypot(dx, dy) / Math.max(1, performance.now() - gt) > .5;   // tez flick = chhota swipe bhi chalega
+  if (ax > (flick ? 36 : 60) && ax > ay * 1.2) { lastSwipe = Date.now(); step(dx < 0 ? 1 : -1); return; }
+  if (it.t === 'image' && dy < -(flick ? 40 : 70) && ay > ax * 1.2) { lastSwipe = Date.now(); shareItem(it.id); return; }   // thoda tirchha upar swipe bhi chalega
   if (img && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
     const now = Date.now();
     if (now - lastTap < 320) { lastTap = 0; if (!liked[it.id]) heartBurst(e.clientX, e.clientY); toggleLike(it.id); } else lastTap = now;
@@ -503,7 +510,8 @@ function gestHint() {                          // is device par pehli photo khul
     + '<div class="g"><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="3"/><circle cx="12" cy="11" r="7.5" opacity=".5"/><path d="M12 18.5V22M9.5 20l2.5 2.5 2.5-2.5"/></svg><span><b>Dabaye rakho</b>Download</span></div>';
   g.onclick = e => { e.stopPropagation(); g.remove(); }; modal.appendChild(g); setTimeout(() => g.remove(), 7000);
 }
-modal.addEventListener('click', e => { if (e.target === modal || e.target === mb) closeViewer(); });
+modal.addEventListener('click', e => { if (Date.now() - lastSwipe < 350) return; if (e.target === modal || e.target === mb) closeViewer(); });
+modal.addEventListener('contextmenu', e => { if (isImg(e)) e.preventDefault(); });   // dabaye rakhne par browser ka menu gesture na tode
 
 /* ---- Reel: beech wala bada + sirf wahi chale ---- */
 const reel = document.getElementById('reelBox'), rcs = [...reel.children];

@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.1.2.3)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.1.2.4)
 
    Koi bhi file badlo (index.html, calendar.js, calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.1.2.3';
+const CACHE_NAME = 'roitx-study-cache-v3.1.2.4';
 // Runtime cache alag hai: precache (zaroori files) kabhi trim nahi hota, sirf runtime wala chhota rakha jata hai
 const RUNTIME_CACHE = CACHE_NAME + '-runtime';
 const RUNTIME_MAX_ENTRIES = 50;          // runtime cache me max itni files
@@ -51,11 +51,21 @@ const ASSETS = [
   './offline.html'
 ];
 
+// Quick Tools offline khulein isliye: Calculator + Calendar (HTML ke saath unki CSS/JS bhi).
+// Inme se koi file na mile to install fail nahi hoga (alag-alag cache hoti hain).
+const OPTIONAL_ASSETS = [
+  './calculator.html', './calculator.css', './calc-tools.css', './calculator.js', './calc-ext.js', './calc-graph.js',
+  './calc-more.js', './calc-plus.js', './calc-polish.js', './calc-tools.js', './calc-wow.js',
+  './calendar.html', './calendar.css', './calendar.js', './mini-state.js', './calendar.png',
+  './auth.js', './supabase.js'
+];
+
 // 1. Install Event: Assets ko cache mein save karna
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
+      .then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))
+        .then(() => Promise.allSettled(OPTIONAL_ASSETS.map(u => cache.add(new Request(u, { cache: 'reload' }))))))
       .then(() => self.skipWaiting())
   );
 });
