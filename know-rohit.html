@@ -358,6 +358,14 @@ document.addEventListener('keydown', e => {
   if (e.keyCode === 44 || (e.ctrlKey && ['p','s','u'].includes(e.key))) { e.preventDefault(); body.classList.add('shield'); setTimeout(() => body.classList.remove('shield'), 1500); }
   if (!document.getElementById('modal').classList.contains('on')) return;
   if (e.key === 'Escape') closeViewer(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'Tab') {
+    const m = document.getElementById('modal'), f = [...m.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (f.length) {
+      const first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (!m.contains(a) || (e.shiftKey && a === first)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    }
+  }
 });
 
 /* ---- Data: ek jagah badlo, poora page update ---- */
@@ -393,6 +401,14 @@ const IMAGES = [
  {id:'news3',t:'image',c:'news',src:'auth/news3.jpg',title:'प्रतिभा सम्मान एवं कार्यालय उद्घाटन',l:0,dl:'news_coverage_3.jpg'}
 ];
 const ITEMS = [...VIDEOS.map(toVid), ...IMAGES];
+/* WebP: viewer = name.webp, grid = name-s.webp. Original .jpg sirf download/share ke liye. WebP na mile to jpg par wapas (onerror) */
+const vw = i => i.src.replace(/\.jpg$/i, '.webp'), sm = i => i.src.replace(/\.jpg$/i, '-s.webp');
+const buzz = n => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) {} };
+const saveData = () => !!(navigator.connection && navigator.connection.saveData);
+function preloadNear() {   // agli aur pichhli photo pehle se load, taaki swipe par blank na aaye
+  if (saveData()) return;
+  [1, -1].forEach(d => { const n = ITEMS[(cur + d + ITEMS.length) % ITEMS.length]; if (n && n.t === 'image') { const im = new Image(); im.src = vw(n); } });
+}
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzD-taCyEaPeVOPPgH9aq_4UH4_QwkFMJMnH6TsNq2DoYzWxQ3r4QynFppZ6CFnXiA4DQ/exec';   // <-- Google Apps Script Web App ka /exec link yahan paste karo (khaali ho to sirf likes Abacus se chalenge)
 const LK = 'https://abacus.jasoncameron.dev', NS = 'roitx-know-rohit', cnt = {};
 const c = (id, k) => ((cnt[id] || {})[k]) || 0;
@@ -418,7 +434,7 @@ const rcCard = i => `<div class="rc" data-id="${i.id}"${i.yt ? ` data-yt="${i.yt
 const reelItems = ITEMS.filter(i => i.t === 'video');
 document.getElementById('reelBox').innerHTML = reelItems.map(rcCard).join('');
 if (reelItems.length > 8) document.getElementById('reelBox').dataset.many = '';
-const imgCard = i => `<article class="it" data-c="${i.c}"><div class="m" onclick="viewMedia('${i.id}')"><img src="${i.src}" alt="${esc(i.title)}" loading="lazy"></div><div class="cap2">${esc(i.title)}</div>${acts(i)}</article>`;
+const imgCard = i => `<article class="it" data-c="${i.c}"><div class="m" onclick="viewMedia('${i.id}')"><img src="${sm(i)}" onerror="this.onerror=null;this.src='${i.src}'" alt="${esc(i.title)}" loading="lazy" decoding="async"></div><div class="cap2">${esc(i.title)}</div>${acts(i)}</article>`;
 document.getElementById('grid').innerHTML = ITEMS.filter(i => i.t === 'image' && i.c !== 'news').map(imgCard).join('');
 document.getElementById('newsGrid').innerHTML = ITEMS.filter(i => i.c === 'news').map(imgCard).join('');
 
@@ -437,6 +453,7 @@ async function hit(id, k) {                    // server par +1; sahi se ho gaya
 }
 async function toggleLike(id) {
   if (liked[id]) { toast('Aap ye already like kar chuke ho'); return; }      // ek device se ek like
+  buzz(15);
   liked[id] = true; (cnt[id] = cnt[id] || {}).l = c(id, 'l') + 1; paintAll(id);
   try { localStorage.setItem('rk_likes2', JSON.stringify(liked)); } catch (e) {}
   if (!(await hit(id, 'l'))) { liked[id] = false; cnt[id].l = Math.max(0, c(id, 'l') - 1); try { localStorage.setItem('rk_likes2', JSON.stringify(liked)); } catch (e) {} paintAll(id); toast('Like save nahi hua, internet check karo'); }
@@ -447,6 +464,7 @@ async function toggleLike(id) {
 })();
 function dl(id) { const it = find(id), a = document.createElement('a'); a.href = it.src; a.download = it.dl; document.body.appendChild(a); a.click(); a.remove(); if (SHEET_URL) hit(id, 'd'); }
 async function shareItem(id) {
+  buzz(10);
   const it = find(id), url = it.yt ? 'https://youtu.be/' + it.yt : location.origin + '/' + it.src;
   if (navigator.share) { try { await navigator.share({ title: it.title, url }); if (SHEET_URL) hit(id, 's'); } catch (e) {} }
   else { try { await navigator.clipboard.writeText(url); toast('Link copy ho gaya'); if (SHEET_URL) hit(id, 's'); } catch (e) { toast('Link copy nahi hua'); } }
@@ -465,13 +483,37 @@ function showAt(i) {
   cur = (i + ITEMS.length) % ITEMS.length; const it = ITEMS[cur];
   if (SHEET_URL && !seenV.has(it.id)) { seenV.add(it.id); hit(it.id, 'v'); }
   document.getElementById('mt').textContent = it.title; document.getElementById('mn').textContent = (cur + 1) + ' / ' + ITEMS.length;
-  mb.innerHTML = it.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${it.yt}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : it.t === 'video' ? `<video src="${it.src}" controls autoplay playsinline></video>` : `<img src="${it.src}" alt="${esc(it.title)}">`;
+  mb.innerHTML = it.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${it.yt}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : it.t === 'video' ? `<video src="${it.src}" controls autoplay playsinline></video>` : `<img src="${vw(it)}" onerror="this.onerror=null;this.src='${it.src}'" alt="${esc(it.title)}" decoding="async">`;
   document.getElementById('ma').innerHTML = likeBtn(it) + `<button class="ab" onclick="shareItem('${it.id}')">${ic.share}Share</button>${it.dl ? `<button class="ab" onclick="dl('${it.id}')">${ic.dl}Save</button>` : ''}`;
   if (it.t === 'image') gestHint();
+  preloadNear();
 }
-function viewMedia(id) { showAt(ITEMS.findIndex(x => x.id === id)); modal.classList.add('on'); reelHold = true; setPlay(); }
-function step(d) { mb.style.transform = `translateX(${d * -30}px)`; setTimeout(() => { showAt(cur + d); mb.style.transform = ''; }, 120); }
-function closeViewer() { modal.classList.remove('on'); mb.innerHTML = ''; reelHold = false; setPlay(); }
+let viewerHist = false, lastFocus = null;
+function viewMedia(id) {
+  showAt(ITEMS.findIndex(x => x.id === id)); modal.classList.add('on'); reelHold = true; setPlay();
+  lastFocus = document.activeElement;
+  if (!viewerHist) { try { history.pushState({ rkv: 1 }, ''); viewerHist = true; } catch (e) {} }   // Android back = viewer band, page nahi chhodna
+  setTimeout(() => { const b = modal.querySelector('#mh button'); if (b) b.focus({ preventScroll: true }); }, 60);
+}
+function step(d) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { showAt(cur + d); return; }
+  mb.style.transition = 'transform .12s ease-in, opacity .12s'; mb.style.transform = `translateX(${d * -40}px)`; mb.style.opacity = '0';
+  setTimeout(() => {                                   // naya item andar se slide ho
+    showAt(cur + d);
+    mb.style.transition = 'none'; mb.style.transform = `translateX(${d * 40}px)`; void mb.offsetWidth;
+    mb.style.transition = 'transform .22s cubic-bezier(.2,.9,.2,1), opacity .22s'; mb.style.transform = ''; mb.style.opacity = '';
+    setTimeout(() => { mb.style.transition = ''; }, 260);   // drag feedback dobara turant chale
+  }, 120);
+}
+function closeViewerCore() {
+  modal.classList.remove('on'); mb.innerHTML = ''; reelHold = false; setPlay();
+  if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} } lastFocus = null;
+}
+function closeViewer() {
+  if (viewerHist) { viewerHist = false; try { history.back(); } catch (e) {} }
+  closeViewerCore();
+}
+addEventListener('popstate', () => { if (modal.classList.contains('on')) { viewerHist = false; closeViewerCore(); } });
 /* ---- Photo gestures: double tap = like, upar swipe = share, dabaye rakho = download (video par nahi: YouTube player touch khud le leta hai) ---- */
 let gy = 0, lp = 0, fired = false, lastTap = 0, gt = 0, lastSwipe = 0;
 const isImg = e => e.target.tagName === 'IMG' && !!e.target.closest('#mb');
