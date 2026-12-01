@@ -2,217 +2,428 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b1220">
   <title>Offline • Roitx Study Hub</title>
   <style>
     :root {
-      --bg-color: #090d16;
-      --card-bg: rgba(18, 24, 38, 0.75);
-      --border-color: rgba(239, 68, 68, 0.25);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-red: #ef4444;
-      --accent-blue: #3b82f6;
+      --bg: #0b1220; --hero-1: #1a2338; --hero-2: #0b1220;
+      --sheet: #121a2b; --card: #172036; --chip: rgba(148,163,184,.14);
+      --border: rgba(148,163,184,.18);
+      --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-2: #6366f1;
+      --warn-bg: rgba(251,146,60,.14); --warn-text: #fdba74;
+      --ok: #10b981; --bad: #f97316; --phone: #e2e8f0;
     }
-
-    body {
-      background: var(--bg-color);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      text-align: center;
-      padding: 20px;
-      overflow: hidden;
-    }
-
-    /* Background ambient glowing effect */
-    body::before {
-      content: '';
-      position: absolute;
-      width: 300px;
-      height: 300px;
-      background: rgba(239, 68, 68, 0.08);
-      filter: blur(80px);
-      border-radius: 50%;
-      z-index: -1;
-    }
-
-    .offline-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      padding: 35px 25px;
-      border-radius: 24px;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(239, 68, 68, 0.1);
-      max-width: 360px;
-      width: 100%;
-      transform: translateY(20px);
-      opacity: 0;
-      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes slideUp {
-      to {
-        transform: translateY(0);
-        opacity: 1;
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fff7ed; --hero-1: #ffedd5; --hero-2: #fff7ed;
+        --sheet: #ffffff; --card: #f8fafc; --chip: #eef2f7;
+        --border: rgba(15,23,42,.1);
+        --text: #1e293b; --muted: #64748b;
+        --warn-bg: #fed7aa; --warn-text: #9a3412; --phone: #1e293b;
       }
     }
-
-    .icon-container {
-      position: relative;
-      width: 70px;
-      height: 70px;
-      margin: 0 auto 20px;
-      background: rgba(239, 68, 68, 0.1);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      border: 1px solid rgba(239, 68, 68, 0.2);
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+    .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    [hidden] { display: none !important; }
 
-    .pulse-ring {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 2px solid var(--accent-red);
-      animation: pulseAnim 2s infinite;
-      opacity: 0;
+    /* ---------- Hero ---------- */
+    .hero {
+      background: linear-gradient(180deg, var(--hero-1), var(--hero-2));
+      text-align: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 32px) 22px 60px;
     }
+    .art { width: 116px; height: 116px; margin: 0 auto 16px; background: var(--sheet); border-radius: 50%; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+    .art svg { width: 72px; height: 72px; }
+    .wifi-x { animation: blink 1.6s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: .45; } }
+    h1 { margin: 0 0 8px; font-size: 23px; font-weight: 800; letter-spacing: -.4px; }
+    .dots span { animation: dot 1.4s infinite both; }
+    .dots span:nth-child(2) { animation-delay: .2s; }
+    .dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes dot { 0%,80%,100% { opacity: .15; } 40% { opacity: 1; } }
+    .sub { margin: 0 auto; max-width: 320px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--muted); background: var(--sheet); border: 1px solid var(--border); }
+    .pill .ic { width: 14px; height: 14px; }
+    .pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; background: var(--warn-bg); color: var(--warn-text); transition: background .3s, color .3s; }
+    .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+    .status.ok { background: rgba(16,185,129,.15); color: var(--ok); }
+    .status.ok i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 
-    @keyframes pulseAnim {
-      0% { transform: scale(1); opacity: 0.8; }
-      100% { transform: scale(1.4); opacity: 0; }
-    }
+    /* ---------- Sheet ---------- */
+    .sheet { background: var(--sheet); margin-top: -30px; border-radius: 28px 28px 0 0; padding: 20px 16px 36px; min-height: 60vh; box-shadow: 0 -8px 30px rgba(0,0,0,.12); position: relative; }
+    .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border); margin: -6px auto 16px; }
+    .label { margin: 0 2px 10px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
 
-    h2 {
-      margin: 0 0 10px;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
+    .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .tool { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 4px 11px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 11.5px; font-weight: 600; text-align: center; }
+    .tool .ic { width: 24px; height: 24px; color: var(--accent); }
+    .tool:active { transform: scale(.97); }
+    .tool.locked { opacity: .55; pointer-events: none; }
+    .tool.locked .ic { color: var(--muted); }
+    .tool .lock { position: absolute; top: 6px; right: 6px; width: 13px; height: 13px; color: var(--muted); }
 
-    h3 {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-main);
-      margin: 0 0 12px;
-      line-height: 1.4;
-    }
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 14px; border-radius: 14px; font-size: 14px; font-weight: 700; border: 1px solid var(--border); background: transparent; color: var(--text); text-decoration: none; cursor: pointer; font-family: inherit; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; color: #fff; }
+    .btn:active { transform: scale(.98); }
+    .btn[disabled] { opacity: .6; }
+    .spin .ic { animation: rot .8s linear infinite; }
+    @keyframes rot { to { transform: rotate(360deg); } }
 
-    p {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin: 0 0 24px;
-      line-height: 1.5;
-    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+    .stat { padding: 12px 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); text-align: center; }
+    .stat .ic { width: 18px; height: 18px; color: var(--accent-2); margin-bottom: 4px; }
+    .stat b { display: block; font-size: 17px; font-weight: 800; }
+    .stat small { font-size: 11px; color: var(--muted); }
 
-    .btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .tabs { display: flex; gap: 8px; margin: 24px 0 12px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700; font-family: inherit; color: var(--text); background: transparent; border: 1px solid var(--border); cursor: pointer; }
+    .tab .ic { width: 15px; height: 15px; }
+    .tab[aria-selected="true"] { background: var(--text); color: var(--sheet); border-color: var(--text); }
 
-    .btn {
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      color: white;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
-      transition: all 0.2s ease;
-    }
+    .search { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); color: var(--muted); margin-bottom: 12px; }
+    .search input { flex: 1; min-width: 0; padding: 12px 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; }
 
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
-    }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item { display: flex; align-items: center; gap: 13px; padding: 12px; border-radius: 18px; background: var(--card); border: 1px solid var(--border); text-decoration: none; color: var(--text); }
+    a.item:active { transform: scale(.99); }
+    .item.off { opacity: .6; }
+    .ico { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(99,102,241,.14); color: var(--accent-2); }
+    .meta { flex: 1; min-width: 0; }
+    .meta b { display: block; font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .go { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; padding: 8px 10px 8px 14px; border-radius: 10px; background: var(--chip); }
+    .go .ic { width: 14px; height: 14px; }
 
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: none;
-      color: var(--text-muted);
-    }
+    .empty { padding: 24px 16px; border-radius: 18px; text-align: center; background: var(--card); border: 1px dashed var(--border); color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+    .empty .ic { width: 28px; height: 28px; margin-bottom: 8px; color: var(--muted); }
 
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text-main);
-    }
+    .tip { display: flex; gap: 12px; align-items: flex-start; width: 100%; margin-top: 22px; padding: 14px; text-align: left; border-radius: 18px; background: var(--card); border: 1px solid var(--border); color: var(--text); font: inherit; cursor: pointer; }
+    .tip .ic { color: #f59e0b; width: 22px; height: 22px; margin-top: 1px; }
+    .tip b { display: block; font-size: 13px; margin-bottom: 2px; }
+    .tip span { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+    .foot { margin: 16px 6px 0; font-size: 12px; line-height: 1.55; color: var(--muted); text-align: center; }
 
-    /* Live status indicator toast inside page */
-    .status-toast {
-      margin-top: 20px;
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      background: #ef4444;
-      border-radius: 50%;
-      box-shadow: 0 0 6px #ef4444;
-    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
 
-  <div class="offline-card">
-    <div class="icon-container">
-      <div class="pulse-ring"></div>
-      📡
+  <!-- SVG icons (Lucide style, same as the rest of the site) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="i-test" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  </svg>
+
+  <header class="hero">
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 80 80" fill="none">
+        <rect x="22" y="6" width="36" height="68" rx="7" stroke="var(--phone)" stroke-width="4"/>
+        <rect x="34" y="11" width="12" height="3" rx="1.5" fill="var(--phone)"/>
+        <g class="wifi-x" stroke="#f97316" stroke-width="4" stroke-linecap="round">
+          <path d="M29 34c7-6 15-6 22 0"/><path d="M34 41c4-3 8-3 12 0"/>
+          <circle cx="40" cy="48" r="1.6" fill="#f97316"/><path d="M28 28L52 54"/>
+        </g>
+      </svg>
     </div>
-    
-    <h2>You're Offline</h2>
-    <h3>Yeh page abhi offline storage me available nahi hai ya internet connection nahi hai.</h3>
-    <p>Agli bar se ise online khol lein taki ye page bhi automatic cache me save ho sake.</p>
-    
-    <div class="btn-group">
-      <a href="./index.html" class="btn">🏠 Go to Home</a>
-      <button class="btn btn-secondary" onclick="window.location.reload()">🔄 Try Again</button>
+    <h1><span id="title">Offline, Trying to reconnect</span><span class="dots" id="dots"><span>.</span><span>.</span><span>.</span></span></h1>
+    <p class="sub" id="sub">Internet nahi hai. Neeche diye saved pages se padhai jaari rakhiye.</p>
+    <div class="pills">
+      <div class="pill" id="pathPill" hidden><svg class="ic"><use href="#i-link"/></svg><span id="path"></span></div>
+      <div class="pill"><svg class="ic"><use href="#i-clock"/></svg><span id="since">Offline just now</span></div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"><i></i><span id="statusText">Waiting for network</span></div>
+  </header>
+
+  <main class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+
+    <p class="label">Quick Tools</p>
+    <div class="tools" id="tools"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="retry" type="button"><svg class="ic"><use href="#i-refresh"/></svg><span>Try Again</span></button>
+      <a class="btn" href="./index.html"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
     </div>
 
-    <div class="status-toast">
-      <div class="dot" id="statusDot"></div>
-      <span id="statusText">Waiting for network...</span>
+    <div class="stats">
+      <div class="stat"><svg class="ic"><use href="#i-file"/></svg><b id="nPages">0</b><small>Saved pages</small></div>
+      <div class="stat"><svg class="ic"><use href="#i-download"/></svg><b id="nDl">0</b><small>Downloads</small></div>
+      <div class="stat"><svg class="ic"><use href="#i-disk"/></svg><b id="nSize">–</b><small>Storage used</small></div>
     </div>
-  </div>
+
+    <div class="tabs" role="tablist" aria-label="Offline content">
+      <button class="tab" role="tab" data-tab="pages" aria-selected="true"><svg class="ic"><use href="#i-file"/></svg>Pages</button>
+      <button class="tab" role="tab" data-tab="downloads" aria-selected="false"><svg class="ic"><use href="#i-download"/></svg>Downloads</button>
+      <button class="tab" role="tab" data-tab="recent" aria-selected="false"><svg class="ic"><use href="#i-history"/></svg>Recent</button>
+    </div>
+
+    <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search saved content" autocomplete="off" aria-label="Search saved content"></label>
+    <div class="list" id="list"></div>
+
+    <button class="tip" id="tip" type="button" aria-label="Next study tip">
+      <svg class="ic"><use href="#i-bulb"/></svg>
+      <div><b>Offline study tip</b><span id="tipText"></span></div>
+    </button>
+    <p class="foot">Koi page yahan na dikhe to use ek baar online kholiye. Wo apne aap save ho jata hai aur agli baar offline bhi khulega.</p>
+  </main>
 
   <script>
-    // Auto-reload jab internet wapas aa jaye
-    window.addEventListener('online', () => {
-      const dot = document.getElementById('statusDot');
-      const text = document.getElementById('statusText');
-      dot.style.background = '#10b981';
-      dot.style.boxShadow = '0 0 6px #10b981';
-      text.textContent = 'Back online! Reconnecting...';
-      
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-    });
-  </script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var online = false;
 
+      /* ---- known pages: icon + name ---- */
+      var PAGES = {
+        'index.html': ['home', 'Home'], 'classes.html': ['cap', 'Classes & Notes'], 'tests.html': ['test', 'Practice Tests'],
+        'library.html': ['history', 'Recent Activity'], 'downloads.html': ['download', 'Downloads'], 'refbook.html': ['book', 'Reference Books'],
+        'notes-viewer.html': ['file', 'Saved Notes'], 'formulas.html': ['sigma', 'Formulas'], 'calculator.html': ['calc', 'Scientific Calculator'],
+        'study-timer.html': ['timer', 'Study Timer'], 'calendar.html': ['calendar', 'Calendar'], 'solver.html': ['spark', 'AI Doubt Solver'],
+        'ask-chat.html': ['spark', 'Ask PM Roitx'], 'premium-notes.html': ['star', 'Premium Notes'], 'pyq-list.html': ['file', 'Previous Year Questions'],
+        'flashcard-list.html': ['layers', 'Flashcards']
+      };
+      var ORDER = Object.keys(PAGES);
+      var TOOLS = [['calculator.html', 'calc', 'Calculator'], ['study-timer.html', 'timer', 'Timer'], ['calendar.html', 'calendar', 'Calendar'], ['formulas.html', 'sigma', 'Formulas']];
+      var SKIP = /(^|\/)(offline|404|google[^/]*|admin-[^/]*|createfile|preview-maker|image-viewer)\.html$/i;
+      var TIPS = [
+        'Pomodoro try karo: 25 minute padhai, 5 minute break. 4 round ke baad lamba break.',
+        'Padhne ke baad bina dekhe yaad karke likho. Isse yaad dher se zyada der tak rehta hai.',
+        'Sabse mushkil subject subah ke fresh time me padho.',
+        'Formula sheet ko roz 5 minute dekho. Exam se pehle revision aasan ho jayega.',
+        'Phone silent karke study timer chalao. Focus ke 2 ghante bhi bahut hote hain.',
+        'Galat hue sawal ek alag copy me likho aur har hafte dobara solve karo.'
+      ];
+
+      function icon(name, cls) {
+        var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('class', 'ic' + (cls ? ' ' + cls : ''));
+        var u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        u.setAttribute('href', '#i-' + name);
+        s.appendChild(u);
+        return s;
+      }
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+      function pretty(file) { return file.replace(/\.html$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
+      function readLS(key) { try { var v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+      function sameOriginHtml(u) {
+        try {
+          var x = new URL(String(u || ''), location.origin + '/');
+          if (x.origin !== location.origin || !/\.html$/i.test(x.pathname)) return null;
+          return x.pathname + x.search;
+        } catch (e) { return null; }
+      }
+      function viewerHref(u) {
+        var h = sameOriginHtml(u);
+        if (h) return h;
+        if (u && !/^[a-z][a-z0-9+.-]*:/i.test(String(u))) return './notes-viewer.html?path=' + encodeURIComponent(u);
+        return null;
+      }
+
+      /* ---- which page was requested ---- */
+      var here = location.pathname.replace(/^\//, '') || 'index.html';
+      if (here !== 'offline.html') {
+        $('pathPill').hidden = false;
+        $('path').textContent = '/' + here;
+        $('sub').textContent = 'Ye page abhi saved nahi hai. Neeche diye saved pages se padhai jaari rakhiye.';
+      }
+
+      /* ---- offline since ---- */
+      var since = Date.now();
+      try { since = Number(sessionStorage.getItem('roitxOfflineSince')) || since; sessionStorage.setItem('roitxOfflineSince', String(since)); } catch (e) {}
+      function updateSince() {
+        var mins = Math.floor((Date.now() - since) / 60000);
+        var t = new Date(since).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        $('since').textContent = 'Offline since ' + t + (mins >= 1 ? ' · ' + (mins < 60 ? mins + ' min' : Math.floor(mins / 60) + ' hr ' + (mins % 60) + ' min') : '');
+      }
+      updateSince(); setInterval(updateSince, 30000);
+
+      /* ---- data ---- */
+      var saved = [];                 // cached html pages
+      var cachedSet = {};
+      var tab = 'pages';
+
+      function loadSaved() {
+        if (!('caches' in window)) return Promise.resolve([]);
+        return caches.keys().then(function (names) {
+          return Promise.all(names.map(function (n) { return caches.open(n).then(function (c) { return c.keys(); }); }));
+        }).then(function (all) {
+          var seen = {}, out = [];
+          all.forEach(function (reqs) {
+            reqs.forEach(function (r) {
+              var u; try { u = new URL(r.url); } catch (e) { return; }
+              if (u.origin !== location.origin) return;
+              var file = u.pathname.replace(/^\//, '') || 'index.html';
+              if (!/\.html$/i.test(file) || SKIP.test(file) || seen[file]) return;
+              seen[file] = true;
+              var k = PAGES[file];
+              out.push({ file: file, href: u.pathname + u.search, icon: k ? k[0] : 'file', title: k ? k[1] : pretty(file), sub: 'Saved on this phone', rank: k ? ORDER.indexOf(file) : 99 });
+            });
+          });
+          out.sort(function (a, b) { return a.rank - b.rank || a.title.localeCompare(b.title); });
+          return out;
+        }).catch(function () { return []; });
+      }
+
+      function downloadsItems() {
+        return readLS('downloadedFiles').filter(function (d) { return d && d.title; }).map(function (d) {
+          var when = d.tsDownloaded ? new Date(d.tsDownloaded).toLocaleDateString([], { day: 'numeric', month: 'short' }) : (d.timeDownloaded || '');
+          return { title: String(d.title), icon: d.isPremium ? 'star' : 'file', href: viewerHref(d.url), sub: 'Downloaded' + (when ? ' ' + when : '') + (d.meta ? ' • ' + d.meta : '') };
+        });
+      }
+      function recentItems() {
+        return readLS('recentFiles').filter(function (d) { return d && d.title; }).map(function (d) {
+          return { title: String(d.title), icon: 'history', href: viewerHref(d.url), sub: (d.meta || 'Recently opened') + (d.time ? ' • ' + d.time : '') };
+        });
+      }
+
+      /* ---- render ---- */
+      function renderTools() {
+        var box = $('tools'); box.textContent = '';
+        TOOLS.forEach(function (t) {
+          var ok = !!cachedSet[t[0]];
+          var a = el(ok ? 'a' : 'div', 'tool' + (ok ? '' : ' locked'));
+          if (ok) a.href = './' + t[0];
+          a.appendChild(icon(t[1]));
+          a.appendChild(el('span', null, t[2]));
+          if (!ok) a.appendChild(icon('lock', 'lock'));
+          box.appendChild(a);
+        });
+      }
+
+      function renderList() {
+        var list = $('list'); list.textContent = '';
+        var q = $('q').value.trim().toLowerCase();
+        var items = tab === 'pages' ? saved : tab === 'downloads' ? downloadsItems() : recentItems();
+        if (q) items = items.filter(function (i) { return (i.title + ' ' + i.sub).toLowerCase().indexOf(q) !== -1; });
+        if (!items.length) {
+          var e = el('div', 'empty');
+          e.appendChild(icon(tab === 'pages' ? 'file' : tab === 'downloads' ? 'download' : 'history'));
+          e.appendChild(el('div', null, q ? 'Is naam se kuch nahi mila.' :
+            tab === 'pages' ? 'Abhi koi page offline save nahi hai. Internet aane par site kholiye, pages apne aap save ho jayenge.' :
+            tab === 'downloads' ? 'Abhi koi download nahi hai.' : 'Abhi tak kuch nahi khola gaya.'));
+          list.appendChild(e); return;
+        }
+        items.slice(0, 30).forEach(function (it) {
+          var a = el(it.href ? 'a' : 'div', 'item' + (it.href ? '' : ' off'));
+          if (it.href) a.href = it.href;
+          var ico = el('div', 'ico'); ico.appendChild(icon(it.icon));
+          var meta = el('div', 'meta'); meta.appendChild(el('b', null, it.title)); meta.appendChild(el('small', null, it.href ? it.sub : it.sub + ' • needs internet'));
+          a.appendChild(ico); a.appendChild(meta);
+          if (it.href) { var go = el('div', 'go', 'Open'); go.appendChild(icon('right')); a.appendChild(go); }
+          list.appendChild(a);
+        });
+      }
+
+      function renderStats() {
+        $('nPages').textContent = saved.length;
+        $('nDl').textContent = downloadsItems().length;
+        if (navigator.storage && navigator.storage.estimate) {
+          navigator.storage.estimate().then(function (e) {
+            var b = e.usage || 0;
+            $('nSize').textContent = b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+          }).catch(function () {});
+        }
+      }
+
+      /* ---- tabs / search / tip ---- */
+      var tabs = document.querySelectorAll('.tab');
+      Array.prototype.forEach.call(tabs, function (b) {
+        b.addEventListener('click', function () {
+          tab = b.getAttribute('data-tab');
+          Array.prototype.forEach.call(tabs, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+          renderList();
+        });
+      });
+      $('q').addEventListener('input', renderList);
+
+      var tipIdx = Math.floor(Math.random() * TIPS.length);
+      function showTip() { $('tipText').textContent = TIPS[tipIdx % TIPS.length]; }
+      $('tip').addEventListener('click', function () { tipIdx++; showTip(); });
+      showTip();
+
+      /* ---- reconnect logic ---- */
+      function setOnline() {
+        if (online) return;
+        online = true;
+        try { sessionStorage.removeItem('roitxOfflineSince'); } catch (e) {}
+        $('status').className = 'status ok';
+        $('statusText').textContent = 'Back online! Reconnecting…';
+        $('title').textContent = "You're back online";
+        $('dots').hidden = true;
+        setTimeout(function () { location.reload(); }, 800);
+      }
+      // unique URL: service worker ise cache nahi karta
+      function ping() {
+        if (online) return Promise.resolve();
+        return fetch('./offline.html?__ping=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { if (r && r.ok) setOnline(); })
+          .catch(function () {});
+      }
+
+      var INTERVAL = 6, left = INTERVAL;
+      setInterval(function () {
+        if (online) return;
+        left--;
+        if (left <= 0) { left = INTERVAL; ping(); }
+        $('statusText').textContent = left === INTERVAL ? 'Checking network…' : 'Checking again in ' + left + 's';
+      }, 1000);
+
+      $('retry').addEventListener('click', function () {
+        var b = this;
+        b.disabled = true; b.classList.add('spin');
+        $('statusText').textContent = 'Checking network…';
+        ping().then(function () {
+          setTimeout(function () {
+            b.disabled = false; b.classList.remove('spin');
+            left = INTERVAL;
+            if (!online) $('statusText').textContent = 'Still offline, trying again soon';
+          }, 700);
+        });
+      });
+      window.addEventListener('online', ping);
+      ping();
+
+      loadSaved().then(function (items) {
+        saved = items;
+        items.forEach(function (i) { cachedSet[i.file] = true; });
+        renderTools(); renderStats(); renderList();
+      });
+      renderTools(); renderStats(); renderList();
+    })();
+  </script>
 </body>
 </html>

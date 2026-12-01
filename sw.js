@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.1.2.2)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.1.2.3)
 
    Koi bhi file badlo (index.html, calendar.js, calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.1.2.2';
+const CACHE_NAME = 'roitx-study-cache-v3.1.2.3';
 // Runtime cache alag hai: precache (zaroori files) kabhi trim nahi hota, sirf runtime wala chhota rakha jata hai
 const RUNTIME_CACHE = CACHE_NAME + '-runtime';
 const RUNTIME_MAX_ENTRIES = 50;          // runtime cache me max itni files
@@ -111,7 +111,8 @@ self.addEventListener('fetch', event => {
     url.includes('.supabase.co') ||
     url.includes('googleusercontent.com') ||
     url.includes('/avatars/') ||
-    url.includes('analytics.digitalplat.org')
+    url.includes('analytics.digitalplat.org') ||
+    url.includes('__ping=')
   ) {
     return;
   }
