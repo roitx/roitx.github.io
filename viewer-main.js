@@ -139,7 +139,7 @@ function trackActivityLocally(fileData, isDownloaded = false, isUserPurchased = 
         const alreadyDownloaded = downloads.some(f => f.url === fileData.url) || isDownloaded;
         const isCurrentPremium = params.get("type") === "premium" || (rawPath && (rawPath.toLowerCase().includes("premium") || rawPath.toLowerCase().includes("paid") || rawPath.toLowerCase().includes("locked")));
 
-        let existingIndex = recent.findIndex(f => f.url === rawPath);
+        let existingIndex = recent.findIndex(f => f.url === (window.__extViewUrl || rawPath));
         let viewCount = 1;
 
         if (existingIndex !== -1) {
@@ -149,7 +149,7 @@ function trackActivityLocally(fileData, isDownloaded = false, isUserPurchased = 
 
         recent.unshift({
             title: fileData.title,
-            url: rawPath,
+            url: (window.__extViewUrl || rawPath),
             meta: "Notes Viewer",
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             downloaded: alreadyDownloaded,
@@ -209,7 +209,15 @@ function getSavedPageProgress() {
 }
 
 const params = new URLSearchParams(location.search);
-let rawPath = params.get("path"); 
+let rawPath = params.get("path");
+// 🌐 PYQ "Advance PDF": ?src=<pdf url> — PDF student ke phone par download hoke yahin khulta hai
+const extSrc = params.get("src");
+if (extSrc && !rawPath) {
+    let h = 0; for (const ch of extSrc) h = (h * 31 + ch.charCodeAt(0)) | 0;
+    rawPath = "pyq-ext/" + Math.abs(h).toString(36);
+    window.__extViewUrl = "notes-viewer.html?src=" + encodeURIComponent(extSrc) + "&name=" + encodeURIComponent(params.get("name") || "");
+}
+
 const docName = params.get("name");
 
 function playPageTurnSound() {
@@ -257,6 +265,20 @@ async function initReader() {
     if (titleEl) {
         titleEl.innerText = displayTitle;
         titleEl.setAttribute("title", displayTitle);
+    }
+
+    if (extSrc && window.getPdfBlob) {
+        try {
+            const blob = await window.getPdfBlob(extSrc, (p) => {
+                if (titleEl) titleEl.innerText = p >= 0 && p < 100 ? `Downloading ${p}% ...` : displayTitle;
+            });
+            if (titleEl) titleEl.innerText = displayTitle;
+            startEngine(blob);
+        } catch (err) {
+            console.error("External PDF error:", err);
+            showError(extSrc);
+        }
+        return;
     }
 
     // Check karein ki yeh premium file hai ya nahi
@@ -315,7 +337,7 @@ async function startEngine(blob) {
 
     trackActivityLocally({
         title: docName || "PDF Document",
-        url: rawPath,
+        url: (window.__extViewUrl || rawPath),
         meta: "Notes Viewer",
         isPremium: isPremiumNote
     }, false, isPurchased);
@@ -349,7 +371,7 @@ async function startEngine(blob) {
 
             trackActivityLocally({
                 title: docName || "PDF Document",
-                url: rawPath,
+                url: (window.__extViewUrl || rawPath),
                 meta: "Notes Viewer",
                 isPremium: isPremiumNote
             }, true, isPurchased);
