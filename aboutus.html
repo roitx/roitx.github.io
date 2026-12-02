@@ -54,405 +54,418 @@
   <style>
     :root {
       --bg-dark: #040812;
-      --card-bg: rgba(12, 22, 38, 0.75);
-      --border-color: rgba(0, 210, 255, 0.15);
-      --border-glow: rgba(0, 210, 255, 0.4);
+      --surface: #0a1322;
+      --surface-2: #0e1a2e;
+      --border-color: rgba(0, 210, 255, 0.14);
+      --border-strong: rgba(0, 210, 255, 0.35);
       --accent-blue: #00d2ff;
       --accent-purple: #7000ff;
       --accent-green: #00ff88;
-      --accent-gradient: linear-gradient(135deg, #00d2ff, #7000ff);
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
+      --muted: #94a3b8;
     }
+
+    * { box-sizing: border-box; }
 
     body {
       background-color: var(--bg-dark);
-      background-image: 
-        radial-gradient(circle at 10% 10%, rgba(0, 210, 255, 0.1) 0%, transparent 40%),
-        radial-gradient(circle at 90% 90%, rgba(112, 0, 255, 0.1) 0%, transparent 40%);
+      background-image:
+        radial-gradient(circle at 8% 0%, rgba(0, 210, 255, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 100% 100%, rgba(112, 0, 255, 0.08) 0%, transparent 38%);
       background-attachment: fixed;
       color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      font-size: 16px;
       margin: 0;
-      padding: 0;
       line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
     }
 
+    a { color: var(--accent-blue); text-underline-offset: 3px; }
+
     .progress-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: transparent;
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 2px;
       z-index: 1000;
     }
     .progress-bar {
-      height: 100%;
-      background: var(--accent-gradient);
-      width: 0%;
-      box-shadow: 0 0 10px var(--accent-blue);
-      transition: width 0.1s ease;
+      height: 100%; width: 0%;
+      background: var(--accent-blue);
     }
 
     .legal-wrapper {
-      max-width: 920px;
-      margin: 20px auto 40px;
-      padding: 0 16px;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
     }
 
     .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--accent-blue);
+      display: inline-block;
+      color: var(--text-muted);
       text-decoration: none;
-      font-weight: 600;
-      margin-bottom: 20px;
       font-size: 0.9rem;
-      transition: all 0.2s ease;
+      margin-bottom: 28px;
     }
-    .back-btn:hover {
-      transform: translateX(-4px);
-      text-shadow: 0 0 8px var(--accent-blue);
-    }
+    .back-btn:hover { color: var(--accent-blue); }
 
+    /* ---------- Header ---------- */
     .hero-header {
-      text-align: center;
-      padding: 36px 20px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      backdrop-filter: blur(16px);
-      margin-bottom: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      position: relative;
-      overflow: hidden;
+      padding: 0 0 28px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border-color);
     }
-
-    .hero-header::after {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 2px;
-      background: var(--accent-gradient);
+    .eyebrow {
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      font-weight: 600;
+      margin-bottom: 10px;
     }
-
     .hero-header h1 {
-      font-size: 28px;
-      background: linear-gradient(135deg, #fff, #94a3b8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 0 0 8px 0;
-      letter-spacing: 0.5px;
+      font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: #fff;
     }
-
     .hero-header p {
       color: var(--text-muted);
-      margin: 0 0 16px 0;
-      font-size: 0.88rem;
+      margin: 0 0 18px;
+      font-size: 1.05rem;
+      max-width: 560px;
     }
-
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
     .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0, 255, 136, 0.1);
       color: var(--accent-green);
-      border: 1px solid rgba(0, 255, 136, 0.3);
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 600;
+    }
+    .status-badge::before {
+      content: "";
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      margin-right: 7px;
+      vertical-align: 1px;
     }
 
-    .search-box {
-      margin-bottom: 20px;
-      position: relative;
-    }
+    /* ---------- Search ---------- */
+    .search-box { margin-bottom: 28px; }
     .search-box input {
       width: 100%;
-      padding: 12px 18px;
-      background: rgba(12, 22, 38, 0.8);
+      padding: 13px 16px;
+      background: var(--surface);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: 10px;
       color: #fff;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+      font-family: inherit;
       outline: none;
-      backdrop-filter: blur(10px);
-      box-sizing: border-box;
-      transition: all 0.3s ease;
     }
-    .search-box input:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 15px rgba(0, 210, 255, 0.25);
+    .search-box input::placeholder { color: #64748b; }
+    .search-box input:focus { border-color: var(--accent-blue); }
+
+    /* ---------- Layout: side nav + content ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
     }
 
     .nav-tabs {
       display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      overflow-x: auto;
-      padding: 8px;
-      background: rgba(4, 8, 18, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
+      flex-direction: column;
+      gap: 2px;
       position: sticky;
-      top: 10px;
-      z-index: 100;
-      scrollbar-width: none;
+      top: 24px;
+      border-left: 1px solid var(--border-color);
     }
-    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tabs::before {
+      content: "On this page";
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #64748b;
+      padding: 0 0 10px 16px;
+    }
 
     .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
+      background: none;
+      border: none;
+      margin-left: -1px;
+      border-left: 2px solid transparent;
       color: var(--text-muted);
-      padding: 8px 16px;
-      border-radius: 10px;
+      text-align: left;
+      padding: 7px 16px;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.82rem;
-      white-space: nowrap;
-      transition: all 0.2s ease;
+      font-family: inherit;
+      font-size: 0.93rem;
     }
-
-    .tab-btn.active, .tab-btn:hover {
-      background: rgba(0, 210, 255, 0.12);
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active {
       color: var(--accent-blue);
-      border-color: rgba(0, 210, 255, 0.3);
+      border-left-color: var(--accent-blue);
+      font-weight: 600;
     }
 
+    /* ---------- Sections ---------- */
     .legal-card {
-      background: var(--card-bg);
+      background: var(--surface);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
-      backdrop-filter: blur(16px);
-      margin-bottom: 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
       overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-      transition: all 0.3s ease;
-    }
-
-    .legal-card:hover {
-      border-color: var(--border-glow);
     }
 
     .card-header {
-      padding: 18px 24px;
+      padding: 20px 26px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
       user-select: none;
-      background: rgba(255, 255, 255, 0.02);
     }
+    .card-header:hover { background: var(--surface-2); }
 
     .card-header h2 {
       margin: 0;
-      font-size: 1.05rem;
-      color: var(--accent-blue);
-      border: none;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      color: #fff;
     }
 
     .accordion-icon {
-      font-size: 0.9rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      transition: transform 0.3s ease;
+      transition: transform 0.2s ease;
     }
-
-    .legal-card.open .accordion-icon {
-      transform: rotate(180deg);
-      color: var(--accent-blue);
-    }
+    .legal-card.open .accordion-icon { transform: rotate(180deg); color: var(--accent-blue); }
 
     .card-body {
-      padding: 0 24px 24px 24px;
+      padding: 6px 26px 28px;
       border-top: 1px solid var(--border-color);
-      font-size: 0.92rem;
+      font-size: 0.96rem;
+      color: #cbd5e1;
     }
-
-    .legal-card.collapsed .card-body {
-      display: none;
-    }
+    .legal-card.collapsed .card-body { display: none; }
 
     h3 {
       color: #b388ff;
-      margin-top: 20px;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
+      font-weight: 650;
+      margin: 26px 0 8px;
     }
 
-    ul, ol {
-      padding-left: 20px;
-      color: var(--text-muted);
-    }
+    p { margin: 8px 0; }
 
-    li { margin-bottom: 6px; }
+    ul, ol { padding-left: 20px; color: var(--text-muted); }
+    li { margin-bottom: 8px; }
+    li strong { color: #e2e8f0; font-weight: 600; }
 
+    /* ---------- Tables ---------- */
     table {
       width: 100%;
       border-collapse: collapse;
       margin: 16px 0;
-      background: rgba(0, 0, 0, 0.3);
-      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
       overflow: hidden;
     }
-
     th, td {
-      padding: 10px 12px;
+      padding: 11px 14px;
       text-align: left;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.82rem;
+      vertical-align: top;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.86rem;
     }
-
     th {
-      background: rgba(0, 210, 255, 0.1);
+      background: var(--surface-2);
       color: var(--accent-blue);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
     }
+    td:first-child { color: #fff; font-weight: 500; }
+    tr:last-child td { border-bottom: none; }
 
+    /* ---------- Notes ---------- */
     .highlight-box {
-      background: rgba(0, 210, 255, 0.08);
+      background: rgba(0, 210, 255, 0.06);
       border-left: 3px solid var(--accent-blue);
-      padding: 12px 16px;
-      border-radius: 0 10px 10px 0;
+      padding: 13px 18px;
+      border-radius: 0 8px 8px 0;
       margin: 16px 0;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
+      color: #dbe4ee;
     }
 
+    /* ---------- Buttons ---------- */
     .action-btn-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 14px;
-      padding: 8px 16px;
-      background: rgba(0, 210, 255, 0.1);
-      border: 1px solid rgba(0, 210, 255, 0.3);
+      display: inline-block;
+      margin-top: 8px;
+      padding: 9px 18px;
+      border: 1px solid var(--border-strong);
       color: var(--accent-blue);
       border-radius: 8px;
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      transition: all 0.2s ease;
     }
-    .action-btn-link:hover {
-      background: rgba(0, 210, 255, 0.2);
-      transform: translateY(-2px);
+    .action-btn-link:hover { background: rgba(0, 210, 255, 0.1); }
+
+    .contact-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-color);
+      padding: 20px 22px;
+      border-radius: 12px;
+      margin-top: 18px;
     }
+    .contact-card h3 { margin-top: 0; color: #fff; font-size: 1.05rem; }
+    .contact-card p { color: var(--text-muted); font-size: 0.9rem; }
 
     .email-box {
-      display: inline-flex;
-      align-items: center;
+      display: flex;
       gap: 10px;
-      background: rgba(0, 0, 0, 0.4);
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      margin-top: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
     }
-
     .email-box code {
+      font-family: Consolas, Menlo, monospace;
+      font-size: 0.92rem;
       color: var(--accent-blue);
-      font-family: monospace;
-      font-size: 0.95rem;
-    }
-
-    .copy-email-btn {
-      background: var(--accent-gradient);
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
       border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 12px rgba(0, 210, 255, 0.3);
     }
-    
-    .copy-email-btn:active { transform: scale(0.95); }
+    .btn-solid, .copy-email-btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-solid {
+      background: var(--accent-blue);
+      color: #04121c;
+      border: 1px solid var(--accent-blue);
+    }
+    .btn-solid:hover { filter: brightness(1.1); }
+    .copy-email-btn {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .copy-email-btn:hover { border-color: #fff; }
 
     .toast {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: rgba(0, 210, 255, 0.95);
-      color: #040812;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-weight: 700;
+      bottom: 22px; right: 22px;
+      background: var(--accent-blue);
+      color: #04121c;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
       font-size: 0.88rem;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      transform: translateY(100px);
+      transform: translateY(80px);
       opacity: 0;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.25s ease;
       z-index: 1000;
     }
-
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
+    .toast.show { transform: translateY(0); opacity: 1; }
 
     footer {
       text-align: center;
-      padding: 20px 0;
-      color: var(--text-muted);
-      font-size: 0.8rem;
+      padding: 22px 0 0;
+      color: #64748b;
+      font-size: 0.85rem;
       border-top: 1px solid var(--border-color);
-      margin-top: 30px;
+      margin-top: 34px;
     }
 
-    /* Service Providers table: desktop table, mobile stacked cards */
-    .providers-table td { word-break: break-word; vertical-align: top; }
+    .providers-table td { word-break: break-word; }
+
+    /* ---------- Tablet / mobile ---------- */
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; gap: 0; }
+      .nav-tabs {
+        flex-direction: row;
+        overflow-x: auto;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        border-left: none;
+        border-bottom: 1px solid var(--border-color);
+        background: rgba(4, 8, 18, 0.96);
+        margin: 0 -20px 20px;
+        padding: 4px 20px 0;
+        scrollbar-width: none;
+      }
+      .nav-tabs::-webkit-scrollbar { display: none; }
+      .nav-tabs::before { display: none; }
+      .tab-btn {
+        white-space: nowrap;
+        margin-left: 0;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        padding: 10px 12px;
+      }
+      .tab-btn.active { border-bottom-color: var(--accent-blue); }
+    }
 
     @media (max-width: 640px) {
+      .legal-wrapper { padding: 18px 16px 40px; }
+      .card-header { padding: 16px 18px; }
+      .card-header h2 { font-size: 1.08rem; }
+      .card-body { padding: 4px 18px 22px; }
+      .nav-tabs { margin: 0 -16px 18px; padding: 4px 16px 0; }
+
       .providers-table,
       .providers-table tbody,
       .providers-table tr,
-      .providers-table td {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      .providers-table {
-        background: transparent;
-        margin: 12px 0;
-      }
+      .providers-table td { display: block; width: 100%; }
+      .providers-table { border: none; margin: 12px 0; }
       .providers-table thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
+        position: absolute; width: 1px; height: 1px;
+        overflow: hidden; clip: rect(0 0 0 0);
       }
       .providers-table tr {
-        background: rgba(0, 0, 0, 0.3);
+        background: var(--surface-2);
         border: 1px solid var(--border-color);
-        border-radius: 12px;
-        padding: 6px 12px;
-        margin-bottom: 12px;
+        border-radius: 10px;
+        padding: 4px 14px;
+        margin-bottom: 10px;
       }
       .providers-table td {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         padding: 9px 0;
-        font-size: 0.85rem;
-        line-height: 1.45;
+        font-size: 0.88rem;
       }
       .providers-table td:last-child { border-bottom: none; }
       .providers-table td::before {
         content: attr(data-label);
         display: block;
-        margin-bottom: 2px;
         font-size: 0.68rem;
         font-weight: 700;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--accent-blue);
+        margin-bottom: 1px;
       }
     }
   </style>
@@ -468,15 +481,20 @@
   <a href="index.html" class="back-btn">← Return to PM Roitx Home</a>
 
   <header class="hero-header">
-    <h1>PM ROITX STUDY HUB</h1>
-    <p>Official Legal Policies, Data Governance & Architecture</p>
-    <div class="status-badge">🟢 System Active & Forwarding Enabled</div>
+    <div class="eyebrow">Legal &amp; Policies</div>
+    <h1>PM Roitx Study Hub</h1>
+    <p>Official legal policies, data governance and how the platform works.</p>
+    <div class="hero-meta">
+      <span class="status-badge">System active &amp; forwarding enabled</span>
+      <span>Last updated: November 2026</span>
+    </div>
   </header>
 
   <div class="search-box">
-    <input type="text" id="searchInput" placeholder="🔍 Search policies, terms, or topics (e.g., DMCA, Cookies, Data)..." onkeyup="filterContent()">
+    <input type="text" id="searchInput" placeholder="Search policies, terms, or topics (e.g., DMCA, Cookies, Data)..." onkeyup="filterContent()">
   </div>
 
+  <div class="layout">
   <nav class="nav-tabs" aria-label="Legal Sections Navigation">
     <button class="tab-btn active" onclick="scrollToSec('about')">About</button>
     <button class="tab-btn" onclick="scrollToSec('privacy')">Privacy Policy</button>
@@ -490,7 +508,7 @@
 
     <article id="about" class="legal-card open">
       <div class="card-header" onclick="toggleCard(this)">
-        <h2><span>🌐</span> 1. About PM Roitx Study Hub & Creator</h2>
+        <h2>1. About PM Roitx Study Hub & Creator</h2>
         <span class="accordion-icon">▼</span>
       </div>
       <div class="card-body">
@@ -505,7 +523,7 @@
 
         <!-- Link to about.html where FAQs and Feedback Desk exist -->
         <a href="about.html" class="action-btn-link">
-          💬 Check FAQs & Send Feedback Here →
+          Check FAQs & Send Feedback Here →
         </a>
 
         <h3>1.2 Ecosystem Features</h3>
@@ -515,6 +533,7 @@
           <li><strong>PWA Offline Capability:</strong> Fast loading speed with offline cache storage.</li>
           <li><strong>Community Contributions:</strong> Logged-in students can share their own notes and formula sheets (PDF, photo or phone scan) to help other students. Every upload is reviewed by our team before it appears on the site (see Sections 2.5 and 3.4).</li>
           <li><strong>Board Updates:</strong> Latest BSEB and CBSE date sheet, admit card, result and syllabus updates in one place, with links to the official source or to the original news article (see Sections 2.2 and 3.5).</li>
+          <li><strong>Previous Year Papers:</strong> Class-wise and subject-wise board question papers. We do not host these PDFs; each paper is a link to the board's own website or another public source. We also offer AI-generated solved papers (see Section 3.6).</li>
           <li><strong>Cyber Overdrive Game:</strong> A space-shooter study game with optional Math, Science, Reasoning and GK quiz questions. Logged-in students can appear on a monthly leaderboard (see Section 2.7).</li>
         </ul>
       </div>
@@ -522,7 +541,7 @@
 
     <article id="privacy" class="legal-card open">
       <div class="card-header" onclick="toggleCard(this)">
-        <h2><span>🔒</span> 2. Privacy Policy</h2>
+        <h2>2. Privacy Policy</h2>
         <span class="accordion-icon">▼</span>
       </div>
       <div class="card-body">
@@ -544,7 +563,7 @@
             <tr>
               <td data-label="Provider">Supabase Inc.</td>
               <td data-label="Purpose">Database & Authentication</td>
-              <td data-label="Data Processed">Encrypted User Session Credentials; notes uploaded by students and their upload records (private account ID, class, subject, chapter, review status)</td>
+              <td data-label="Data Processed">Encrypted User Session Credentials; notes uploaded by students and their upload records (private account ID, class, subject, chapter, review status); the list of previous-year paper links; and a small relay function that, only when your browser cannot download a board paper directly, fetches that PDF from the board website on your behalf and passes it to your device without storing it</td>
             </tr>
             <tr>
               <td data-label="Provider">DigitalPlat Analytics (analytics.digitalplat.org)</td>
@@ -610,7 +629,7 @@
         </table>
 
         <h3>2.3 Cookies & Local Storage</h3>
-        <p>We use browser storage (such as your cookie choice, streak and preferences) to make the site work. Analytics runs only if you click "Accept All" on the cookie banner. If you click "Decline", no analytics data is sent. Full details are in <a href="#cookies" onclick="scrollToSec('cookies');return false;" style="color: var(--accent-blue);">Section 6: Cookies</a>.</p>
+        <p>We use browser storage (such as your cookie choice, streak and preferences) to make the site work. Analytics runs only if you click "Accept All" on the cookie banner. If you click "Decline", no analytics data is sent. Full details are in <a href="#cookies" onclick="scrollToSec('cookies');return false;">Section 6: Cookies</a>.</p>
 
         <h3>2.4 Students & Minors</h3>
         <p>Many of our users are school students. If you are under 18, please use PM Roitx with the knowledge of a parent or guardian.</p>
@@ -627,23 +646,23 @@
           <li><strong>Scanning happens on your device:</strong> When you use the built-in scanner, cropping, filters and cleaning run inside your own browser. Only the final PDF is uploaded when you press Upload; your original camera photos are not sent to us.</li>
           <li><strong>Limited access:</strong> Uploads are stored on Supabase with Row Level Security, so other users cannot browse unapproved uploads or anyone's account details. We do not sell your personal data to anyone.</li>
           <li><strong>Keep personal details out of your notes:</strong> Approved notes can be seen by all students. Please do not include phone numbers, addresses, ID cards or other private information in the pages you upload (the scanner's "Clean" tool can erase marks).</li>
-          <li><strong>Remove anytime:</strong> To delete a note you uploaded, email <a href="mailto:legal@roitx.dpdns.org" style="color: var(--accent-blue);">legal@roitx.dpdns.org</a> with the class, subject and chapter, and we will remove it promptly.</li>
+          <li><strong>Remove anytime:</strong> To delete a note you uploaded, email <a href="mailto:legal@roitx.dpdns.org">legal@roitx.dpdns.org</a> with the class, subject and chapter, and we will remove it promptly.</li>
         </ul>
         <p style="color: var(--text-muted); font-size: 0.85rem;">No online service can promise absolute security, but we keep access restricted and use reasonable safeguards to protect what you share with us.</p>
         <h3>2.6 User Compliance Rights</h3>
         <ul>
-          <li><strong>Right to Erasure:</strong> Request permanent removal of your registered account data anytime via <a href="mailto:legal@roitx.dpdns.org" style="color: var(--accent-blue);">legal@roitx.dpdns.org</a>.</li>
+          <li><strong>Right to Erasure:</strong> Request permanent removal of your registered account data anytime via <a href="mailto:legal@roitx.dpdns.org">legal@roitx.dpdns.org</a>.</li>
           <li><strong>Right to Rectification:</strong> Update inaccurate personal profiles easily.</li>
         </ul>
 
         <h3>2.7 Game & Leaderboard</h3>
-        <p>If you are logged in and play Cyber Overdrive, we save your best score, coins, selected ship and last-played time in Supabase. The monthly leaderboard shows your name and profile photo (from your profile or Google account), your score and coins to other logged-in players. If you do not want this, do not log in while playing, or email <a href="mailto:legal@roitx.dpdns.org" style="color: var(--accent-blue);">legal@roitx.dpdns.org</a> to have your game profile removed. Without login, your best score stays only in your own browser.</p>
+        <p>If you are logged in and play Cyber Overdrive, we save your best score, coins, selected ship and last-played time in Supabase. The monthly leaderboard shows your name and profile photo (from your profile or Google account), your score and coins to other logged-in players. If you do not want this, do not log in while playing, or email <a href="mailto:legal@roitx.dpdns.org">legal@roitx.dpdns.org</a> to have your game profile removed. Without login, your best score stays only in your own browser.</p>
       </div>
     </article>
 
     <article id="terms" class="legal-card open">
       <div class="card-header" onclick="toggleCard(this)">
-        <h2><span>📜</span> 3. Terms and Conditions & Disclaimer</h2>
+        <h2>3. Terms and Conditions & Disclaimer</h2>
         <span class="accordion-icon">▼</span>
       </div>
       <div class="card-body">
@@ -662,48 +681,52 @@
         </ol>
 
         <h3>3.3 Premium Notes & Payments</h3>
-        <p>Some notes are paid ("Premium Notes"). Payment is made by UPI, and access is unlocked after manual verification of your UTR number, which usually takes 1-2 days. Unlocked digital content is non-refundable, except if you paid but did not receive access. In that case, email <a href="mailto:legal@roitx.dpdns.org" style="color: var(--accent-blue);">legal@roitx.dpdns.org</a> with your UTR number within 7 days. Sharing or reselling premium notes is not allowed.</p>
+        <p>Some notes are paid ("Premium Notes"). Payment is made by UPI, and access is unlocked after manual verification of your UTR number, which usually takes 1-2 days. Unlocked digital content is non-refundable, except if you paid but did not receive access. In that case, email <a href="mailto:legal@roitx.dpdns.org">legal@roitx.dpdns.org</a> with your UTR number within 7 days. Sharing or reselling premium notes is not allowed.</p>
         <h3>3.4 Community Contributions</h3>
         <p>By uploading a note or formula sheet you confirm that it is your own work (or that you have the right to share it) and you allow PM Roitx to display it to students on this platform. Our team may correct the class, subject, chapter or title, approve the upload, or reject and remove it at any time. Uploads that break these rules will be rejected or removed. Limits: PDF up to 15 MB, photo up to 10 MB, and one note per chapter for each user.</p>
         <h3>3.5 Board Updates Disclaimer</h3>
         <div class="highlight-box">
           <strong>Always confirm officially:</strong> Board Updates are for information only. Date sheets, admit cards, results and other notices are collected automatically from official board websites and from news sources, so an update may be late, incomplete or wrong. Always confirm the final details on the official CBSE or BSEB website. Items marked "Khabar" come from news publishers, are not official, and PM Roitx is not responsible for their content. PM Roitx is not liable for any loss caused by relying only on Board Updates.
         </div>
+
+        <h3>3.6 Previous Year Papers & AI Solutions</h3>
+        <div class="highlight-box">
+          <strong>Papers belong to their owners:</strong> Question papers shown in Previous Year Papers belong to the respective boards or original publishers. PM Roitx does not host them; we only link to the source, and a link may stop working or change without notice. Please confirm important details on the official board website. <strong>AI solved papers</strong> are generated with the help of AI and can contain mistakes, so please cross-check answers with your textbook or teacher. PM Roitx is not liable for any loss caused by relying on them.
+        </div>
       </div>
     </article>
 
     <article id="dmca" class="legal-card open">
       <div class="card-header" onclick="toggleCard(this)">
-        <h2><span>🛡️</span> 4. DMCA & Copyright Policy</h2>
+        <h2>4. DMCA & Copyright Policy</h2>
         <span class="accordion-icon">▼</span>
       </div>
       <div class="card-body">
-        <p>PM Roitx respects intellectual property rights. If you believe any hosted content unintentionally violates your copyright or ownership rights, please reach out directly through our legal desk for immediate removal.</p>
+        <p>PM Roitx respects intellectual property rights. If you believe any hosted content unintentionally violates your copyright or ownership rights, please reach out directly through our legal desk for immediate removal. Previous-year paper PDFs are not hosted by us, only linked; if you want a link removed, tell us the paper and we will take it down.</p>
         
         <h3>4.1 Submitting Takedown Requests</h3>
         <p>Include the exact content link and proof of ownership in your message. We honor valid requests within 24–48 hours.</p>
         
-        <div class="contact-card" style="background: rgba(0, 210, 255, 0.05); border: 1px solid var(--border-color); padding: 20px; border-radius: 14px; margin-top: 15px;">
-          <h3 style="margin-top: 0; color: var(--accent-blue);">📧 Official DMCA & Legal Support Desk</h3>
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 12px;">
+        <div class="contact-card">
+          <h3>Official DMCA & Legal Support Desk</h3>
+          <p>
             Kisi bhi Query, Copyright/DMCA Takedown, ya Technical Feedback ke liye neeche button par tap karein.
           </p>
-          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px;">
-            Login ya account help chahiye? Mail karo: <a href="mailto:support@roitx.dpdns.org" style="color: var(--accent-blue);">support@roitx.dpdns.org</a>
+          <p>
+            Login ya account help chahiye? Mail karo: <a href="mailto:support@roitx.dpdns.org">support@roitx.dpdns.org</a>
           </p>
           
-          <div class="email-box" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,0.4); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-color);">
-            <code id="officialEmail" style="color: var(--accent-blue); font-weight: 600;">legal@roitx.dpdns.org</code>
+          <div class="email-box">
+            <code id="officialEmail">legal@roitx.dpdns.org</code>
             
             <!-- Direct App Opener with Advance Template -->
-            <a href="mailto:legal@roitx.dpdns.org?subject=%5BDMCA%2FLegal%20Notice%5D%20-%20PM%20Roitx%20Study%20Hub&body=Hello%20PM%20Roitx%20Legal%20Team%2C%0A%0A---%20USER%20DETAILS%20---%0AFull%20Name%3A%20%0AContact%20Number%3A%20%0A%0A---%20QUERY%20%2F%20ISSUE%20DETAILS%20---%0AIssue%20Type%3A%20%5BDMCA%20Takedown%20%2F%20Account%20Help%20%2F%20General%20Support%5D%0APage%2FNote%20URL%3A%20%0A%0ADescription%20of%20the%20Issue%3A%0A%5BPlease%20write%20your%20details%20here%5D%0A%0ARegards%2C%0A%5BYour%20Name%5D" 
-               style="background: var(--accent-gradient); color: #fff; text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,210,255,0.25);">
-               📩 Send Structured Mail
+            <a class="btn-solid" href="mailto:legal@roitx.dpdns.org?subject=%5BDMCA%2FLegal%20Notice%5D%20-%20PM%20Roitx%20Study%20Hub&body=Hello%20PM%20Roitx%20Legal%20Team%2C%0A%0A---%20USER%20DETAILS%20---%0AFull%20Name%3A%20%0AContact%20Number%3A%20%0A%0A---%20QUERY%20%2F%20ISSUE%20DETAILS%20---%0AIssue%20Type%3A%20%5BDMCA%20Takedown%20%2F%20Account%20Help%20%2F%20General%20Support%5D%0APage%2FNote%20URL%3A%20%0A%0ADescription%20of%20the%20Issue%3A%0A%5BPlease%20write%20your%20details%20here%5D%0A%0ARegards%2C%0A%5BYour%20Name%5D">
+               Send structured mail
             </a>
 
             <!-- Copy Email Button -->
-            <button onclick="copyEmail()" class="copy-email-btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
-              📋 Copy Email
+            <button onclick="copyEmail()" class="copy-email-btn">
+              Copy email
             </button>
           </div>
         </div>
@@ -713,7 +736,7 @@
 
     <article id="architecture" class="legal-card open">
       <div class="card-header" onclick="toggleCard(this)">
-        <h2><span>⚡</span> 5. Technical Architecture</h2>
+        <h2>5. Technical Architecture</h2>
         <span class="accordion-icon">▼</span>
       </div>
       <div class="card-body">
@@ -727,7 +750,7 @@
 
     <article id="cookies" class="legal-card open">
       <div class="card-header" onclick="toggleCard(this)">
-        <h2><span>🍪</span> 6. Cookies & Local Storage</h2>
+        <h2>6. Cookies & Local Storage</h2>
         <span class="accordion-icon">▼</span>
       </div>
       <div class="card-body">
@@ -748,13 +771,18 @@
             </tr>
             <tr>
               <td data-label="Type">Preferences</td>
-              <td data-label="Examples">Theme (light / dark / auto), motivation language, install prompt dismissed, first-visit flag, Board Updates filters (board, class, category) and alert on/off choices</td>
+              <td data-label="Examples">Theme (light / dark / auto), motivation language, install prompt dismissed, first-visit flag, Board Updates filters (board, class, category), alert on/off choices and your Previous Year Papers view choice (Real paper or AI solved)</td>
               <td data-label="Purpose">Remembers your settings so you do not have to set them again.</td>
             </tr>
             <tr>
               <td data-label="Type">Features</td>
               <td data-label="Examples">Study streak, read and deleted notifications, calendar alerts already shown, game settings, best score and a list of recently shown quiz questions so they do not repeat (keys starting with "co_")</td>
               <td data-label="Purpose">Makes streaks and notifications work correctly on your device.</td>
+            </tr>
+            <tr>
+              <td data-label="Type">Downloaded papers</td>
+              <td data-label="Examples">PDFs you open with "Advance PDF" or save with the download button are kept in your browser's cache storage on your own device</td>
+              <td data-label="Purpose">Lets you reopen a paper without downloading it again, even offline. It stays only on your device and you can remove it by clearing this site's data in your browser.</td>
             </tr>
             <tr>
               <td data-label="Type">Consent</td>
@@ -777,21 +805,22 @@
         </ul>
 
         <h3>6.3 Third Parties</h3>
-        <p>We do not use advertising or tracking cookies. Third-party services we rely on (such as Supabase, Google and DigitalPlat Analytics) are listed in <a href="#privacy" onclick="scrollToSec('privacy');return false;" style="color: var(--accent-blue);">Section 2.2</a>.</p>
+        <p>We do not use advertising or tracking cookies. Third-party services we rely on (such as Supabase, Google and DigitalPlat Analytics) are listed in <a href="#privacy" onclick="scrollToSec('privacy');return false;">Section 2.2</a>.</p>
 
         <h3>6.4 Questions</h3>
-        <p>Write to <a href="mailto:legal@roitx.dpdns.org" style="color: var(--accent-blue);">legal@roitx.dpdns.org</a> for any cookie or privacy question.</p>
+        <p>Write to <a href="mailto:legal@roitx.dpdns.org">legal@roitx.dpdns.org</a> for any cookie or privacy question.</p>
       </div>
     </article>
 
   </main>
+  </div>
 
   <footer>
     <p>© 2026 PM ROITX — Engineered for Academic Excellence.</p>
   </footer>
 </div>
 
-<div id="toast" class="toast">Email Copied to Clipboard! 🚀</div>
+<div id="toast" class="toast">Email Copied to Clipboard!</div>
 
 <script>
   /* ---------- Scroll-spy: jis section par ho, upar ka tab bhi wahi highlight ---------- */
@@ -878,7 +907,7 @@
   function copyEmail() {
     const email = document.getElementById('officialEmail').innerText;
     navigator.clipboard.writeText(email).then(() => {
-      showToast('Official Email Copied! 🚀');
+      showToast('Official Email Copied!');
     });
   }
 

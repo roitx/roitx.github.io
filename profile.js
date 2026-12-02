@@ -286,7 +286,7 @@ function applyRoleBasedUI(role, permissions = {}) {
   } else if (normalizedRole === "teammate" || normalizedRole === "moderator") {
     if (userRoleBadge) userRoleBadge.innerHTML = '<i class="fa-solid fa-user-shield"></i> Official Teammate';
 
-    if (permissions.admin_panel || permissions.send_notif || permissions.manage_test || permissions.ai_test || permissions.upload_pyq || permissions.manage_pyq || permissions.pyq_links) {
+    if (permissions.admin_panel || permissions.send_notif || permissions.manage_test || permissions.ai_test || permissions.upload_pyq || permissions.manage_pyq || permissions.pyq_links || permissions.upload_flashcard || permissions.manage_flashcard) {
       hasAnyAdminPrivilege = true;
     }
 
@@ -297,8 +297,8 @@ function applyRoleBasedUI(role, permissions = {}) {
     if (permissions.upload_pyq && uploadPyqBtn) uploadPyqBtn.style.display = "flex";
     if (permissions.manage_pyq && managePyqBtn) managePyqBtn.style.display = "flex";
     if (permissions.pyq_links && pyqLinksBtn) pyqLinksBtn.style.display = "flex";
-    if (uploadFlashcardBtn) uploadFlashcardBtn.style.display = "flex";
-    if (manageFlashcardBtn) manageFlashcardBtn.style.display = "flex";
+    if (permissions.upload_flashcard && uploadFlashcardBtn) uploadFlashcardBtn.style.display = "flex";
+    if (permissions.manage_flashcard && manageFlashcardBtn) manageFlashcardBtn.style.display = "flex";
 
   } else {
     if (userRoleBadge) userRoleBadge.innerHTML = '<i class="fa-solid fa-graduation-cap"></i> Active Student';
