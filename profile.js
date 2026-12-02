@@ -232,6 +232,7 @@ function applyRoleBasedUI(role, permissions = {}) {
   const aiTestBtn = document.getElementById("aiTestBtn");
   const uploadPyqBtn = document.getElementById("uploadPyqBtn");
   const managePyqBtn = document.getElementById("managePyqBtn");
+  const pyqLinksBtn = document.getElementById("pyqLinksBtn");
   const uploadFlashcardBtn = document.getElementById("uploadFlashcardBtn");
   const manageFlashcardBtn = document.getElementById("manageFlashcardBtn");
 
@@ -244,6 +245,7 @@ function applyRoleBasedUI(role, permissions = {}) {
   if (aiTestBtn) aiTestBtn.style.display = "none";
   if (uploadPyqBtn) uploadPyqBtn.style.display = "none";
   if (managePyqBtn) managePyqBtn.style.display = "none";
+  if (pyqLinksBtn) pyqLinksBtn.style.display = "none";
   if (uploadFlashcardBtn) uploadFlashcardBtn.style.display = "none";
   if (manageFlashcardBtn) manageFlashcardBtn.style.display = "none";
 
@@ -262,6 +264,7 @@ function applyRoleBasedUI(role, permissions = {}) {
     if (permissions.ai_test !== false && aiTestBtn) aiTestBtn.style.display = "flex";
     if (permissions.upload_pyq !== false && uploadPyqBtn) uploadPyqBtn.style.display = "flex";
     if (permissions.manage_pyq !== false && managePyqBtn) managePyqBtn.style.display = "flex";
+    if (pyqLinksBtn) pyqLinksBtn.style.display = "flex";
     if (uploadFlashcardBtn) uploadFlashcardBtn.style.display = "flex";
     if (manageFlashcardBtn) manageFlashcardBtn.style.display = "flex";
 
@@ -276,13 +279,14 @@ function applyRoleBasedUI(role, permissions = {}) {
     if (aiTestBtn) aiTestBtn.style.display = "flex";
     if (uploadPyqBtn) uploadPyqBtn.style.display = "flex";
     if (managePyqBtn) managePyqBtn.style.display = "flex";
+    if (pyqLinksBtn) pyqLinksBtn.style.display = "flex";
     if (uploadFlashcardBtn) uploadFlashcardBtn.style.display = "flex";
     if (manageFlashcardBtn) manageFlashcardBtn.style.display = "flex";
 
   } else if (normalizedRole === "teammate" || normalizedRole === "moderator") {
     if (userRoleBadge) userRoleBadge.innerHTML = '<i class="fa-solid fa-user-shield"></i> Official Teammate';
 
-    if (permissions.admin_panel || permissions.send_notif || permissions.manage_test || permissions.ai_test || permissions.upload_pyq || permissions.manage_pyq) {
+    if (permissions.admin_panel || permissions.send_notif || permissions.manage_test || permissions.ai_test || permissions.upload_pyq || permissions.manage_pyq || permissions.pyq_links) {
       hasAnyAdminPrivilege = true;
     }
 
@@ -292,6 +296,7 @@ function applyRoleBasedUI(role, permissions = {}) {
     if (permissions.ai_test && aiTestBtn) aiTestBtn.style.display = "flex";
     if (permissions.upload_pyq && uploadPyqBtn) uploadPyqBtn.style.display = "flex";
     if (permissions.manage_pyq && managePyqBtn) managePyqBtn.style.display = "flex";
+    if (permissions.pyq_links && pyqLinksBtn) pyqLinksBtn.style.display = "flex";
     if (uploadFlashcardBtn) uploadFlashcardBtn.style.display = "flex";
     if (manageFlashcardBtn) manageFlashcardBtn.style.display = "flex";
 
@@ -736,6 +741,10 @@ function goToUploadPyq() {
 
 function goToManagePyq() { 
   window.location.href = "manage-pyqs.html"; 
+}
+
+function goToPyqLinks() { 
+  window.location.href = "admin-pyq-links.html"; 
 }
 
 function goToHome() { 

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PYQ Links - Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    input, textarea, select { -webkit-user-select: text; user-select: text; }
+
+    body { background: #e6ebf4; color: #334155; padding: 20px 15px 60px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; visibility: hidden; }
+    body.admin-authenticated { visibility: visible; }
+
+    .app-card { width: 100%; max-width: 620px; }
+    .panel { background: #e6ebf4; border-radius: 26px; padding: 20px 18px; margin-bottom: 18px; box-shadow: 10px 10px 20px #c2c9d6, -10px -10px 20px #ffffff; }
+
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .top h1 { font-size: 19px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+    .counter { font-size: 11px; font-weight: 800; background: #7c3aed; color: #fff; padding: 4px 10px; border-radius: 12px; white-space: nowrap; }
+    .back { border: none; background: #e6ebf4; width: 40px; height: 40px; border-radius: 50%; color: #7c3aed; font-size: 15px; cursor: pointer; box-shadow: 4px 4px 8px #c2c9d6, -4px -4px 8px #ffffff; }
+
+    h2 { font-size: 14px; font-weight: 800; color: #1e293b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    h2 i { color: #7c3aed; }
+
+    label { display: block; font-size: 11px; font-weight: 800; color: #64748b; margin: 10px 0 5px 4px; text-transform: uppercase; letter-spacing: .3px; }
+    .field, textarea { width: 100%; padding: 11px 14px; border: none; outline: none; background: #e6ebf4; border-radius: 16px; font-size: 14px; color: #334155; box-shadow: inset 3px 3px 6px #c2c9d6, inset -3px -3px 6px #ffffff; }
+    textarea { min-height: 130px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; }
+    .grid2 { display: flex; gap: 10px; }
+    .grid2 > div { flex: 1; min-width: 0; }
+
+    .btn { width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 18px; background: linear-gradient(135deg, #7c3aed, #5a2eff); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 5px 5px 10px #c2c9d6, -5px -5px 10px #ffffff; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn:disabled { opacity: .6; }
+    .btn.ghost { background: #e6ebf4; color: #7c3aed; }
+    .btn.danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+    details summary { list-style: none; cursor: pointer; font-size: 14px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+    details summary::-webkit-details-marker { display: none; }
+    details summary i.fa-layer-group { color: #7c3aed; }
+    details summary .chev { margin-left: auto; font-size: 12px; color: #94a3b8; transition: transform .2s; }
+    details[open] summary .chev { transform: rotate(180deg); }
+    .hint { font-size: 11px; color: #64748b; margin: 10px 4px 8px; line-height: 1.5; }
+    .hint code { background: #d9e0ec; padding: 1px 5px; border-radius: 6px; }
+    #bulkReport { font-size: 12px; margin-top: 10px; line-height: 1.5; word-break: break-word; }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 10px; }
+    .filters .field { padding: 9px 12px; font-size: 13px; }
+    .bulkbar { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; margin-bottom: 10px; border-radius: 16px; box-shadow: inset 3px 3px 6px #c2c9d6, inset -3px -3px 6px #ffffff; font-size: 12px; font-weight: 800; color: #7c3aed; }
+    .bulkbar button { border: none; background: #ef4444; color: #fff; padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+
+    .row { background: #e6ebf4; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 5px 5px 10px #c2c9d6, -5px -5px 10px #ffffff; }
+    .row-head { display: flex; gap: 10px; align-items: flex-start; }
+    .row-head input[type=checkbox] { margin-top: 4px; width: 17px; height: 17px; accent-color: #7c3aed; flex-shrink: 0; }
+    .row-title { font-size: 13px; font-weight: 800; color: #1e293b; line-height: 1.35; word-break: break-word; }
+    .row-meta { font-size: 11px; color: #7c3aed; font-weight: 700; margin-top: 2px; }
+    .row-url { font-size: 11px; color: #94a3b8; margin-top: 4px; word-break: break-all; }
+    .row-acts { display: flex; gap: 8px; margin-top: 10px; }
+    .row-acts a, .row-acts button { flex: 1; text-align: center; text-decoration: none; border: none; background: #e6ebf4; padding: 8px 6px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 6px #c2c9d6, -3px -3px 6px #ffffff; color: #7c3aed; }
+    .row-acts .del { color: #ef4444; }
+    .edit-grid { display: grid; gap: 8px; margin-top: 8px; }
+
+    .empty { text-align: center; color: #94a3b8; font-size: 13px; font-weight: 700; padding: 24px 0; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(30px); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; text-align: center; z-index: 50; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div class="app-card">
+
+  <div class="top">
+    <button class="back" onclick="location.href='profile.html'" aria-label="Wapas"><i class="fa-solid fa-arrow-left"></i></button>
+    <h1><i class="fa-solid fa-link" style="color:#7c3aed"></i> PYQ Links</h1>
+    <span class="counter" id="counter">0</span>
+  </div>
+
+  <!-- Ek link jodo -->
+  <div class="panel">
+    <h2><i class="fa-solid fa-circle-plus"></i> Naya link jodo</h2>
+    <div class="grid2">
+      <div>
+        <label for="aCls">Class</label>
+        <select class="field" id="aCls">
+          <option value="12">12</option><option value="10">10</option>
+          <option value="11">11</option><option value="9">9</option>
+        </select>
+      </div>
+      <div>
+        <label for="aYear">Saal</label>
+        <input class="field" id="aYear" type="number" min="2000" max="2100" value="2026">
+      </div>
+    </div>
+    <label for="aSubject">Subject</label>
+    <input class="field" id="aSubject" maxlength="40" list="subjects" placeholder="Mathematics">
+    <datalist id="subjects">
+      <option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option>
+      <option>English</option><option>Hindi</option><option>Economics</option><option>Accountancy</option>
+      <option>Business Studies</option><option>Geography</option><option>History</option>
+      <option>Political Science</option><option>Sociology</option><option>Science</option>
+      <option>Social Science</option><option>Sanskrit</option>
+    </datalist>
+    <div class="grid2">
+      <div>
+        <label for="aCode">Subject code</label>
+        <input class="field" id="aCode" maxlength="20" placeholder="121-327">
+      </div>
+      <div>
+        <label for="aSet">Set <span style="text-transform:none">(optional)</span></label>
+        <input class="field" id="aSet" maxlength="10" placeholder="A">
+      </div>
+    </div>
+    <label for="aUrl">Link (https://...)</label>
+    <input class="field" id="aUrl" type="url" inputmode="url" maxlength="500" placeholder="https://...">
+    <button class="btn" id="addBtn"><i class="fa-solid fa-plus"></i> Jodo</button>
+  </div>
+
+  <!-- Bahut saare ek saath -->
+  <div class="panel">
+    <details id="bulkBox">
+      <summary><i class="fa-solid fa-layer-group"></i> Ek saath bahut saare jodo <i class="fa-solid fa-chevron-down chev"></i></summary>
+      <p class="hint">Har line mein: <code>class | saal | title | link</code><br>Jaise: <code>12 | 2026 | Mathematics - 121-327 - Set-A-2026 | https://...</code><br>Jo link pehle se hai wo chhod diya jaata hai.</p>
+      <textarea id="bulkText" placeholder="12 | 2026 | Mathematics - 121-327 - Set-A-2026 | https://..."></textarea>
+      <button class="btn" id="bulkBtn"><i class="fa-solid fa-cloud-arrow-up"></i> Check karke jodo</button>
+      <div id="bulkReport"></div>
+    </details>
+  </div>
+
+  <!-- Manage -->
+  <div class="panel">
+    <h2><i class="fa-solid fa-list-check"></i> Manage links</h2>
+    <div class="filters">
+      <select class="field" id="fCls"><option value="">Sab class</option><option>12</option><option>11</option><option>10</option><option>9</option></select>
+      <select class="field" id="fYear"><option value="">Sab saal</option></select>
+    </div>
+    <input class="field" id="fQ" type="search" placeholder="Title ya link khojo..." style="margin-bottom:12px">
+    <div class="bulkbar" id="bulkbar">
+      <label style="display:flex;align-items:center;gap:6px;margin:0;text-transform:none;font-size:12px;color:#7c3aed">
+        <input type="checkbox" id="selAll" style="accent-color:#7c3aed"> Sab chuno
+      </label>
+      <span id="selCount">0 chune</span>
+      <button id="delSel"><i class="fa-solid fa-trash"></i> Hatao</button>
+    </div>
+    <div id="list"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i> Load ho raha hai...</div></div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const OWNER_EMAIL = "rohitrajgoh91@gmail.com";
+const SHOW_LIMIT = 300;
+let ALL = [];
+let selected = new Set();
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+const sb = () => window.supabaseClient;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ---------- Guard: admin / superadmin ya "PYQ Links" permission wala teammate ---------- */
+/* Ye sirf screen ka guard hai. Asli suraksha pyq_links.sql ke policies se aati hai. */
+async function isOwnerAdmin(){
+  const user = await window.getCurrentUser();
+  if (!user) {
+    sessionStorage.setItem("redirect_after_login", location.href);
+    location.href = "login.html";
+    return false;
+  }
+  if ((user.email || "").toLowerCase() === OWNER_EMAIL) return true;
+  const { data } = await sb().from("profiles").select("role, permissions").eq("id", user.id).single();
+  const role = (data && data.role || "").toLowerCase();
+  const perms = (data && data.permissions) || {};
+  if (role === "admin" || role === "superadmin" || perms.pyq_links === true) return true;
+  alert("⛔ Is page ki permission nahi hai.");
+  location.href = "profile.html";
+  return false;
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    if (!(await isOwnerAdmin())) return;
+    document.body.classList.add("admin-authenticated");
+    await load();
+  } catch (e) {
+    console.error(e);
+    location.href = "profile.html";
+  }
+});
+
+/* ---------- Helpers ---------- */
+function validUrl(u){
+  if (!/^https:\/\//i.test(u) || u.length > 500) return false;
+  try { new URL(u); return true; } catch { return false; }
+}
+function makeTitle(subject, code, set, year){
+  const s = set.replace(/^set[\s-]*/i, "").trim();
+  const tail = s ? "Set-" + s.toUpperCase() + "-" + year : "Paper-" + year;
+  return [subject, code, tail].filter(Boolean).join(" - ");
+}
+function dbError(error){
+  if (error.code === "23505") return "Ye link pehle se list mein hai.";
+  if (error.code === "42501" || /row-level security/i.test(error.message)) return "Permission nahi mili. Pehle pyq_links.sql run karo aur admin se login karo.";
+  return error.message;
+}
+
+/* ---------- Load + render ---------- */
+async function load(){
+  const { data, error } = await sb().from("pyq_links").select("*")
+    .order("year", { ascending: false }).order("cls", { ascending: false }).order("title");
+  if (error) {
+    $("list").innerHTML = `<div class="empty" style="color:#ef4444">${esc(error.message)}<br><small>pyq_links.sql run kiya?</small></div>`;
+    return;
+  }
+  ALL = data || [];
+  fillYears();
+  render();
+}
+
+function fillYears(){
+  const cur = $("fYear").value;
+  const years = [...new Set(ALL.map(r => r.year))].sort((a, b) => b - a);
+  $("fYear").innerHTML = `<option value="">Sab saal</option>` + years.map(y => `<option>${y}</option>`).join("");
+  if (years.map(String).includes(cur)) $("fYear").value = cur;
+}
+
+function filtered(){
+  const c = $("fCls").value, y = $("fYear").value, q = $("fQ").value.toLowerCase().trim();
+  return ALL.filter(r => (!c || r.cls === c) && (!y || String(r.year) === y) &&
+    (!q || r.title.toLowerCase().includes(q) || r.url.toLowerCase().includes(q)));
+}
+
+function render(){
+  const rows = filtered();
+  $("counter").textContent = ALL.length;
+  const shown = rows.slice(0, SHOW_LIMIT);
+  if (!shown.length) { $("list").innerHTML = `<div class="empty">Koi link nahi mila.</div>`; updateBulk(); return; }
+
+  $("list").innerHTML = shown.map(r => {
+    if (r.id === editingId) return editRow(r);
+    return `<div class="row" data-id="${r.id}">
+      <div class="row-head">
+        <input type="checkbox" class="pick" data-id="${r.id}" ${selected.has(r.id) ? "checked" : ""} aria-label="Chuno">
+        <div style="min-width:0">
+          <div class="row-title">${esc(r.title)}</div>
+          <div class="row-meta">Class ${esc(r.cls)} · ${esc(r.year)}</div>
+          <div class="row-url">${esc(r.url)}</div>
+        </div>
+      </div>
+      <div class="row-acts">
+        <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Kholo</a>
+        <button data-act="edit" data-id="${r.id}"><i class="fa-solid fa-pen"></i> Badlo</button>
+        <button class="del" data-act="del" data-id="${r.id}"><i class="fa-solid fa-trash"></i> Hatao</button>
+      </div>
+    </div>`;
+  }).join("") + (rows.length > SHOW_LIMIT ? `<div class="empty">Pehle ${SHOW_LIMIT} dikh rahe hain. Filter se kam karo.</div>` : "");
+  updateBulk();
+}
+
+function editRow(r){
+  return `<div class="row" data-id="${r.id}">
+    <div class="edit-grid">
+      <div class="grid2">
+        <select class="field" id="eCls">${["12","11","10","9"].map(c => `<option ${c === r.cls ? "selected" : ""}>${c}</option>`).join("")}</select>
+        <input class="field" id="eYear" type="number" min="2000" max="2100" value="${esc(r.year)}">
+      </div>
+      <input class="field" id="eTitle" maxlength="120" value="${esc(r.title)}">
+      <input class="field" id="eUrl" type="url" maxlength="500" value="${esc(r.url)}">
+    </div>
+    <div class="row-acts">
+      <button data-act="save" data-id="${r.id}"><i class="fa-solid fa-check"></i> Save</button>
+      <button data-act="cancel"><i class="fa-solid fa-xmark"></i> Raho</button>
+    </div>
+  </div>`;
+}
+
+function updateBulk(){
+  const n = selected.size;
+  $("bulkbar").style.display = n ? "flex" : "none";
+  $("selCount").textContent = n + " chune";
+  const vis = filtered().slice(0, SHOW_LIMIT);
+  $("selAll").checked = vis.length > 0 && vis.every(r => selected.has(r.id));
+}
+
+/* ---------- Events ---------- */
+["fCls", "fYear"].forEach(id => $(id).addEventListener("change", render));
+$("fQ").addEventListener("input", () => { clearTimeout(render._t); render._t = setTimeout(render, 200); });
+
+$("selAll").addEventListener("change", e => {
+  filtered().slice(0, SHOW_LIMIT).forEach(r => e.target.checked ? selected.add(r.id) : selected.delete(r.id));
+  render();
+});
+
+$("list").addEventListener("change", e => {
+  if (!e.target.classList.contains("pick")) return;
+  const id = Number(e.target.dataset.id);
+  e.target.checked ? selected.add(id) : selected.delete(id);
+  updateBulk();
+});
+
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const id = Number(b.dataset.id), act = b.dataset.act;
+
+  if (act === "edit") { editingId = id; render(); }
+  else if (act === "cancel") { editingId = null; render(); }
+  else if (act === "save") {
+    const row = { cls: $("eCls").value, year: Number($("eYear").value), title: $("eTitle").value.trim(), url: $("eUrl").value.trim() };
+    if (!(row.year >= 2000 && row.year <= 2100)) return toast("Saal sahi likho.");
+    if (row.title.length < 3) return toast("Title chhota hai.");
+    if (!validUrl(row.url)) return toast("Link https:// se shuru hona chahiye.");
+    b.disabled = true;
+    const { error } = await sb().from("pyq_links").update(row).eq("id", id);
+    if (error) { b.disabled = false; return toast(dbError(error)); }
+    Object.assign(ALL.find(r => r.id === id), row);
+    editingId = null; fillYears(); render(); toast("Badal diya.");
+  }
+  else if (act === "del") {
+    const r = ALL.find(x => x.id === id);
+    if (!confirm("Ye link hatana hai?\n\n" + r.title)) return;
+    const { error } = await sb().from("pyq_links").delete().eq("id", id);
+    if (error) return toast(dbError(error));
+    ALL = ALL.filter(x => x.id !== id); selected.delete(id);
+    fillYears(); render(); toast("Hata diya.");
+  }
+});
+
+$("delSel").addEventListener("click", async () => {
+  const ids = [...selected];
+  if (!ids.length || !confirm(ids.length + " links hatane hain?")) return;
+  const { error } = await sb().from("pyq_links").delete().in("id", ids);
+  if (error) return toast(dbError(error));
+  ALL = ALL.filter(r => !selected.has(r.id)); selected.clear();
+  fillYears(); render(); toast(ids.length + " hata diye.");
+});
+
+/* ---------- Ek link jodo ---------- */
+$("addBtn").addEventListener("click", async () => {
+  const cls = $("aCls").value, year = Number($("aYear").value);
+  const subject = $("aSubject").value.trim(), code = $("aCode").value.trim(), set = $("aSet").value.trim();
+  const url = $("aUrl").value.trim();
+  if (!subject) return toast("Subject likho.");
+  if (!(year >= 2000 && year <= 2100)) return toast("Saal sahi likho.");
+  if (!validUrl(url)) return toast("Link https:// se shuru hona chahiye.");
+
+  const btn = $("addBtn"); btn.disabled = true;
+  const { error } = await sb().from("pyq_links").insert({ cls, year, title: makeTitle(subject, code, set, year), url });
+  btn.disabled = false;
+  if (error) return toast(dbError(error));
+  $("aUrl").value = ""; $("aSet").value = "";
+  toast("Jod diya.");
+  await load();
+});
+
+/* ---------- Ek saath bahut saare ---------- */
+$("bulkBtn").addEventListener("click", async () => {
+  const lines = $("bulkText").value.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+  if (!lines.length) return toast("Pehle lines paste karo.");
+
+  const good = [], bad = [], seen = new Set();
+  lines.forEach((line, i) => {
+    const [c, y, title, url] = line.split("|").map(x => (x || "").trim());
+    const cls = (c || "").replace(/\D/g, ""), year = Number(y);
+    if (!["9", "10", "11", "12"].includes(cls)) return bad.push(`Line ${i + 1}: class galat`);
+    if (!(year >= 2000 && year <= 2100)) return bad.push(`Line ${i + 1}: saal galat`);
+    if (!title || title.length < 3 || title.length > 120) return bad.push(`Line ${i + 1}: title galat`);
+    if (!validUrl(url)) return bad.push(`Line ${i + 1}: link https:// wala nahi`);
+    if (seen.has(url)) return bad.push(`Line ${i + 1}: isi list mein dobara hai`);
+    seen.add(url); good.push({ cls, year, title, url });
+  });
+
+  const rep = $("bulkReport");
+  if (!good.length) { rep.innerHTML = `<span style="color:#ef4444">Koi line sahi nahi.<br>${bad.map(esc).join("<br>")}</span>`; return; }
+
+  const btn = $("bulkBtn"); btn.disabled = true;
+  let added = 0;
+  for (let i = 0; i < good.length; i += 100) {
+    const { data, error } = await sb().from("pyq_links")
+      .upsert(good.slice(i, i + 100), { onConflict: "url", ignoreDuplicates: true }).select("id");
+    if (error) { btn.disabled = false; rep.innerHTML = `<span style="color:#ef4444">${esc(dbError(error))}</span>`; return; }
+    added += (data || []).length;
+  }
+  btn.disabled = false;
+  const skipped = good.length - added;
+  rep.innerHTML = `<span style="color:#16a34a">✅ ${added} jude</span>` +
+    (skipped ? ` · ${skipped} pehle se the` : "") +
+    (bad.length ? `<br><span style="color:#ef4444">${bad.length} line chhooti:<br>${bad.map(esc).join("<br>")}</span>` : "");
+  if (added) { $("bulkText").value = ""; await load(); }
+});
+</script>
+</body>
+</html>

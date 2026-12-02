@@ -261,6 +261,10 @@
         <span>Manage Flashcards</span>
         <label class="switch"><input type="checkbox" id="modalManageFlashcard" onchange="handleToggleChange()"><span class="slider"></span></label>
       </div>
+      <div class="toggle-item">
+        <span>PYQ Links (BSEB)</span>
+        <label class="switch"><input type="checkbox" id="modalPyqLinks" onchange="handleToggleChange()"><span class="slider"></span></label>
+      </div>
     </div>
 
 
@@ -435,6 +439,7 @@
     const managePyqToggle      = document.getElementById("modalManagePyq");
     const uploadFlashcardToggle = document.getElementById("modalUploadFlashcard");
     const manageFlashcardToggle = document.getElementById("modalManageFlashcard");
+    const pyqLinksToggle       = document.getElementById("modalPyqLinks");
 
     if (selectedRole === 'admin') {
       adminToggle.checked           = true;
@@ -445,6 +450,7 @@
       managePyqToggle.checked       = true;
       uploadFlashcardToggle.checked = true;
       manageFlashcardToggle.checked = true;
+      pyqLinksToggle.checked        = true;
     } else if (selectedRole === 'student') {
       adminToggle.checked           = false;
       notifToggle.checked           = false;
@@ -454,6 +460,7 @@
       managePyqToggle.checked       = false;
       uploadFlashcardToggle.checked = false;
       manageFlashcardToggle.checked = false;
+      pyqLinksToggle.checked        = false;
     }
   }
 
@@ -466,11 +473,12 @@
     const managePyqToken      = document.getElementById("modalManagePyq").checked;
     const uploadFlashcardToken = document.getElementById("modalUploadFlashcard").checked;
     const manageFlashcardToken = document.getElementById("modalManageFlashcard").checked;
+    const pyqLinksToken        = document.getElementById("modalPyqLinks").checked;
     
     const roleSelect = document.getElementById("modalRoleSelect");
 
-    const allChecked = adminToken && notifToken && testToken && aiToken && uploadPyqToken && managePyqToken && uploadFlashcardToken && manageFlashcardToken;
-    const anyChecked = adminToken || notifToken || testToken || aiToken || uploadPyqToken || managePyqToken || uploadFlashcardToken || manageFlashcardToken;
+    const allChecked = adminToken && notifToken && testToken && aiToken && uploadPyqToken && managePyqToken && uploadFlashcardToken && manageFlashcardToken && pyqLinksToken;
+    const anyChecked = adminToken || notifToken || testToken || aiToken || uploadPyqToken || managePyqToken || uploadFlashcardToken || manageFlashcardToken || pyqLinksToken;
 
     if (allChecked) roleSelect.value = 'admin';
     else if (anyChecked) roleSelect.value = 'teammate';
@@ -497,6 +505,7 @@
       document.getElementById("modalManagePyq").checked = true;
       document.getElementById("modalUploadFlashcard").checked = true;
       document.getElementById("modalManageFlashcard").checked = true;
+      document.getElementById("modalPyqLinks").checked = true;
     } else {
       document.getElementById("modalAdmin").checked = !!perms.admin_panel;
       document.getElementById("modalNotif").checked = !!perms.send_notif;
@@ -506,6 +515,7 @@
       document.getElementById("modalManagePyq").checked = !!perms.manage_pyq;
       document.getElementById("modalUploadFlashcard").checked = !!perms.upload_flashcard;
       document.getElementById("modalManageFlashcard").checked = !!perms.manage_flashcard;
+      document.getElementById("modalPyqLinks").checked = !!perms.pyq_links;
     }
 
     document.getElementById("permissionsModal").style.display = "flex";
@@ -523,6 +533,7 @@
     const managePyq  = document.getElementById("modalManagePyq").checked;
     const uploadFlashcard = document.getElementById("modalUploadFlashcard").checked;
     const manageFlashcard = document.getElementById("modalManageFlashcard").checked;
+    const pyqLinks = document.getElementById("modalPyqLinks").checked;
 
     const { error } = await window.supabaseClient
       .from('profiles')
@@ -537,7 +548,8 @@
           upload_pyq: uploadPyq,
           manage_pyq: managePyq,
           upload_flashcard: uploadFlashcard,
-          manage_flashcard: manageFlashcard
+          manage_flashcard: manageFlashcard,
+          pyq_links: pyqLinks
         },
         updated_at: new Date().toISOString()
       })
