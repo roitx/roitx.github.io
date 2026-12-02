@@ -2,22 +2,21 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
     <!-- Primary Meta Tags -->
     <title>Previous Year Questions (PYQs) & Detailed Study Notes</title>
     <meta name="title" content="Previous Year Questions (PYQs) & Detailed Study Notes">
     <meta name="description" content="Access competitive exam Previous Year Question papers with detailed solutions, bilingual explanations (Hindi/English), and AI-generated revision notes.">
     <meta name="keywords" content="PYQ, Previous Year Questions, Exam Preparation, Model Papers, Chapterwise PYQs, Detailed Notes, Solution PDF">
     <meta name="robots" content="index, follow">
-    
+
     <meta name="author" content="PM Roitx">
-<link rel="canonical" href="https://roitx.dpdns.org/pyq-list.html">
-<meta property="og:url" content="https://roitx.dpdns.org/pyq-list.html">
+    <link rel="canonical" href="https://roitx.dpdns.org/pyq-list.html">
+    <meta property="og:url" content="https://roitx.dpdns.org/pyq-list.html">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website">
-
     <meta property="og:title" content="Previous Year Questions & Study Notes">
     <meta property="og:description" content="Practice solved PYQs with bilingual explanations and high-yield notes for your exam preparation.">
     <meta property="og:image" content="https://roitx.dpdns.org/banner.png">
@@ -30,594 +29,843 @@
     <meta property="twitter:image" content="https://roitx.dpdns.org/banner.png">
 
     <!-- Theme Color & Mobile App Capable -->
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#0a1b3d">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <!-- Google Fonts & FontAwesome -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Supabase & Vanilla Tilt -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
-    <script src="supabase.js"></script>
-
     <style>
+      /* ===== PM Roitx site theme (same tokens as style.css) ===== */
       :root {
-        --bg-dark: #030712;
-        --card-bg: rgba(15, 23, 42, 0.7);
-        --card-border: rgba(255, 255, 255, 0.1);
-        --accent-cyan: #06b6d4;
-        --accent-purple: #a855f7;
-        --accent-pink: #ec4899;
-        --text-main: #f8fafc;
-        --text-muted: #94a3b8;
-        --glow-cyan: rgba(6, 182, 212, 0.35);
+        --bg-dark-1: #050b18;
+        --bg-dark-2: #0a1b3d;
+        --text: #e9f2ff;
+        --muted: #9fb4d6;
+        --accent: #3aa0ff;
+        --glass: rgba(255, 255, 255, 0.14);
+        --glass-border: rgba(255, 255, 255, 0.35);
+        --gold-glow: #ffd700;
+        --gold-shadow: rgba(255, 215, 0, 0.6);
+        --gold-linear: linear-gradient(135deg, #ffe259, #ffa751);
+        --grad-1: rgba(58, 160, 255, 0.35);
+        --grad-2: rgba(0, 255, 204, 0.28);
+        --grad-3: rgba(255, 58, 136, 0.25);
+
+        --card-bg: rgba(255, 255, 255, 0.14);
+        --card-border: rgba(255, 255, 255, 0.35);
+        --card-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+        --chip-bg: rgba(255, 255, 255, 0.1);
+        --tag-bg: rgba(255, 255, 255, 0.1);
+        --accent-soft: rgba(58, 160, 255, 0.2);
+        --sheet-bg: #0c1c3f;
+        --shimmer: rgba(255, 255, 255, 0.22);
+        --h1-grad: linear-gradient(135deg, #00f0ff 0%, #7000ff 50%, #ec4899 100%);
+        --h1-glow: 0 0 25px rgba(0, 240, 255, 0.3);
+        --danger: #ff7b8f;
+        --ok: #34d399;
+        --font: Segoe UI, system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans Devanagari", sans-serif;
+      }
+      body.light {
+        --bg-dark-1: #f4f7fc;
+        --bg-dark-2: #e2ebf8;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #2563eb;
+        --glass: rgba(255, 255, 255, 0.85);
+        --glass-border: rgba(37, 99, 235, 0.2);
+        --gold-glow: #eab308;
+        --gold-shadow: rgba(234, 179, 8, 0.4);
+        --gold-linear: linear-gradient(135deg, #fde047, #f97316);
+        --grad-1: rgba(56, 189, 248, 0.22);
+        --grad-2: rgba(129, 140, 248, 0.18);
+        --grad-3: rgba(244, 63, 94, 0.12);
+
+        --card-bg: rgba(255, 255, 255, 0.92);
+        --card-border: rgba(37, 99, 235, 0.18);
+        --card-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        --chip-bg: rgba(255, 255, 255, 0.85);
+        --tag-bg: rgba(37, 99, 235, 0.08);
+        --accent-soft: rgba(37, 99, 235, 0.1);
+        --sheet-bg: #ffffff;
+        --shimmer: rgba(37, 99, 235, 0.1);
+        --h1-grad: linear-gradient(135deg, #0284c7 0%, #6366f1 50%, #db2777 100%);
+        --h1-glow: 0 0 20px rgba(37, 99, 235, 0.15);
+        --danger: #dc2626;
+        --ok: #15803d;
       }
 
-      * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); -webkit-tap-highlight-color: transparent; }
+      [hidden] { display: none !important; }
+      html, body { width: 100%; min-height: 100%; overflow-x: hidden; scroll-behavior: smooth; }
       body {
-        background: var(--bg-dark);
-        color: var(--text-main);
-        min-height: 100vh;
-        overflow-x: hidden;
-        padding-bottom: 60px;
-      }
-
-      /* BACKGROUND ANIMATED GLOW ORBS */
-      .bg-orbs {
-        position: fixed;
-        top: 0; left: 0; width: 100vw; height: 100vh;
-        pointer-events: none;
-        z-index: -1;
-        overflow: hidden;
-      }
-      .orb {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(120px);
-        opacity: 0.45;
-        animation: floatOrb 18s infinite alternate ease-in-out;
-      }
-      .orb-1 { width: 500px; height: 500px; background: #7c3aed; top: -100px; left: -100px; }
-      .orb-2 { width: 450px; height: 450px; background: #0284c7; bottom: -50px; right: -50px; animation-delay: -5s; }
-      .orb-3 { width: 350px; height: 350px; background: #db2777; top: 40%; left: 40%; animation-delay: -10s; }
-
-      @keyframes floatOrb {
-        0% { transform: translate(0, 0) scale(1); }
-        50% { transform: translate(60px, -80px) scale(1.15); }
-        100% { transform: translate(-50px, 50px) scale(0.9); }
-      }
-
-      .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
-
-      /* HEADER */
-      .hero-sec {
-        text-align: center;
-        padding: 60px 15px 35px;
-        position: relative;
-      }
-      .hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 18px;
-        border-radius: 30px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(12px);
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--accent-cyan);
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-      }
-      .hero-title {
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: clamp(32px, 5vw, 54px);
-        font-weight: 800;
-        background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 16px;
-        line-height: 1.2;
-      }
-      .hero-title span {
-        background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-      .hero-sub { color: var(--text-muted); font-size: clamp(14px, 2vw, 16px); max-width: 620px; margin: 0 auto; font-weight: 500; line-height: 1.6; }
-
-      /* CONTROLS */
-      .controls-wrapper {
-        background: rgba(15, 23, 42, 0.75);
-        backdrop-filter: blur(20px);
-        border: 1px solid var(--card-border);
-        border-radius: 24px;
-        padding: 20px;
-        margin-bottom: 35px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      .search-box { position: relative; width: 100%; }
-      .search-box input {
-        width: 100%;
-        height: 54px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 16px;
-        padding: 0 20px 0 52px;
-        color: #fff;
-        font-size: 15px;
-        font-weight: 500;
-        outline: none;
-        transition: 0.3s ease;
-      }
-      .search-box input:focus {
-        border-color: var(--accent-cyan);
-        box-shadow: 0 0 25px rgba(6, 182, 212, 0.25);
-        background: rgba(255, 255, 255, 0.07);
-      }
-      .search-icon { position: absolute; left: 20px; top: 18px; color: var(--accent-cyan); font-size: 18px; }
-
-      .filter-pills {
-        display: flex;
-        gap: 10px;
-        overflow-x: auto;
-        padding-bottom: 6px;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-      }
-      
-      .pill {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 10px 20px;
-        border-radius: 30px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text-muted);
-        cursor: pointer;
-        white-space: nowrap;
-        transition: 0.3s ease;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .pill:hover, .pill.active {
-        background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
-        color: #fff;
-        border-color: transparent;
-        box-shadow: 0 8px 20px rgba(168, 85, 247, 0.3);
-      }
-
-      /* GRID RESPONSIVE */
-      .pyq-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 24px;
-      }
-
-      .pyq-card {
-        background: var(--card-bg);
-        backdrop-filter: blur(16px);
-        border: 1px solid var(--card-border);
-        border-radius: 24px;
-        padding: 24px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        position: relative;
-        overflow: hidden;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-
-      .pyq-card:hover {
-        transform: translateY(-5px);
-        border-color: rgba(6, 182, 212, 0.4);
-        box-shadow: 0 20px 35px -10px var(--glow-cyan);
-      }
-
-      .card-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 18px;
-      }
-
-      .subject-avatar {
-        width: 50px;
-        height: 50px;
-        border-radius: 16px;
-        background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(168, 85, 247, 0.15));
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 22px;
-        color: var(--accent-cyan);
-      }
-
-      .card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-      
-      .badge-tag {
-        font-size: 11px;
-        font-weight: 800;
-        padding: 5px 12px;
-        border-radius: 20px;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        background: rgba(168, 85, 247, 0.15);
-        color: var(--accent-purple);
-        border: 1px solid rgba(168, 85, 247, 0.3);
-      }
-      .badge-year {
-        font-size: 11px;
-        font-weight: 800;
-        padding: 5px 12px;
-        border-radius: 20px;
-        background: rgba(6, 182, 212, 0.15);
-        color: var(--accent-cyan);
-        border: 1px solid rgba(6, 182, 212, 0.3);
-      }
-
-      .card-body { margin-bottom: 22px; }
-      .card-title {
-        font-size: 18px;
-        font-weight: 700;
-        color: #fff;
-        line-height: 1.4;
-        margin-bottom: 12px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-      .card-meta {
-        font-size: 13px;
-        color: var(--text-muted);
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      .meta-item { display: flex; align-items: center; gap: 10px; }
-      .meta-item i { color: var(--accent-cyan); font-size: 14px; width: 16px; }
-
-      .card-footer {
-        display: flex;
-        gap: 12px;
-      }
-      .btn-action-main {
-        flex: 1;
-        height: 46px;
-        background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
-        border: none;
-        border-radius: 14px;
-        color: #0f172a;
-        font-weight: 800;
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        text-decoration: none;
-        transition: 0.3s ease;
-        box-shadow: 0 8px 20px rgba(6, 182, 212, 0.25);
-      }
-      .btn-action-main:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 25px rgba(6, 182, 212, 0.45);
-      }
-
-      .btn-icon-quick {
-        width: 46px;
-        height: 46px;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: var(--text-main);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: 0.3s ease;
-      }
-      .btn-icon-quick:hover {
-        background: rgba(255, 255, 255, 0.15);
-        color: var(--accent-pink);
-      }
-
-      /* MODAL */
-      .modal-overlay {
-        position: fixed;
-        top: 0; left: 0; width: 100vw; height: 100vh;
-        background: rgba(3, 7, 18, 0.85);
-        backdrop-filter: blur(12px);
-        display: none;
-        justify-content: center;
-        align-items: center;
-        z-index: 9999;
-        padding: 20px;
-      }
-      .modal-card {
-        background: #0f172a;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        width: 100%;
-        max-width: 500px;
-        border-radius: 28px;
-        padding: 28px;
-        position: relative;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-      }
-      .modal-close {
-        position: absolute;
-        top: 20px; right: 20px;
-        background: rgba(255, 255, 255, 0.08);
-        border: none;
-        color: #fff;
-        width: 36px; height: 36px;
-        border-radius: 50%;
-        cursor: pointer;
+        color: var(--text);
+        background:
+          radial-gradient(1200px at 10% 10%, var(--grad-1), transparent 60%),
+          radial-gradient(1000px at 90% 25%, var(--grad-2), transparent 55%),
+          radial-gradient(900px at 50% 90%, var(--grad-3), transparent 60%),
+          linear-gradient(180deg, var(--bg-dark-1), var(--bg-dark-2));
+        background-attachment: fixed;
+        transition: background .5s ease, color .4s ease;
+        min-height: 100dvh;
+        line-height: 1.55;
         font-size: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        padding-top: calc(58px + env(safe-area-inset-top, 0px));
+        padding-bottom: 64px;
+      }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      a { color: inherit; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+      .wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+
+      /* ---------- Topbar (same as site) ---------- */
+      .topbar {
+        position: fixed; top: 0; left: 0; width: 100%;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        background: var(--glass);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border-bottom: 1px solid var(--glass-border);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+        z-index: 1000;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .logo {
+        width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+        border: 1.5px solid rgba(0, 240, 255, 0.4);
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+      }
+      .brand-name { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.2; }
+      .brand-sub { font-size: 11px; color: var(--muted); line-height: 1.2; }
+      .glow { text-shadow: 0 0 12px rgba(58, 160, 255, 0.9), 0 0 28px rgba(58, 160, 255, 0.6); }
+      body.light .glow { text-shadow: none; }
+
+      .icon-btn {
+        flex: none; width: 38px; height: 38px; border-radius: 12px;
+        border: 1px solid var(--glass-border); background: var(--glass); color: var(--text);
+        display: grid; place-items: center; text-decoration: none;
+        transition: all .3s ease;
+      }
+      .icon-btn:hover { background: var(--gold-linear); color: #050b18; border-color: var(--gold-glow); box-shadow: 0 0 18px var(--gold-shadow); }
+
+      /* ---------- Hero ---------- */
+      .hero { text-align: center; padding: clamp(26px, 5vw, 50px) 8px clamp(18px, 3vw, 28px); }
+      .hero h1 {
+        font-size: clamp(28px, 5vw, 44px);
+        font-weight: 900;
+        line-height: 1.15;
+        background: var(--h1-grad);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: var(--h1-glow);
+      }
+      .lead { margin: 10px auto 0; max-width: 54ch; color: var(--muted); }
+
+      /* ---------- Controls ---------- */
+      .controls { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+      .controls-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+      .search { position: relative; max-width: 640px; width: 100%; margin: 0 auto; }
+      .search i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--accent); pointer-events: none; }
+      .search input {
+        width: 100%; height: 52px;
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        background: var(--glass);
+        backdrop-filter: blur(16px);
+        color: var(--text);
+        font-size: 16px;
+        padding: 0 18px 0 46px;
+        box-shadow: var(--card-shadow);
+        -webkit-user-select: text; user-select: text;
+      }
+      .search input::placeholder { color: var(--muted); opacity: .9; }
+      .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 0 24px rgba(58, 160, 255, .25); }
+
+      .segmented {
+        display: inline-flex; padding: 4px; gap: 3px;
+        border-radius: 16px; background: var(--glass);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(16px);
+        height: 50px; align-items: stretch;
+      }
+      .segmented button {
+        border: 0; background: transparent; color: var(--muted);
+        padding: 0 16px; border-radius: 12px; font-weight: 700; font-size: 14.5px; white-space: nowrap;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        transition: all .25s ease;
+      }
+      .segmented button:hover { color: var(--text); }
+      .segmented button[aria-pressed="true"] {
+        background: linear-gradient(135deg, var(--accent), #6f7bff);
+        color: #fff; box-shadow: 0 0 22px rgba(58, 160, 255, 0.4);
       }
 
-      .skeleton-card {
-        height: 250px;
-        background: rgba(255, 255, 255, 0.03);
-        border-radius: 24px;
-        border: 1px solid rgba(255, 255, 255, 0.05);
+      .note { color: var(--muted); font-size: 14px; max-width: 70ch; margin: 0 auto; text-align: center; }
+
+      .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+      .chips::-webkit-scrollbar { display: none; }
+      @media (min-width: 900px) { .chips { justify-content: center; flex-wrap: wrap; overflow: visible; } }
+      .chip {
+        flex: none;
+        border: 1px solid var(--glass-border); background: var(--chip-bg); color: var(--muted);
+        padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 7px;
+        transition: all .25s ease;
       }
+      .chip:hover { color: var(--text); border-color: var(--accent); }
+      .chip[aria-pressed="true"] {
+        background: linear-gradient(135deg, var(--accent), #6f7bff); border-color: transparent; color: #fff;
+        box-shadow: 0 0 22px rgba(58, 160, 255, 0.35);
+      }
+
+      .result-bar { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 12px; color: var(--muted); font-size: 14px; padding: 0 4px; }
+      .link-btn { background: none; border: 0; color: var(--accent); font-weight: 700; font-size: 14px; padding: 4px 0; }
+      .link-btn:hover { text-decoration: underline; }
+
+      /* ---------- Cards (glass, like site cards) ---------- */
+      .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+      @media (min-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+      .card {
+        --c: #64748b;
+        padding: 20px;
+        border-radius: 22px;
+        background: var(--card-bg);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid var(--card-border);
+        box-shadow: var(--card-shadow);
+        display: flex; flex-direction: column; gap: 14px;
+        overflow: hidden; position: relative;
+        transition: transform .2s ease, border-color .3s ease, box-shadow .3s ease;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: color-mix(in srgb, var(--c) 70%, transparent);
+        box-shadow: 0 12px 34px color-mix(in srgb, var(--c) 28%, transparent);
+      }
+
+      .card-head { display: flex; gap: 14px; align-items: flex-start; }
+      .card-head > div { min-width: 0; }
+      .tile {
+        flex: none; width: 46px; height: 46px; border-radius: 14px;
+        display: grid; place-items: center; font-size: 20px;
+        color: var(--c);
+        background: color-mix(in srgb, var(--c) 18%, transparent);
+        border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+        box-shadow: 0 0 16px color-mix(in srgb, var(--c) 25%, transparent);
+      }
+      .title {
+        font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--text);
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        overflow-wrap: anywhere;
+      }
+      .topic { color: var(--muted); font-size: 14px; margin-top: 3px; }
+
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tag {
+        font-size: 12.5px; font-weight: 600; color: var(--muted);
+        background: var(--tag-bg); border-radius: 999px; padding: 4px 11px;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .tag i { font-size: 11px; }
+      .tag.exam { color: var(--accent); background: var(--accent-soft); }
+
+      .actions { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; margin-top: auto; }
+      .actions.two { grid-template-columns: 1fr 44px; }
+
+      /* buttons: same as site .btn / .btn.primary (gold hover) */
+      .btn, .btn-sec {
+        height: 44px; border-radius: 14px;
+        font-weight: 700; font-size: 14.5px; text-decoration: none; white-space: nowrap;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 0 10px; cursor: pointer;
+        transition: all .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .btn { border: none; background: linear-gradient(135deg, var(--accent), #6f7bff); color: #fff; box-shadow: 0 0 24px rgba(58, 160, 255, 0.35); }
+      .btn-sec { border: 1px solid var(--glass-border); background: var(--glass); color: var(--text); }
+      .btn:hover, .btn-sec:hover, .btn-ghost:hover {
+        background: var(--gold-linear); color: #050b18; border-color: var(--gold-glow);
+        transform: translateY(-2px); box-shadow: 0 0 22px var(--gold-shadow);
+      }
+      .btn-ghost {
+        width: 44px; height: 44px; border-radius: 14px;
+        border: 1px solid var(--glass-border); background: var(--glass); color: var(--text);
+        display: grid; place-items: center; transition: all .3s ease;
+      }
+      .btn-ghost:disabled { opacity: .7; cursor: progress; transform: none; }
+
+      /* ---------- Loading / empty / error ---------- */
+      .skeleton {
+        height: 190px; border-radius: 22px; border: 1px solid var(--card-border);
+        background: linear-gradient(100deg, var(--card-bg) 30%, var(--shimmer) 50%, var(--card-bg) 70%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s linear infinite;
+      }
+      @keyframes shimmer { to { background-position: -200% 0; } }
+
+      .state { grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--muted); }
+      .state > i { font-size: 36px; margin-bottom: 14px; display: block; color: var(--accent); }
+      .state h2 { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+      .state p { max-width: 42ch; margin: 0 auto; font-size: 15px; }
+      .state .detail { font-size: 12.5px; margin-top: 10px; opacity: .8; word-break: break-word; }
+      .state .btn { display: inline-flex; width: auto; padding: 0 24px; margin-top: 18px; }
+      .state.error > i, .state.error h2 { color: var(--danger); }
+
+      /* ---------- Link check ---------- */
+      .check { grid-column: 1 / -1; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 14px 16px; backdrop-filter: blur(16px); }
+      .check h3 { font-size: 15px; font-weight: 700; }
+      .check .status { font-size: 14px; margin-top: 4px; color: var(--muted); }
+      .check .status.ok { color: var(--ok); }
+      .check .status.bad { color: var(--danger); }
+      .check .url { font-size: 12px; color: var(--muted); word-break: break-all; margin-top: 6px; }
+
+      /* ---------- Details sheet ---------- */
+      dialog.sheet {
+        width: min(460px, 100%); margin: auto;
+        border: 1px solid var(--glass-border); border-radius: 24px;
+        background: var(--sheet-bg); color: var(--text);
+        padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+      }
+      dialog.sheet::backdrop { background: rgba(0, 0, 0, .55); backdrop-filter: blur(3px); }
+      dialog.sheet[open] { animation: sheetIn .22s ease-out; }
+      @keyframes sheetIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+      .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+      .sheet-head h2 { font-size: 19px; font-weight: 800; line-height: 1.3; }
+      .sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; padding: 14px 16px; border-radius: 16px; background: var(--tag-bg); margin-bottom: 18px; font-size: 15px; }
+      .sheet dt { color: var(--muted); }
+      .sheet dd { font-weight: 700; text-align: right; }
+      .sheet .btn { width: 100%; }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+        transform: translate(-50%, 16px);
+        background: var(--sheet-bg); color: var(--text);
+        border: 1px solid var(--glass-border);
+        padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+        opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+        max-width: calc(100% - 32px); text-align: center; z-index: 3000;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
       @media (max-width: 640px) {
-        .container { padding: 0 14px; }
-        .controls-wrapper { padding: 14px; border-radius: 18px; }
-        .pyq-grid { grid-template-columns: 1fr; gap: 16px; }
-        .pyq-card { padding: 18px; }
+        .segmented { width: 100%; }
+        .segmented button { flex: 1; padding: 0 8px; }
+        dialog.sheet { margin: auto auto 0; border-radius: 24px 24px 0 0; border-bottom: 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+      }
+      @media (max-width: 380px) {
+        .btn i, .btn-sec i { display: none; }
+        .btn, .btn-sec { font-size: 14px; }
+        .brand-sub { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .skeleton, dialog.sheet[open] { animation: none; }
+        .toast, .card, .btn, .btn-sec { transition: none; }
       }
     </style>
 <script src="activity-log.js"></script>
 </head>
 <body>
+<script id="pm-early-theme">(function(){try{var t=localStorage.getItem("theme"),h=new Date().getHours(),l=(t==="light"||t==="dark")?t==="light":(h>=6&&h<18);if(l)document.body.classList.add("light");}catch(e){}})();</script>
 
-  <div class="bg-orbs">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-
-  <div class="container">
-    
-    <!-- HEADER -->
-    <header class="hero-sec">
-      <div class="hero-badge">
-        <i class="fa-solid fa-book-bookmark"></i> PYQ Question Bank
+  <header class="topbar">
+    <div class="brand">
+      <button id="backBtn" class="icon-btn" type="button" aria-label="Wapas jao"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <img src="1profile.webp" alt="PM Roitx Logo" class="logo" decoding="async">
+      <div>
+        <div class="brand-name glow">PM ROITX</div>
+        <div class="brand-sub">Previous Year Papers</div>
       </div>
-      <h1 class="hero-title">Previous Years <span>Question Papers</span></h1>
-      <p class="hero-sub">Apne Board aur Competitive Exam ke Past Years Papers online padhein aur practice karein.</p>
-    </header>
+    </div>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Light ya dark theme badlo">
+      <i class="fa-solid fa-moon" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <section class="hero wrap">
+    <h1 id="pageTitle">Previous Year Question Papers</h1>
+    <p class="lead" id="pageLead">Board ke purane paper. Class aur subject chuno, phir PDF kholo ya AI solved paper padho.</p>
+  </section>
+
+  <main class="wrap">
 
     <!-- CONTROLS -->
-    <div class="controls-wrapper">
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" id="searchInput" placeholder="Search by Subject, Topic, Class or Year..." onkeyup="filterPYQs()">
+    <section class="controls" id="controls" aria-label="Paper filter">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="searchInput" placeholder="Subject, set, code ya saal se khojo" aria-label="Paper khojo" autocomplete="off">
       </div>
-      <div class="filter-pills" id="filterPills">
-        <div class="pill active" onclick="setCategoryFilter('ALL', this)"><i class="fa-solid fa-border-all"></i> All Papers</div>
-        <div class="pill" onclick="setCategoryFilter('Class 10th', this)"><i class="fa-solid fa-graduation-cap"></i> Class 10th</div>
-        <div class="pill" onclick="setCategoryFilter('Class 12th', this)"><i class="fa-solid fa-user-graduate"></i> Class 12th</div>
-        <div class="pill" onclick="setCategoryFilter('Physics', this)"><i class="fa-solid fa-atom"></i> Physics</div>
-        <div class="pill" onclick="setCategoryFilter('Chemistry', this)"><i class="fa-solid fa-flask"></i> Chemistry</div>
-        <div class="pill" onclick="setCategoryFilter('Mathematics', this)"><i class="fa-solid fa-calculator"></i> Maths</div>
-        <div class="pill" onclick="setCategoryFilter('Biology', this)"><i class="fa-solid fa-dna"></i> Biology</div>
+      <div class="controls-row">
+        <div class="segmented mode" id="modeSeg" role="group" aria-label="Paper type"></div>
+        <div class="segmented" id="classSeg" role="group" aria-label="Class"></div>
       </div>
+      <p class="note" id="modeNote"></p>
+      <div class="chips" id="yearChips" role="group" aria-label="Saal" hidden></div>
+      <div class="chips" id="subjectChips" role="group" aria-label="Subject" hidden></div>
+    </section>
+
+    <div class="result-bar">
+      <p id="resultCount" aria-live="polite">&nbsp;</p>
+      <button class="link-btn" id="clearBtn" type="button" hidden>Filter hatao</button>
     </div>
 
     <!-- GRID -->
-    <div id="pyqGrid" class="pyq-grid">
-      <div class="skeleton-card"></div>
-      <div class="skeleton-card"></div>
-      <div class="skeleton-card"></div>
-    </div>
+    <div id="pyqGrid" class="grid" aria-busy="true"></div>
 
-  </div>
+  </main>
 
-  <!-- MODAL -->
-  <div id="previewModal" class="modal-overlay" onclick="closeModalOnOuter(event)">
-    <div class="modal-card">
-      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
-      <div id="modalContent"></div>
-    </div>
-  </div>
+  <!-- DETAILS SHEET (AI solved papers) -->
+  <dialog id="previewModal" class="sheet" aria-labelledby="sheetTitle">
+    <div id="modalContent"></div>
+  </dialog>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="pdf-fetch.js"></script>
 <script>
-  let rawPyqData = [];
-  let activeFilter = 'ALL';
+/* =====================================================
+   DATA — bas yahan link paste karo, ek line = ek paper
+   Format:   class | saal | title | PDF link
+   Basic PDF   -> ye link seedha khulta hai
+   Advance PDF -> wahi PDF student ke phone par khud download
+                  hokar notes-viewer me khulta hai (upload nahi karna)
+   ===================================================== */
+const RAW = `
+12 | 2025 | Mathematics - 121-327 - Paper-2025 | https://biharboardonline.com/files/121_327_Mathematics.pdf
+12 | 2025 | Physics - 117 - Paper-2025 | https://biharboardonline.com/files/117_Physics.pdf
+12 | 2025 | Chemistry - 118 - Paper-2025 | https://biharboardonline.com/files/118_Chemistry.pdf
+12 | 2025 | Biology - 119 - Paper-2025 | https://biharboardonline.com/files/119_Biology.pdf
+12 | 2025 | English - 105 - Paper-2025 | https://biharboardonline.com/files/105_English.pdf
+12 | 2025 | Hindi - 101 - Paper-2025 | https://biharboardonline.com/files/101_Hindi.pdf
+12 | 2025 | Economics - 219 - Paper-2025 | https://biharboardonline.com/files/219_Economics.pdf
+12 | 2025 | Accountancy - 220 - Paper-2025 | https://biharboardonline.com/files/220_Accountancy.pdf
+12 | 2025 | Business Studies - 217 - Paper-2025 | https://biharboardonline.com/files/217_Business_Studies.pdf
+12 | 2025 | Geography - 323 - Paper-2025 | https://biharboardonline.com/files/323_Geography.pdf
+12 | 2025 | History - 321 - Paper-2025 | https://biharboardonline.com/files/321_History.pdf
+12 | 2025 | Political Science - 316 - Paper-2025 | https://biharboardonline.com/files/316_Political_Science.pdf
+12 | 2025 | Sociology - 317 - Paper-2025 | https://biharboardonline.com/files/317_Sociology.pdf
+10 | 2025 | Mathematics - 110 - Paper-2025 | https://biharboardonline.com/files/110_Mathematics.pdf
+10 | 2025 | Science - 112 - Paper-2025 | https://biharboardonline.com/files/112_Science.pdf
+# Aur papers ke liye bas aisi line add karo (# hatakar):
+# 12 | 2024 | Physics - 117 - Set-D-2024 | https://...paper.pdf
+`;
 
-  document.addEventListener("DOMContentLoaded", fetchPyqList);
+const REAL = RAW.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#")).map(l => {
+  const [cls, year, title, url] = l.split("|").map(x => x.trim());
+  const c = (cls || "").replace(/\D/g, "");
+  const subject = ((title || "").split(" - ")[0] || "").trim();
+  return { kind: "real", cls: c, classes: [c], year: Number(year), title, url, subject, skey: subject.toLowerCase() };
+}).filter(p => p.cls && p.year && p.title && /^https?:\/\//.test(p.url));
+REAL.forEach((p, i) => { p.idx = i; });
 
-  async function fetchPyqList() {
-    const grid = document.getElementById("pyqGrid");
+/* AI solved papers aate hain Supabase ke pyq_database se */
+let aiItems = [];
+let aiLoaded = false;
 
+const CLASS_FILTERS = [
+  { label: "Sab", value: "ALL", aria: "Sab class" },
+  { label: "9th", value: "9", aria: "Class 9" },
+  { label: "10th", value: "10", aria: "Class 10" },
+  { label: "11th", value: "11", aria: "Class 11" },
+  { label: "12th", value: "12", aria: "Class 12" }
+];
+const CLASS_RULES = {
+  "9":  { num: /\b9(th)?\b/i,  roman: "IX" },
+  "10": { num: /\b10(th)?\b|matric/i, roman: "X" },
+  "11": { num: /\b11(th)?\b/i, roman: "XI" },
+  "12": { num: /\b12(th)?\b|\binter(mediate)?\b/i, roman: "XII" }
+};
+
+const state = { mode: "real", q: "", cls: "ALL", year: "ALL", subject: "ALL" };
+try { if (localStorage.getItem("pyq_mode") === "ai") state.mode = "ai"; } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- helpers ---------- */
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+function subjectMeta(str) {
+  const s = String(str || "").toLowerCase();
+  if (s.includes("physic")) return { icon: "fa-atom", color: "#3b6bf0" };
+  if (s.includes("chem")) return { icon: "fa-flask", color: "#0f9f8f" };
+  if (s.includes("math")) return { icon: "fa-calculator", color: "#8b5cf6" };
+  if (s.includes("bio")) return { icon: "fa-dna", color: "#22a35a" };
+  if (s.includes("science")) return { icon: "fa-microscope", color: "#0f9f8f" };
+  if (s.includes("hindi")) return { icon: "fa-language", color: "#f07a2a" };
+  if (s.includes("english")) return { icon: "fa-globe", color: "#e0489a" };
+  if (/(social|history|geograph|political|civics|sociolog)/.test(s)) return { icon: "fa-landmark", color: "#c98a12" };
+  if (/(econom|account|business)/.test(s)) return { icon: "fa-chart-line", color: "#c98a12" };
+  return { icon: "fa-book-bookmark", color: "#64748b" };
+}
+
+function detectClasses(hay) {
+  return Object.keys(CLASS_RULES).filter((k) => {
+    const r = CLASS_RULES[k];
+    return r.num.test(hay) || new RegExp("\\b" + r.roman + "\\b").test(hay);
+  });
+}
+
+function normAI(x) {
+  const subject = String(x.subject || "").trim();
+  const hay = [x.exam_target, x.title, x.topic].filter(Boolean).join(" ");
+  return {
+    kind: "ai", id: x.id, title: x.title || "", subject, skey: subject.toLowerCase(),
+    topic: x.topic || "", exam_target: x.exam_target || "", years_range: x.years_range || "",
+    classes: detectClasses(hay)
+  };
+}
+
+const items = () => (state.mode === "real" ? REAL : aiItems);
+
+/* ---------- filters ---------- */
+const passClass = (it) => state.cls === "ALL" || it.classes.includes(state.cls);
+const passYear = (it) => state.year === "ALL" || (it.kind === "real" && String(it.year) === state.year);
+const passSubject = (it) => state.subject === "ALL" || it.skey === state.subject;
+function passQuery(it) {
+  if (!state.q) return true;
+  return [it.title, it.subject, it.topic, it.exam_target, it.years_range, it.year]
+    .some((f) => f && String(f).toLowerCase().includes(state.q));
+}
+
+function renderSegments() {
+  $("modeSeg").innerHTML =
+    `<button type="button" data-mode="real" aria-pressed="${state.mode === "real"}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Real paper</button>
+     <button type="button" data-mode="ai" aria-pressed="${state.mode === "ai"}"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> AI solved</button>`;
+  $("classSeg").innerHTML = CLASS_FILTERS.map((c) =>
+    `<button type="button" data-cls="${c.value}" aria-label="${c.aria}" aria-pressed="${state.cls === c.value}">${c.label}</button>`).join("");
+  $("modeNote").textContent = state.mode === "real"
+    ? "Basic PDF original source se khulta hai. Advance PDF aapke phone par download hokar hamare reader me khulta hai."
+    : "Hamare AI se banaye solved papers, Hindi aur English me.";
+}
+
+function chipHtml(attr, value, label, active, icon) {
+  return `<button type="button" class="chip" data-${attr}="${esc(value)}" aria-pressed="${active}">${icon ? `<i class="fa-solid ${icon}" aria-hidden="true"></i>` : ""}${esc(label)}</button>`;
+}
+
+function renderChips() {
+  const base = items().filter(passClass);
+
+  // saal (sirf real paper me)
+  const yearEl = $("yearChips");
+  if (state.mode === "real") {
+    const years = [...new Set(base.map((p) => p.year))].sort((a, b) => b - a);
+    if (state.year !== "ALL" && !years.map(String).includes(state.year)) state.year = "ALL";
+    if (years.length > 1) {
+      yearEl.hidden = false;
+      yearEl.innerHTML = chipHtml("year", "ALL", "Sab saal", state.year === "ALL") +
+        years.map((y) => chipHtml("year", String(y), String(y), state.year === String(y))).join("");
+    } else yearEl.hidden = true;
+  } else { state.year = "ALL"; yearEl.hidden = true; }
+
+  // subject
+  const counts = new Map();
+  base.filter(passYear).forEach((it) => {
+    if (!it.skey) return;
+    const cur = counts.get(it.skey);
+    if (cur) cur.n += 1; else counts.set(it.skey, { label: it.subject, n: 1 });
+  });
+  if (state.subject !== "ALL" && !counts.has(state.subject)) state.subject = "ALL";
+  const subs = [...counts.entries()].sort((a, b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label));
+  const subEl = $("subjectChips");
+  if (subs.length > 1) {
+    subEl.hidden = false;
+    subEl.innerHTML = chipHtml("subject", "ALL", "Sab subject", state.subject === "ALL") +
+      subs.map(([k, v]) => chipHtml("subject", k, v.label, state.subject === k, subjectMeta(v.label).icon)).join("");
+  } else subEl.hidden = true;
+}
+
+function clearFilters() {
+  state.q = ""; state.cls = "ALL"; state.year = "ALL"; state.subject = "ALL";
+  $("searchInput").value = "";
+  renderSegments();
+  render();
+}
+
+/* ---------- render ---------- */
+function render() {
+  renderChips();
+  const grid = $("pyqGrid");
+  grid.setAttribute("aria-busy", "false");
+
+  const list = items().filter((it) => passClass(it) && passYear(it) && passSubject(it) && passQuery(it));
+  if (state.mode === "real") list.sort((a, b) => b.year - a.year);
+
+  const isFiltered = !!(state.q || state.cls !== "ALL" || state.year !== "ALL" || state.subject !== "ALL");
+  $("resultCount").textContent = list.length + " paper" + (isFiltered ? " (kul " + items().length + ")" : "");
+  $("clearBtn").hidden = !isFiltered;
+
+  if (!list.length) {
+    const none = items().length === 0;
+    grid.innerHTML = `
+      <div class="state">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+        <h2>${none ? "Abhi koi paper add nahi hua" : "Koi paper nahi mila"}</h2>
+        <p>${none ? "Naye paper jaldi hi yahan judenge. Thodi der baad dobara dekho."
+                  : "Is filter ke paper abhi add nahi hue hain. Doosra class, saal ya subject try karo."}</p>
+        ${none ? "" : `<button class="btn" type="button" id="emptyClear">Filter hatao</button>`}
+      </div>`;
+    const ec = $("emptyClear");
+    if (ec) ec.addEventListener("click", clearFilters);
+    return;
+  }
+
+  grid.innerHTML = list.map(state.mode === "real" ? realCard : aiCard).join("");
+}
+
+function realCard(p) {
+  const meta = subjectMeta(p.subject);
+  const viewer = `notes-viewer.html?src=${encodeURIComponent(p.url)}&name=${encodeURIComponent(p.title)}`;
+  return `
+    <article class="card" style="--c:${meta.color}">
+      <div class="card-head">
+        <span class="tile"><i class="fa-solid ${meta.icon}" aria-hidden="true"></i></span>
+        <div><h2 class="title">${esc(p.title)}</h2></div>
+      </div>
+      <div class="tags">
+        <span class="tag exam">Class ${esc(p.cls)}</span>
+        <span class="tag"><i class="fa-regular fa-calendar" aria-hidden="true"></i>${esc(p.year)}</span>
+        <span class="tag">${esc(p.subject)}</span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="${viewer}"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i> Advance PDF</a>
+        <a class="btn-sec" href="${esc(p.url)}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Basic PDF</a>
+        <button class="btn-ghost" type="button" data-dl="${p.idx}" aria-label="Phone me download karo: ${esc(p.title)}" title="Download"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
+      </div>
+    </article>`;
+}
+
+function aiCard(x) {
+  const meta = subjectMeta(x.subject || x.title);
+  const topic = x.topic.trim() ? x.topic : "Full syllabus";
+  return `
+    <article class="card" style="--c:${meta.color}">
+      <div class="card-head">
+        <span class="tile"><i class="fa-solid ${meta.icon}" aria-hidden="true"></i></span>
+        <div>
+          <h2 class="title">${esc(x.title)}</h2>
+          <p class="topic">${esc(topic)}</p>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag exam">${esc(x.exam_target || "BSEB")}</span>
+        <span class="tag">${esc(x.subject || "General")}</span>
+        <span class="tag"><i class="fa-regular fa-calendar" aria-hidden="true"></i>${esc(x.years_range || "Past years")}</span>
+      </div>
+      <div class="actions two">
+        <a class="btn" href="pyq-reader.html?id=${encodeURIComponent(x.id)}"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Open AI solved</a>
+        <button class="btn-ghost" type="button" data-info="${esc(x.id)}" aria-label="Details dekho: ${esc(x.title)}" title="Details"><i class="fa-solid fa-info" aria-hidden="true"></i></button>
+      </div>
+    </article>`;
+}
+
+function showSkeleton() {
+  const grid = $("pyqGrid");
+  grid.setAttribute("aria-busy", "true");
+  grid.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+  $("resultCount").innerHTML = "&nbsp;";
+  $("clearBtn").hidden = true;
+}
+
+/* ---------- AI solved data ---------- */
+async function loadAI() {
+  showSkeleton();
+  try {
+    if (!window.supabaseClient) throw new Error("Server se connect nahi ho paya");
+    const { data, error } = await window.supabaseClient
+      .from("pyq_database")
+      .select("id,title,subject,topic,exam_target,years_range")
+      .order("id", { ascending: false });
+    if (error) throw error;
+    aiItems = (data || []).map(normAI);
+    aiLoaded = true;
+    if (state.mode === "ai") render();
+  } catch (err) {
+    if (state.mode !== "ai") return;
+    $("subjectChips").hidden = true; $("yearChips").hidden = true;
+    $("pyqGrid").setAttribute("aria-busy", "false");
+    $("resultCount").textContent = "";
+    $("pyqGrid").innerHTML = `
+      <div class="state error">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        <h2>AI papers load nahi ho paye</h2>
+        <p>Internet check karke dobara try karo.</p>
+        <p class="detail">${esc(err.message || err)}</p>
+        <button class="btn" type="button" id="retryBtn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Dobara try karo</button>
+      </div>`;
+    $("retryBtn").addEventListener("click", loadAI);
+  }
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  try { localStorage.setItem("pyq_mode", mode); } catch (e) {}
+  state.year = "ALL"; state.subject = "ALL";
+  renderSegments();
+  if (mode === "ai" && !aiLoaded) loadAI(); else render();
+}
+
+/* ---------- details sheet (AI papers) ---------- */
+function openQuickPreview(id) {
+  const x = aiItems.find((i) => String(i.id) === String(id));
+  if (!x) return;
+  $("modalContent").innerHTML = `
+    <div class="sheet-head">
+      <h2 id="sheetTitle">${esc(x.title)}</h2>
+      <button class="icon-btn" type="button" id="sheetClose" aria-label="Band karo"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <dl>
+      <dt>Exam</dt><dd>${esc(x.exam_target || "BSEB")}</dd>
+      <dt>Subject</dt><dd>${esc(x.subject || "N/A")}</dd>
+      <dt>Topic</dt><dd>${esc(x.topic || "Full syllabus")}</dd>
+      <dt>Saal</dt><dd>${esc(x.years_range || "N/A")}</dd>
+    </dl>
+    <a href="pyq-reader.html?id=${encodeURIComponent(x.id)}" class="btn">
+      <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Open AI solved
+    </a>`;
+  $("sheetClose").addEventListener("click", closeModal);
+  const dlg = $("previewModal");
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+}
+function closeModal() {
+  const dlg = $("previewModal");
+  if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
+}
+
+/* ---------- download (phone me save) ---------- */
+async function downloadPaper(btn) {
+  const p = REAL[Number(btn.dataset.dl)];
+  if (!p) return;
+  const icon = btn.firstElementChild;
+  btn.disabled = true;
+  icon.className = "fa-solid fa-spinner fa-spin";
+  try {
+    await window.savePdf(p.url, p.title, (pr) => { if (pr >= 0 && pr < 100) toast("Downloading " + pr + "%"); });
+    icon.className = "fa-solid fa-check";
+    toast("Phone me save ho gaya");
+  } catch (e) {
+    icon.className = "fa-solid fa-download";
+    toast("Download fail: " + (e.message || e));
+  }
+  btn.disabled = false;
+}
+
+/* ---------- theme (same switch as the rest of the site: body.light + localStorage "theme") ---------- */
+function isLight() { return document.body.classList.contains("light"); }
+function syncThemeIcon() {
+  $("themeBtn").innerHTML = `<i class="fa-solid ${isLight() ? "fa-moon" : "fa-sun"}" aria-hidden="true"></i>`;
+}
+function toggleTheme() {
+  const light = !isLight();
+  document.body.classList.toggle("light", light);
+  try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
+  syncThemeIcon();
+}
+
+/* ---------- link check  (pyq-list.html?check) ---------- */
+async function runCheck() {
+  $("controls").hidden = true;
+  $("clearBtn").hidden = true;
+  $("pageTitle").textContent = "Link check";
+  $("pageLead").textContent = "Har paper ka PDF link ek ek karke check ho raha hai.";
+  const grid = $("pyqGrid");
+  grid.setAttribute("aria-busy", "false");
+  grid.innerHTML = REAL.map((p, i) => `
+    <div class="check"><h3>${esc(p.title)}</h3>
+      <div class="status" id="c${i}">Check ho raha hai...</div>
+      <div class="url">${esc(p.url)}</div></div>`).join("");
+  let ok = 0;
+  for (let i = 0; i < REAL.length; i++) {
+    const el = $("c" + i);
     try {
-      const { data, error } = await window.supabaseClient
-        .from('pyq_database')
-        .select('*')
-        .order('id', { ascending: false });
-
-      if (error) throw error;
-
-      rawPyqData = data || [];
-
-      if (rawPyqData.length === 0) {
-        grid.innerHTML = `
-          <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
-            <i class="fa-solid fa-folder-open" style="font-size: 48px; margin-bottom: 16px;"></i>
-            <h3 style="color:#fff;">Abhi tak koi PYQ upload nahi hua hai</h3>
-          </div>`;
-        return;
-      }
-
-      renderGrid(rawPyqData);
-
-    } catch (err) {
-      grid.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color:#ef4444;">
-          <i class="fa-solid fa-triangle-exclamation" style="font-size: 48px; margin-bottom: 16px;"></i>
-          <h3>Data load nahi ho paya</h3>
-          <p style="font-size:13px; opacity:0.8; margin-top:6px;">${err.message}</p>
-        </div>`;
+      const b = await window.getPdfBlob(REAL[i].url);
+      el.className = "status ok"; el.textContent = "Chal raha hai (" + (b.size / 1048576).toFixed(1) + " MB)";
+      ok++;
+    } catch (e) {
+      el.className = "status bad"; el.textContent = (e.message || e) + " - ye link galat hai, sudharna hai";
     }
+    $("resultCount").textContent = (i + 1) + " / " + REAL.length + " check hue, " + ok + " theek";
   }
+}
 
-  function renderGrid(list) {
-    const grid = document.getElementById("pyqGrid");
-    grid.innerHTML = "";
+/* ---------- events ---------- */
+function bindEvents() {
+  let timer;
+  $("searchInput").addEventListener("input", (e) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { state.q = e.target.value.toLowerCase().trim(); render(); }, 150);
+  });
 
-    if (list.length === 0) {
-      grid.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; padding: 50px 20px; color:var(--text-muted);">
-          <i class="fa-solid fa-magnifying-glass" style="font-size:36px; margin-bottom:12px;"></i>
-          <p>Koi paper nahi mila.</p>
-        </div>`;
-      return;
-    }
+  $("modeSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-mode]");
+    if (b && b.dataset.mode !== state.mode) setMode(b.dataset.mode);
+  });
+  $("classSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-cls]");
+    if (!b) return;
+    state.cls = b.dataset.cls;
+    renderSegments();
+    if (state.mode === "ai" && !aiLoaded) return;
+    render();
+  });
+  $("yearChips").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-year]");
+    if (b) { state.year = b.dataset.year; render(); }
+  });
+  $("subjectChips").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-subject]");
+    if (b) { state.subject = b.dataset.subject; render(); }
+  });
+  $("clearBtn").addEventListener("click", clearFilters);
 
-    list.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "pyq-card";
-      if(window.innerWidth > 768) {
-        card.setAttribute("data-tilt", "");
-        card.setAttribute("data-tilt-max", "8");
-        card.setAttribute("data-tilt-speed", "400");
-      }
+  $("pyqGrid").addEventListener("click", (e) => {
+    const dl = e.target.closest("button[data-dl]");
+    if (dl) return downloadPaper(dl);
+    const info = e.target.closest("button[data-info]");
+    if (info) openQuickPreview(info.dataset.info);
+  });
 
-      const iconClass = getSubjectIcon(item.subject || item.title);
+  $("previewModal").addEventListener("click", (e) => { if (e.target.id === "previewModal") closeModal(); });
+  $("themeBtn").addEventListener("click", toggleTheme);
+  $("backBtn").addEventListener("click", () => {
+    if (history.length > 1) history.back(); else location.href = "index.html";
+  });
+}
 
-      card.innerHTML = `
-        <div class="card-top">
-          <div class="subject-avatar">
-            <i class="${iconClass}"></i>
-          </div>
-          <div class="card-badges">
-            <span class="badge-tag">${item.exam_target || 'BSEB'}</span>
-            <span class="badge-year"><i class="fa-solid fa-calendar"></i> ${item.years_range || 'Past Years'}</span>
-          </div>
-        </div>
+/* ---------- start ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  syncThemeIcon();
+  bindEvents();
 
-        <div class="card-body">
-          <div class="card-title">${item.title}</div>
-          <div class="card-meta">
-            <div class="meta-item"><i class="fa-solid fa-book-open"></i> Subject: ${item.subject || 'General'}</div>
-            <div class="meta-item"><i class="fa-solid fa-layer-group"></i> Topic: ${item.topic || 'Full Syllabus'}</div>
-          </div>
-        </div>
+  if (/[?&]check\b/.test(location.search)) { runCheck(); return; }
 
-        <div class="card-footer">
-          <a href="pyq-reader.html?id=${item.id}" class="btn-action-main">
-            <i class="fa-solid fa-eye"></i> View Paper
-          </a>
-          <button class="btn-icon-quick" onclick="openQuickPreview(${item.id})" title="Overview">
-            <i class="fa-solid fa-info"></i>
-          </button>
-        </div>
-      `;
+  // purane links jaise pyq-list.html#12 ya #12/2025 ab bhi kaam karenge
+  const [hc, hy] = location.hash.replace("#", "").split("/");
+  if (CLASS_RULES[hc]) state.cls = hc;
+  if (hy && /^\d{4}$/.test(hy)) state.year = hy;
 
-      grid.appendChild(card);
-    });
-
-    if (window.VanillaTilt && window.innerWidth > 768) {
-      VanillaTilt.init(document.querySelectorAll(".pyq-card"));
-    }
-  }
-
-  function getSubjectIcon(str) {
-    const s = str.toLowerCase();
-    if (s.includes("physic")) return "fa-solid fa-atom";
-    if (s.includes("chem")) return "fa-solid fa-flask";
-    if (s.includes("math")) return "fa-solid fa-calculator";
-    if (s.includes("bio")) return "fa-solid fa-dna";
-    if (s.includes("hindi")) return "fa-solid fa-language";
-    if (s.includes("english")) return "fa-solid fa-globe";
-    return "fa-solid fa-book-bookmark";
-  }
-
-  function setCategoryFilter(category, el) {
-    activeFilter = category;
-    document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
-    el.classList.add('active');
-    filterPYQs();
-  }
-
-  function filterPYQs() {
-    const q = document.getElementById("searchInput").value.toLowerCase().trim();
-
-    const filtered = rawPyqData.filter(item => {
-      const matchQuery = 
-        (item.title && item.title.toLowerCase().includes(q)) ||
-        (item.subject && item.subject.toLowerCase().includes(q)) ||
-        (item.topic && item.topic.toLowerCase().includes(q)) ||
-        (item.exam_target && item.exam_target.toLowerCase().includes(q)) ||
-        (item.years_range && item.years_range.toLowerCase().includes(q));
-
-      let matchCategory = true;
-      if (activeFilter !== 'ALL') {
-        const cat = activeFilter.toLowerCase();
-        matchCategory = 
-          (item.exam_target && item.exam_target.toLowerCase().includes(cat)) ||
-          (item.subject && item.subject.toLowerCase().includes(cat));
-      }
-
-      return matchQuery && matchCategory;
-    });
-
-    renderGrid(filtered);
-  }
-
-  function openQuickPreview(id) {
-    const item = rawPyqData.find(x => x.id === id);
-    if (!item) return;
-
-    const content = document.getElementById("modalContent");
-    content.innerHTML = `
-      <div style="text-align:center; margin-bottom:20px;">
-        <span class="badge-tag" style="font-size:12px;">${item.exam_target || 'BSEB'}</span>
-        <h2 style="color:#fff; font-size:20px; margin-top:10px;">${item.title}</h2>
-      </div>
-
-      <div style="background:rgba(255,255,255,0.04); border-radius:18px; padding:16px; margin-bottom:20px; font-size:13px; display:flex; flex-direction:column; gap:10px;">
-        <div><strong style="color:var(--accent-cyan);">Subject:</strong> ${item.subject || 'N/A'}</div>
-        <div><strong style="color:var(--accent-cyan);">Topic:</strong> ${item.topic || 'N/A'}</div>
-        <div><strong style="color:var(--accent-cyan);">Year Range:</strong> ${item.years_range || 'N/A'}</div>
-      </div>
-
-      <a href="pyq-reader.html?id=${item.id}" class="btn-action-main" style="width:100%; text-align:center;">
-        <i class="fa-solid fa-eye"></i> View Paper
-      </a>
-    `;
-
-    document.getElementById("previewModal").style.display = "flex";
-  }
-
-  function closeModal() {
-    document.getElementById("previewModal").style.display = "none";
-  }
-
-  function closeModalOnOuter(e) {
-    if (e.target.id === "previewModal") closeModal();
-  }
+  renderSegments();
+  if (state.mode === "ai") loadAI(); else render();
+});
 </script>
 
 </body>
