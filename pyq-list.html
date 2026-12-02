@@ -278,6 +278,7 @@
 
       .actions { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; margin-top: auto; }
       .actions.two { grid-template-columns: 1fr 44px; }
+      .actions.one { grid-template-columns: 1fr; }
 
       /* buttons: same as site .btn / .btn.primary (gold hover) */
       .btn, .btn-sec {
@@ -316,14 +317,6 @@
       .state .detail { font-size: 12.5px; margin-top: 10px; opacity: .8; word-break: break-word; }
       .state .btn { display: inline-flex; width: auto; padding: 0 24px; margin-top: 18px; }
       .state.error > i, .state.error h2 { color: var(--danger); }
-
-      /* ---------- Link check ---------- */
-      .check { grid-column: 1 / -1; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 14px 16px; backdrop-filter: blur(16px); }
-      .check h3 { font-size: 15px; font-weight: 700; }
-      .check .status { font-size: 14px; margin-top: 4px; color: var(--muted); }
-      .check .status.ok { color: var(--ok); }
-      .check .status.bad { color: var(--danger); }
-      .check .url { font-size: 12px; color: var(--muted); word-break: break-all; margin-top: 6px; }
 
       /* ---------- Details sheet ---------- */
       dialog.sheet {
@@ -434,39 +427,31 @@
 <script src="pdf-fetch.js"></script>
 <script>
 /* =====================================================
-   DATA — bas yahan link paste karo, ek line = ek paper
-   Format:   class | saal | title | PDF link
+   DATA — sirf Supabase se aata hai.
+   Paper links admin page (admin-pyq-links.html) se jodo / badlo / hatao.
    Basic PDF   -> ye link seedha khulta hai
    Advance PDF -> wahi PDF student ke phone par khud download
                   hokar notes-viewer me khulta hai (upload nahi karna)
+                  (sirf pdf-proxy ke allowed hosts ke liye)
    ===================================================== */
-const RAW = `
-12 | 2025 | Mathematics - 121-327 - Paper-2025 | https://biharboardonline.com/files/121_327_Mathematics.pdf
-12 | 2025 | Physics - 117 - Paper-2025 | https://biharboardonline.com/files/117_Physics.pdf
-12 | 2025 | Chemistry - 118 - Paper-2025 | https://biharboardonline.com/files/118_Chemistry.pdf
-12 | 2025 | Biology - 119 - Paper-2025 | https://biharboardonline.com/files/119_Biology.pdf
-12 | 2025 | English - 105 - Paper-2025 | https://biharboardonline.com/files/105_English.pdf
-12 | 2025 | Hindi - 101 - Paper-2025 | https://biharboardonline.com/files/101_Hindi.pdf
-12 | 2025 | Economics - 219 - Paper-2025 | https://biharboardonline.com/files/219_Economics.pdf
-12 | 2025 | Accountancy - 220 - Paper-2025 | https://biharboardonline.com/files/220_Accountancy.pdf
-12 | 2025 | Business Studies - 217 - Paper-2025 | https://biharboardonline.com/files/217_Business_Studies.pdf
-12 | 2025 | Geography - 323 - Paper-2025 | https://biharboardonline.com/files/323_Geography.pdf
-12 | 2025 | History - 321 - Paper-2025 | https://biharboardonline.com/files/321_History.pdf
-12 | 2025 | Political Science - 316 - Paper-2025 | https://biharboardonline.com/files/316_Political_Science.pdf
-12 | 2025 | Sociology - 317 - Paper-2025 | https://biharboardonline.com/files/317_Sociology.pdf
-10 | 2025 | Mathematics - 110 - Paper-2025 | https://biharboardonline.com/files/110_Mathematics.pdf
-10 | 2025 | Science - 112 - Paper-2025 | https://biharboardonline.com/files/112_Science.pdf
-# Aur papers ke liye bas aisi line add karo (# hatakar):
-# 12 | 2024 | Physics - 117 - Set-D-2024 | https://...paper.pdf
-`;
+const REAL = [];
+let realLoaded = false;
 
-const REAL = RAW.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#")).map(l => {
-  const [cls, year, title, url] = l.split("|").map(x => x.trim());
-  const c = (cls || "").replace(/\D/g, "");
+function makeReal(cls, year, title, url) {
+  const c = String(cls || "").replace(/\D/g, "");
   const subject = ((title || "").split(" - ")[0] || "").trim();
   return { kind: "real", cls: c, classes: [c], year: Number(year), title, url, subject, skey: subject.toLowerCase() };
-}).filter(p => p.cls && p.year && p.title && /^https?:\/\//.test(p.url));
-REAL.forEach((p, i) => { p.idx = i; });
+}
+
+/* Advance PDF / download sirf un hosts ke liye jo pdf-proxy me allowed hain.
+   Baaki sab links par sirf Basic PDF (seedha link) dikhega. */
+const PROXY_HOSTS = ["biharboardonline.bihar.gov.in", "biharboardonline.com"];
+function canProxy(url) {
+  try {
+    const h = new URL(url).hostname;
+    return PROXY_HOSTS.some(x => h === x || h.endsWith("." + x));
+  } catch (e) { return false; }
+}
 
 /* AI solved papers aate hain Supabase ke pyq_database se */
 let aiItems = [];
@@ -603,6 +588,8 @@ function clearFilters() {
 
 /* ---------- render ---------- */
 function render() {
+  // data aane tak skeleton / error hi dikhta rahe
+  if ((state.mode === "real" && !realLoaded) || (state.mode === "ai" && !aiLoaded)) return;
   renderChips();
   const grid = $("pyqGrid");
   grid.setAttribute("aria-busy", "false");
@@ -635,6 +622,15 @@ function render() {
 function realCard(p) {
   const meta = subjectMeta(p.subject);
   const viewer = `notes-viewer.html?src=${encodeURIComponent(p.url)}&name=${encodeURIComponent(p.title)}`;
+  const proxied = canProxy(p.url);
+  const basic = `<a class="btn-sec" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Basic PDF</a>`;
+  const actions = proxied
+    ? `<div class="actions">
+        <a class="btn" href="${viewer}"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i> Advance PDF</a>
+        ${basic}
+        <button class="btn-ghost" type="button" data-dl="${p.idx}" aria-label="Phone me download karo: ${esc(p.title)}" title="Download"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
+      </div>`
+    : `<div class="actions one">${basic}</div>`;
   return `
     <article class="card" style="--c:${meta.color}">
       <div class="card-head">
@@ -646,11 +642,7 @@ function realCard(p) {
         <span class="tag"><i class="fa-regular fa-calendar" aria-hidden="true"></i>${esc(p.year)}</span>
         <span class="tag">${esc(p.subject)}</span>
       </div>
-      <div class="actions">
-        <a class="btn" href="${viewer}"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i> Advance PDF</a>
-        <a class="btn-sec" href="${esc(p.url)}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Basic PDF</a>
-        <button class="btn-ghost" type="button" data-dl="${p.idx}" aria-label="Phone me download karo: ${esc(p.title)}" title="Download"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
-      </div>
+      ${actions}
     </article>`;
 }
 
@@ -684,6 +676,41 @@ function showSkeleton() {
   grid.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
   $("resultCount").innerHTML = "&nbsp;";
   $("clearBtn").hidden = true;
+}
+
+/* ---------- Real paper data (Supabase pyq_links) ---------- */
+async function loadReal() {
+  if (state.mode === "real") showSkeleton();
+  try {
+    if (!window.supabaseClient) throw new Error("Server se connect nahi ho paya");
+    const { data, error } = await window.supabaseClient
+      .from("pyq_links").select("cls,year,title,url").order("year", { ascending: false });
+    if (error) throw error;
+    REAL.length = 0;
+    (data || []).forEach((r) => {
+      if (!r || !/^https:\/\//.test(r.url)) return;
+      const p = makeReal(r.cls, r.year, r.title, r.url);
+      if (!p.cls || !p.year || !p.title) return;
+      p.idx = REAL.length;
+      REAL.push(p);
+    });
+    realLoaded = true;
+    if (state.mode === "real") render();
+  } catch (err) {
+    if (state.mode !== "real") return;
+    $("subjectChips").hidden = true; $("yearChips").hidden = true;
+    $("pyqGrid").setAttribute("aria-busy", "false");
+    $("resultCount").textContent = "";
+    $("pyqGrid").innerHTML = `
+      <div class="state error">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        <h2>Papers load nahi ho paye</h2>
+        <p>Internet check karke dobara try karo.</p>
+        <p class="detail">${esc(err.message || err)}</p>
+        <button class="btn" type="button" id="retryReal"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Dobara try karo</button>
+      </div>`;
+    $("retryReal").addEventListener("click", loadReal);
+  }
 }
 
 /* ---------- AI solved data ---------- */
@@ -721,7 +748,8 @@ function setMode(mode) {
   try { localStorage.setItem("pyq_mode", mode); } catch (e) {}
   state.year = "ALL"; state.subject = "ALL";
   renderSegments();
-  if (mode === "ai" && !aiLoaded) loadAI(); else render();
+  if (mode === "ai") { if (aiLoaded) render(); else loadAI(); }
+  else { if (realLoaded) render(); else loadReal(); }
 }
 
 /* ---------- details sheet (AI papers) ---------- */
@@ -781,32 +809,6 @@ function toggleTheme() {
   syncThemeIcon();
 }
 
-/* ---------- link check  (pyq-list.html?check) ---------- */
-async function runCheck() {
-  $("controls").hidden = true;
-  $("clearBtn").hidden = true;
-  $("pageTitle").textContent = "Link check";
-  $("pageLead").textContent = "Har paper ka PDF link ek ek karke check ho raha hai.";
-  const grid = $("pyqGrid");
-  grid.setAttribute("aria-busy", "false");
-  grid.innerHTML = REAL.map((p, i) => `
-    <div class="check"><h3>${esc(p.title)}</h3>
-      <div class="status" id="c${i}">Check ho raha hai...</div>
-      <div class="url">${esc(p.url)}</div></div>`).join("");
-  let ok = 0;
-  for (let i = 0; i < REAL.length; i++) {
-    const el = $("c" + i);
-    try {
-      const b = await window.getPdfBlob(REAL[i].url);
-      el.className = "status ok"; el.textContent = "Chal raha hai (" + (b.size / 1048576).toFixed(1) + " MB)";
-      ok++;
-    } catch (e) {
-      el.className = "status bad"; el.textContent = (e.message || e) + " - ye link galat hai, sudharna hai";
-    }
-    $("resultCount").textContent = (i + 1) + " / " + REAL.length + " check hue, " + ok + " theek";
-  }
-}
-
 /* ---------- events ---------- */
 function bindEvents() {
   let timer;
@@ -824,7 +826,6 @@ function bindEvents() {
     if (!b) return;
     state.cls = b.dataset.cls;
     renderSegments();
-    if (state.mode === "ai" && !aiLoaded) return;
     render();
   });
   $("yearChips").addEventListener("click", (e) => {
@@ -856,15 +857,13 @@ document.addEventListener("DOMContentLoaded", () => {
   syncThemeIcon();
   bindEvents();
 
-  if (/[?&]check\b/.test(location.search)) { runCheck(); return; }
-
   // purane links jaise pyq-list.html#12 ya #12/2025 ab bhi kaam karenge
   const [hc, hy] = location.hash.replace("#", "").split("/");
   if (CLASS_RULES[hc]) state.cls = hc;
   if (hy && /^\d{4}$/.test(hy)) state.year = hy;
 
   renderSegments();
-  if (state.mode === "ai") loadAI(); else render();
+  if (state.mode === "ai") loadAI(); else loadReal();
 });
 </script>
 

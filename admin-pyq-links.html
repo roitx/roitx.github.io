@@ -8,11 +8,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     input, textarea, select { -webkit-user-select: text; user-select: text; }
+    [hidden] { display: none !important; }
 
-    body { background: #e6ebf4; color: #334155; padding: 20px 15px 60px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; visibility: hidden; }
+    body { background: #e6ebf4; color: #334155; padding: 20px 15px 40px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; visibility: hidden; }
     body.admin-authenticated { visibility: visible; }
+    body.has-sel { padding-bottom: 110px; }
 
     .app-card { width: 100%; max-width: 620px; }
     .panel { background: #e6ebf4; border-radius: 26px; padding: 20px 18px; margin-bottom: 18px; box-shadow: 10px 10px 20px #c2c9d6, -10px -10px 20px #ffffff; }
@@ -25,7 +27,7 @@
     h2 { font-size: 14px; font-weight: 800; color: #1e293b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
     h2 i { color: #7c3aed; }
 
-    label { display: block; font-size: 11px; font-weight: 800; color: #64748b; margin: 10px 0 5px 4px; text-transform: uppercase; letter-spacing: .3px; }
+    label.lbl { display: block; font-size: 11px; font-weight: 800; color: #64748b; margin: 10px 0 5px 4px; text-transform: uppercase; letter-spacing: .3px; }
     .field, textarea { width: 100%; padding: 11px 14px; border: none; outline: none; background: #e6ebf4; border-radius: 16px; font-size: 14px; color: #334155; box-shadow: inset 3px 3px 6px #c2c9d6, inset -3px -3px 6px #ffffff; }
     textarea { min-height: 130px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; }
     .grid2 { display: flex; gap: 10px; }
@@ -34,7 +36,7 @@
     .btn { width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 18px; background: linear-gradient(135deg, #7c3aed, #5a2eff); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 5px 5px 10px #c2c9d6, -5px -5px 10px #ffffff; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .btn:disabled { opacity: .6; }
     .btn.ghost { background: #e6ebf4; color: #7c3aed; }
-    .btn.danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn.stop { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
 
     details summary { list-style: none; cursor: pointer; font-size: 14px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 8px; }
     details summary::-webkit-details-marker { display: none; }
@@ -47,22 +49,71 @@
 
     .filters { display: flex; gap: 8px; margin-bottom: 10px; }
     .filters .field { padding: 9px 12px; font-size: 13px; }
-    .bulkbar { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; margin-bottom: 10px; border-radius: 16px; box-shadow: inset 3px 3px 6px #c2c9d6, inset -3px -3px 6px #ffffff; font-size: 12px; font-weight: 800; color: #7c3aed; }
-    .bulkbar button { border: none; background: #ef4444; color: #fff; padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
 
-    .row { background: #e6ebf4; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 5px 5px 10px #c2c9d6, -5px -5px 10px #ffffff; }
-    .row-head { display: flex; gap: 10px; align-items: flex-start; }
-    .row-head input[type=checkbox] { margin-top: 4px; width: 17px; height: 17px; accent-color: #7c3aed; flex-shrink: 0; }
+    /* ---------- Status chips ---------- */
+    .stchips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 10px; scrollbar-width: none; }
+    .stchips::-webkit-scrollbar { display: none; }
+    .stchip { flex: none; border: none; background: #e6ebf4; color: #64748b; padding: 8px 13px; border-radius: 14px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 3px 3px 6px #c2c9d6, -3px -3px 6px #ffffff; }
+    .stchip b { font-weight: 800; background: #d9e0ec; border-radius: 9px; padding: 1px 7px; font-size: 11px; }
+    .stchip[aria-pressed="true"] { color: #7c3aed; box-shadow: inset 3px 3px 6px #c2c9d6, inset -3px -3px 6px #ffffff; }
+    .stchip.ok i { color: #16a34a; } .stchip.bad i { color: #ef4444; } .stchip.unk i { color: #d97706; }
+
+    /* ---------- Checker toolbar ---------- */
+    .chkbar { display: flex; gap: 8px; align-items: stretch; }
+    .chkbar select { flex: 1.2; min-width: 0; padding: 9px 12px; font-size: 12.5px; font-weight: 700; }
+    .chkbar .btn { margin-top: 0; flex: 1; padding: 10px 12px; font-size: 13px; white-space: nowrap; }
+    .prog { margin-top: 10px; }
+    .bar { height: 10px; border-radius: 6px; background: #e6ebf4; box-shadow: inset 2px 2px 4px #c2c9d6, inset -2px -2px 4px #ffffff; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #7c3aed, #5a2eff); transition: width .2s; }
+    #progTxt, #checkReport { font-size: 12px; font-weight: 700; margin: 8px 4px 0; line-height: 1.6; color: #475569; }
+    #progTxt i.fa-circle-check { color: #16a34a; } #progTxt i.fa-circle-xmark { color: #ef4444; } #progTxt i.fa-circle-question { color: #d97706; }
+    .rep-acts { display: flex; gap: 8px; margin-top: 10px; }
+    .rep-acts button { flex: 1; border: none; background: #e6ebf4; color: #7c3aed; padding: 9px 8px; border-radius: 14px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 6px #c2c9d6, -3px -3px 6px #ffffff; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+    /* ---------- Custom checkbox ---------- */
+    .cb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin: 0; flex-shrink: 0; border-radius: 8px; background: #e6ebf4; box-shadow: inset 2px 2px 5px #c2c9d6, inset -2px -2px 5px #ffffff; cursor: pointer; position: relative; transition: background .15s, box-shadow .15s, transform .12s; }
+    .cb:active { transform: scale(.9); }
+    .cb:checked { background: linear-gradient(135deg, #7c3aed, #5a2eff); box-shadow: 2px 2px 6px rgba(124,58,237,.35), -2px -2px 5px #ffffff; }
+    .cb:checked::after { content: ""; position: absolute; left: 8px; top: 3.5px; width: 6px; height: 12px; border: solid #fff; border-width: 0 2.6px 2.6px 0; transform: rotate(45deg); }
+    .cb:indeterminate { background: linear-gradient(135deg, #a78bfa, #7c3aed); box-shadow: 2px 2px 6px rgba(124,58,237,.3), -2px -2px 5px #ffffff; }
+    .cb:indeterminate::after { content: ""; position: absolute; left: 6px; top: 10.5px; width: 12px; height: 3px; border-radius: 2px; background: #fff; }
+    .cb:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+
+    .listhead { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; }
+    .listhead label { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 800; color: #475569; cursor: pointer; }
+    .listhead .muted { margin-left: auto; font-size: 11px; font-weight: 700; color: #94a3b8; }
+
+    /* ---------- Rows ---------- */
+    .row { background: #e6ebf4; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 5px 5px 10px #c2c9d6, -5px -5px 10px #ffffff; border: 2px solid transparent; transition: border-color .15s, box-shadow .15s; }
+    .row.sel { border-color: rgba(124,58,237,.55); box-shadow: inset 3px 3px 7px #c2c9d6, inset -3px -3px 7px #ffffff; }
+    .row-head { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+    .row-head .cb { margin-top: 2px; }
     .row-title { font-size: 13px; font-weight: 800; color: #1e293b; line-height: 1.35; word-break: break-word; }
     .row-meta { font-size: 11px; color: #7c3aed; font-weight: 700; margin-top: 2px; }
     .row-url { font-size: 11px; color: #94a3b8; margin-top: 4px; word-break: break-all; }
+    .row-chk { font-size: 11.5px; font-weight: 800; margin-top: 6px; display: none; align-items: baseline; gap: 6px; line-height: 1.4; }
+    .row-chk.ok, .row-chk.bad, .row-chk.unk, .row-chk.run { display: flex; }
+    .row-chk.ok { color: #16a34a; } .row-chk.bad { color: #ef4444; } .row-chk.unk { color: #d97706; } .row-chk.run { color: #64748b; }
+    .row-chk .ago { font-weight: 700; color: #94a3b8; white-space: nowrap; }
+    .row-dup { font-size: 11px; font-weight: 800; color: #d97706; margin-top: 6px; }
     .row-acts { display: flex; gap: 8px; margin-top: 10px; }
-    .row-acts a, .row-acts button { flex: 1; text-align: center; text-decoration: none; border: none; background: #e6ebf4; padding: 8px 6px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 6px #c2c9d6, -3px -3px 6px #ffffff; color: #7c3aed; }
+    .row-acts a, .row-acts button { flex: 1; text-align: center; text-decoration: none; border: none; background: #e6ebf4; padding: 8px 4px; border-radius: 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 6px #c2c9d6, -3px -3px 6px #ffffff; color: #7c3aed; white-space: nowrap; }
     .row-acts .del { color: #ef4444; }
     .edit-grid { display: grid; gap: 8px; margin-top: 8px; }
 
     .empty { text-align: center; color: #94a3b8; font-size: 13px; font-weight: 700; padding: 24px 0; }
+
+    /* ---------- Floating selection bar ---------- */
+    .selbar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%); width: min(92vw, 540px); background: #1e293b; color: #fff; border-radius: 22px; padding: 10px 12px 10px 18px; display: flex; align-items: center; gap: 8px; box-shadow: 0 12px 30px rgba(30,41,59,.4); z-index: 40; transition: transform .25s cubic-bezier(.2,.9,.3,1.2); }
+    body.has-sel .selbar { transform: translate(-50%, 0); }
+    .selbar .cnt { font-size: 13px; font-weight: 800; margin-right: auto; white-space: nowrap; }
+    .selbar button { border: none; border-radius: 14px; padding: 9px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+    .selbar .sb-chk { background: #7c3aed; }
+    .selbar .sb-del { background: #ef4444; }
+    .selbar .sb-x { background: rgba(255,255,255,.12); width: 36px; height: 36px; padding: 0; justify-content: center; }
+
     .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(30px); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; text-align: center; z-index: 50; }
+    body.has-sel .toast { bottom: 92px; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
@@ -80,18 +131,18 @@
     <h2><i class="fa-solid fa-circle-plus"></i> Naya link jodo</h2>
     <div class="grid2">
       <div>
-        <label for="aCls">Class</label>
+        <label class="lbl" for="aCls">Class</label>
         <select class="field" id="aCls">
           <option value="12">12</option><option value="10">10</option>
           <option value="11">11</option><option value="9">9</option>
         </select>
       </div>
       <div>
-        <label for="aYear">Saal</label>
+        <label class="lbl" for="aYear">Saal</label>
         <input class="field" id="aYear" type="number" min="2000" max="2100" value="2026">
       </div>
     </div>
-    <label for="aSubject">Subject</label>
+    <label class="lbl" for="aSubject">Subject</label>
     <input class="field" id="aSubject" maxlength="40" list="subjects" placeholder="Mathematics">
     <datalist id="subjects">
       <option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option>
@@ -102,15 +153,15 @@
     </datalist>
     <div class="grid2">
       <div>
-        <label for="aCode">Subject code</label>
+        <label class="lbl" for="aCode">Subject code</label>
         <input class="field" id="aCode" maxlength="20" placeholder="121-327">
       </div>
       <div>
-        <label for="aSet">Set <span style="text-transform:none">(optional)</span></label>
+        <label class="lbl" for="aSet">Set <span style="text-transform:none">(optional)</span></label>
         <input class="field" id="aSet" maxlength="10" placeholder="A">
       </div>
     </div>
-    <label for="aUrl">Link (https://...)</label>
+    <label class="lbl" for="aUrl">Link (https://...)</label>
     <input class="field" id="aUrl" type="url" inputmode="url" maxlength="500" placeholder="https://...">
     <button class="btn" id="addBtn"><i class="fa-solid fa-plus"></i> Jodo</button>
   </div>
@@ -130,29 +181,62 @@
   <div class="panel">
     <h2><i class="fa-solid fa-list-check"></i> Manage links</h2>
     <div class="filters">
-      <select class="field" id="fCls"><option value="">Sab class</option><option>12</option><option>11</option><option>10</option><option>9</option></select>
-      <select class="field" id="fYear"><option value="">Sab saal</option></select>
+      <select class="field" id="fCls" aria-label="Class"><option value="">Sab class</option><option>12</option><option>11</option><option>10</option><option>9</option></select>
+      <select class="field" id="fYear" aria-label="Saal"><option value="">Sab saal</option></select>
     </div>
     <input class="field" id="fQ" type="search" placeholder="Title ya link khojo..." style="margin-bottom:12px">
-    <div class="bulkbar" id="bulkbar">
-      <label style="display:flex;align-items:center;gap:6px;margin:0;text-transform:none;font-size:12px;color:#7c3aed">
-        <input type="checkbox" id="selAll" style="accent-color:#7c3aed"> Sab chuno
-      </label>
-      <span id="selCount">0 chune</span>
-      <button id="delSel"><i class="fa-solid fa-trash"></i> Hatao</button>
+
+    <div class="stchips" id="stChips" role="group" aria-label="Status filter"></div>
+
+    <div class="chkbar">
+      <select class="field" id="scope" aria-label="Kya check karun">
+        <option value="shown">Jo dikh rahe hain</option>
+        <option value="new">Sirf naye (check nahi hue)</option>
+        <option value="redo">Kharab + pata nahi dobara</option>
+        <option value="sel">Sirf chune hue</option>
+      </select>
+      <button class="btn ghost" id="checkBtn"><i class="fa-solid fa-circle-check"></i> Check karo</button>
+    </div>
+    <div class="prog" id="prog" hidden>
+      <div class="bar"><span id="progBar"></span></div>
+      <div id="progTxt"></div>
+    </div>
+    <div id="checkReport" role="status"></div>
+    <div class="rep-acts" id="repActs" hidden>
+      <button type="button" id="pickBad"><i class="fa-solid fa-square-check"></i> Kharab chuno</button>
+      <button type="button" id="copyBad"><i class="fa-solid fa-copy"></i> Kharab ki list copy</button>
+    </div>
+
+    <div style="height:14px"></div>
+    <div class="listhead">
+      <label><input type="checkbox" class="cb" id="selAll"> <span id="selAllTxt">Sab chuno</span></label>
+      <span class="muted" id="shownCount"></span>
     </div>
     <div id="list"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i> Load ho raha hai...</div></div>
   </div>
 
 </div>
-<div class="toast" id="toast"></div>
 
+<!-- Chune hue links ka floating bar -->
+<div class="selbar" id="selbar" role="toolbar" aria-label="Chune hue links">
+  <span class="cnt" id="selCount">0 chune</span>
+  <button type="button" class="sb-chk" id="selCheck"><i class="fa-solid fa-circle-check"></i> Check</button>
+  <button type="button" class="sb-del" id="selDel"><i class="fa-solid fa-trash"></i> Hatao</button>
+  <button type="button" class="sb-x" id="selClear" aria-label="Chunav hatao"><i class="fa-solid fa-xmark"></i></button>
+</div>
+<div class="toast" id="toast"></div>
 <script>
 const OWNER_EMAIL = "rohitrajgoh91@gmail.com";
 const SHOW_LIMIT = 300;
+const LS_KEY = "pyq_chk_v1";
+const STALE_MS = 24 * 3600 * 1000;
+
 let ALL = [];
 let selected = new Set();
 let editingId = null;
+let stFilter = "";                 // "" | ok | bad | unk | new
+const CHECK = new Map();           // id -> { s: ok|bad|unk|run, code, msg, t }
+let checking = false, stopFlag = false;
 
 const $ = id => document.getElementById(id);
 const sb = () => window.supabaseClient;
@@ -208,8 +292,35 @@ function dbError(error){
   if (error.code === "42501" || /row-level security/i.test(error.message)) return "Permission nahi mili. Pehle pyq_links.sql run karo aur admin se login karo.";
   return error.message;
 }
+function ago(t){
+  if (!t) return "";
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return "abhi";
+  if (m < 60) return m + " min pehle";
+  const h = Math.round(m / 60);
+  if (h < 24) return h + " ghante pehle";
+  return Math.round(h / 24) + " din pehle";
+}
 
-/* ---------- Load + render ---------- */
+/* ---------- Check results ki yaad (is browser me) ---------- */
+function saveStore(){
+  try {
+    const o = {};
+    ALL.forEach(r => { const c = CHECK.get(r.id); if (c && c.s !== "run") o[r.url] = c; });
+    localStorage.setItem(LS_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function applyStore(){
+  try {
+    const o = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {};
+    ALL.forEach(r => {
+      const c = o[r.url];
+      if (!CHECK.has(r.id) && c && ["ok", "bad", "unk"].includes(c.s)) CHECK.set(r.id, c);
+    });
+  } catch (e) {}
+}
+
+/* ---------- Load + filters ---------- */
 async function load(){
   const { data, error } = await sb().from("pyq_links").select("*")
     .order("year", { ascending: false }).order("cls", { ascending: false }).order("title");
@@ -218,6 +329,9 @@ async function load(){
     return;
   }
   ALL = data || [];
+  const ids = new Set(ALL.map(r => r.id));
+  [...selected].forEach(id => { if (!ids.has(id)) selected.delete(id); });
+  applyStore();
   fillYears();
   render();
 }
@@ -229,31 +343,83 @@ function fillYears(){
   if (years.map(String).includes(cur)) $("fYear").value = cur;
 }
 
-function filtered(){
+const statusOf = r => { const c = CHECK.get(r.id); return c ? c.s : "new"; };
+
+function baseRows(){                       // class + saal + khoj (status ke bina)
   const c = $("fCls").value, y = $("fYear").value, q = $("fQ").value.toLowerCase().trim();
   return ALL.filter(r => (!c || r.cls === c) && (!y || String(r.year) === y) &&
     (!q || r.title.toLowerCase().includes(q) || r.url.toLowerCase().includes(q)));
+}
+function filtered(){
+  const b = baseRows();
+  return stFilter ? b.filter(r => statusOf(r) === stFilter) : b;
+}
+
+/* ---------- Render ---------- */
+function renderChips(){
+  const b = baseRows();
+  const n = { ok: 0, bad: 0, unk: 0, new: 0 };
+  b.forEach(r => { const s = statusOf(r); if (n[s] !== undefined) n[s]++; });
+  const defs = [
+    ["", "Sab", "", b.length],
+    ["ok", "Theek", "fa-circle-check", n.ok],
+    ["bad", "Kharab", "fa-circle-xmark", n.bad],
+    ["unk", "Pata nahi", "fa-circle-question", n.unk],
+    ["new", "Naye", "fa-circle-dot", n.new]
+  ];
+  $("stChips").innerHTML = defs.map(([v, label, icon, cnt]) =>
+    `<button type="button" class="stchip ${v}" data-st="${v}" aria-pressed="${stFilter === v}">${icon ? `<i class="fa-solid ${icon}"></i>` : ""}${label} <b>${cnt}</b></button>`).join("");
+  $("repActs").hidden = !ALL.some(r => statusOf(r) === "bad");
+}
+
+const CHK_ICON = { ok: "fa-circle-check", bad: "fa-circle-xmark", unk: "fa-circle-question", run: "fa-spinner fa-spin" };
+function chkInner(c){
+  const stale = c.t && Date.now() - c.t > STALE_MS;
+  const when = c.s === "run" ? "" : `<span class="ago">· ${stale ? "purana, " : ""}${ago(c.t)}</span>`;
+  return `<i class="fa-solid ${CHK_ICON[c.s]}"></i><span>${esc(c.msg)} ${when}</span>`;
+}
+function chkHtml(id){
+  const c = CHECK.get(id);
+  return `<div class="row-chk ${c ? c.s : ""}" data-chk="${id}">${c ? chkInner(c) : ""}</div>`;
+}
+function paintChk(id){
+  const el = document.querySelector(`[data-chk="${id}"]`);
+  if (!el) return;
+  const c = CHECK.get(id);
+  el.className = "row-chk " + (c ? c.s : "");
+  el.innerHTML = c ? chkInner(c) : "";
 }
 
 function render(){
   const rows = filtered();
   $("counter").textContent = ALL.length;
+  renderChips();
   const shown = rows.slice(0, SHOW_LIMIT);
+  $("shownCount").textContent = rows.length + " link";
+
   if (!shown.length) { $("list").innerHTML = `<div class="empty">Koi link nahi mila.</div>`; updateBulk(); return; }
+
+  const dups = new Map();
+  ALL.forEach(r => { const k = r.cls + "|" + r.year + "|" + r.title.toLowerCase(); dups.set(k, (dups.get(k) || 0) + 1); });
 
   $("list").innerHTML = shown.map(r => {
     if (r.id === editingId) return editRow(r);
-    return `<div class="row" data-id="${r.id}">
+    const isSel = selected.has(r.id);
+    const dup = dups.get(r.cls + "|" + r.year + "|" + r.title.toLowerCase()) > 1;
+    return `<div class="row ${isSel ? "sel" : ""}" data-id="${r.id}">
       <div class="row-head">
-        <input type="checkbox" class="pick" data-id="${r.id}" ${selected.has(r.id) ? "checked" : ""} aria-label="Chuno">
-        <div style="min-width:0">
+        <input type="checkbox" class="cb pick" data-id="${r.id}" ${isSel ? "checked" : ""} aria-label="Chuno: ${esc(r.title)}">
+        <div style="min-width:0;flex:1">
           <div class="row-title">${esc(r.title)}</div>
           <div class="row-meta">Class ${esc(r.cls)} · ${esc(r.year)}</div>
           <div class="row-url">${esc(r.url)}</div>
+          ${chkHtml(r.id)}
+          ${dup ? `<div class="row-dup"><i class="fa-solid fa-triangle-exclamation"></i> Same title dobara hai</div>` : ""}
         </div>
       </div>
       <div class="row-acts">
         <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Kholo</a>
+        <button data-act="chk" data-id="${r.id}"><i class="fa-solid fa-circle-check"></i> Check</button>
         <button data-act="edit" data-id="${r.id}"><i class="fa-solid fa-pen"></i> Badlo</button>
         <button class="del" data-act="del" data-id="${r.id}"><i class="fa-solid fa-trash"></i> Hatao</button>
       </div>
@@ -279,37 +445,63 @@ function editRow(r){
   </div>`;
 }
 
+/* ---------- Selection ---------- */
 function updateBulk(){
   const n = selected.size;
-  $("bulkbar").style.display = n ? "flex" : "none";
+  document.body.classList.toggle("has-sel", n > 0);
   $("selCount").textContent = n + " chune";
   const vis = filtered().slice(0, SHOW_LIMIT);
-  $("selAll").checked = vis.length > 0 && vis.every(r => selected.has(r.id));
+  const k = vis.filter(r => selected.has(r.id)).length;
+  const all = $("selAll");
+  all.checked = vis.length > 0 && k === vis.length;
+  all.indeterminate = k > 0 && k < vis.length;
+  $("selAllTxt").textContent = k === vis.length && vis.length ? "Sab hatao (chunav)" : "Dikhne wale sab chuno";
+}
+function setSel(id, on){
+  on ? selected.add(id) : selected.delete(id);
+  const row = document.querySelector(`.row[data-id="${id}"]`);
+  if (row) { row.classList.toggle("sel", on); const cb = row.querySelector(".pick"); if (cb) cb.checked = on; }
+  updateBulk();
 }
 
-/* ---------- Events ---------- */
+/* ---------- Events: filters ---------- */
 ["fCls", "fYear"].forEach(id => $(id).addEventListener("change", render));
 $("fQ").addEventListener("input", () => { clearTimeout(render._t); render._t = setTimeout(render, 200); });
-
-$("selAll").addEventListener("change", e => {
-  filtered().slice(0, SHOW_LIMIT).forEach(r => e.target.checked ? selected.add(r.id) : selected.delete(r.id));
-  render();
+$("stChips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-st]");
+  if (b) { stFilter = b.dataset.st; render(); }
 });
 
+$("selAll").addEventListener("change", e => {
+  const vis = filtered().slice(0, SHOW_LIMIT);
+  vis.forEach(r => e.target.checked ? selected.add(r.id) : selected.delete(r.id));
+  render();
+});
+$("selClear").addEventListener("click", () => { selected.clear(); render(); });
+
+/* ---------- Events: list ---------- */
 $("list").addEventListener("change", e => {
   if (!e.target.classList.contains("pick")) return;
-  const id = Number(e.target.dataset.id);
-  e.target.checked ? selected.add(id) : selected.delete(id);
-  updateBulk();
+  setSel(Number(e.target.dataset.id), e.target.checked);
 });
 
 $("list").addEventListener("click", async e => {
   const b = e.target.closest("button[data-act]");
-  if (!b) return;
+  if (!b) {
+    // row ke kisi bhi hisse par tap = chuno / hatao (link aur checkbox ko chhodkar)
+    if (e.target.closest("a") || e.target.closest("input") || e.target.closest("select")) return;
+    const head = e.target.closest(".row-head");
+    if (head) { const id = Number(head.closest(".row").dataset.id); setSel(id, !selected.has(id)); }
+    return;
+  }
   const id = Number(b.dataset.id), act = b.dataset.act;
 
   if (act === "edit") { editingId = id; render(); }
   else if (act === "cancel") { editingId = null; render(); }
+  else if (act === "chk") {
+    const r = ALL.find(x => x.id === id);
+    if (r) runChecks([r]);
+  }
   else if (act === "save") {
     const row = { cls: $("eCls").value, year: Number($("eYear").value), title: $("eTitle").value.trim(), url: $("eUrl").value.trim() };
     if (!(row.year >= 2000 && row.year <= 2100)) return toast("Saal sahi likho.");
@@ -319,6 +511,7 @@ $("list").addEventListener("click", async e => {
     const { error } = await sb().from("pyq_links").update(row).eq("id", id);
     if (error) { b.disabled = false; return toast(dbError(error)); }
     Object.assign(ALL.find(r => r.id === id), row);
+    CHECK.delete(id); saveStore();
     editingId = null; fillYears(); render(); toast("Badal diya.");
   }
   else if (act === "del") {
@@ -326,18 +519,199 @@ $("list").addEventListener("click", async e => {
     if (!confirm("Ye link hatana hai?\n\n" + r.title)) return;
     const { error } = await sb().from("pyq_links").delete().eq("id", id);
     if (error) return toast(dbError(error));
-    ALL = ALL.filter(x => x.id !== id); selected.delete(id);
+    ALL = ALL.filter(x => x.id !== id); selected.delete(id); CHECK.delete(id); saveStore();
     fillYears(); render(); toast("Hata diya.");
   }
 });
 
-$("delSel").addEventListener("click", async () => {
+$("selDel").addEventListener("click", async () => {
   const ids = [...selected];
   if (!ids.length || !confirm(ids.length + " links hatane hain?")) return;
   const { error } = await sb().from("pyq_links").delete().in("id", ids);
   if (error) return toast(dbError(error));
-  ALL = ALL.filter(r => !selected.has(r.id)); selected.clear();
+  ALL = ALL.filter(r => !selected.has(r.id)); ids.forEach(id => CHECK.delete(id)); selected.clear(); saveStore();
   fillYears(); render(); toast(ids.length + " hata diye.");
+});
+
+/* =====================================================
+   LINK CHECKER
+   - Seedha source se, na ho to pdf-proxy se (allowed hosts)
+   - Sirf shuru ke bytes padhta hai, poori PDF download nahi hoti
+   - Time out / server error par ek baar apne aap dobara try
+   ===================================================== */
+const PROXY_HOSTS = ["biharboardonline.bihar.gov.in", "biharboardonline.com"];
+function canProxy(url) {
+  try { const h = new URL(url).hostname; return PROXY_HOSTS.some(x => h === x || h.endsWith("." + x)); }
+  catch (e) { return false; }
+}
+function sbBase() {
+  try { if (sb().supabaseUrl) return sb().supabaseUrl; } catch (e) {}
+  return typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "";
+}
+function sbKey() {
+  try { if (sb().supabaseKey) return sb().supabaseKey; } catch (e) {}
+  return typeof SUPABASE_ANON_KEY !== "undefined" ? SUPABASE_ANON_KEY : "";
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function peek(res) {
+  const size = Number(res.headers.get("content-length")) || 0;
+  let head;
+  if (res.body && res.body.getReader) {
+    const reader = res.body.getReader();
+    const { value } = await reader.read();
+    head = value || new Uint8Array();
+    try { await reader.cancel(); } catch (e) {}
+  } else {
+    head = new Uint8Array(await (await res.blob()).slice(0, 5).arrayBuffer());
+  }
+  return { isPdf: String.fromCharCode(...head.slice(0, 5)).startsWith("%PDF"), size };
+}
+
+function httpResult(status) {
+  if (status === 404 || status === 410) return { s: "bad", code: "404", msg: "Link galat hai ya file hat gayi (" + status + ")" };
+  if (status === 401 || status === 403) return { s: "bad", code: "403", msg: "Access band hai (" + status + ")" };
+  if (status >= 500) return { s: "bad", code: "5xx", msg: "Source server dikkat me hai (" + status + ")", retry: true };
+  return { s: "bad", code: "http", msg: "Source ne " + status + " diya" };
+}
+function fileResult(p, via) {
+  if (!p.isPdf) return { s: "bad", code: "notpdf", msg: "PDF nahi hai, web page khul raha hai" };
+  if (p.size && p.size < 8 * 1024) return { s: "bad", code: "tiny", msg: "File bahut chhoti hai (" + Math.max(1, Math.round(p.size / 1024)) + " KB)" };
+  return { s: "ok", code: "ok", size: p.size, msg: "Chal raha hai" + (p.size ? " (" + (p.size / 1048576).toFixed(1) + " MB)" : "") + via };
+}
+
+async function attempt(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  const timeoutRes = { s: "bad", code: "timeout", msg: "Jawab nahi aaya (time out)", retry: true };
+  try {
+    // 1) seedha source se
+    try {
+      const r = await fetch(url, { mode: "cors", signal: ctl.signal });
+      if (!r.ok) return httpResult(r.status);
+      return fileResult(await peek(r), "");
+    } catch (e) {
+      if (ctl.signal.aborted) return timeoutRes;
+      /* CORS ya network: aage proxy try karenge */
+    }
+    // 2) pdf-proxy se (sirf allowed hosts)
+    if (!canProxy(url)) return { s: "unk", code: "cors", msg: "Seedha check nahi ho sakta (site CORS rokti hai). Khud kholkar dekho." };
+    const r = await fetch(sbBase() + "/functions/v1/pdf-proxy?url=" + encodeURIComponent(url), {
+      headers: { apikey: sbKey(), Authorization: "Bearer " + sbKey() }, signal: ctl.signal
+    });
+    if (!r.ok) {
+      const txt = ((await r.text()) || "").slice(0, 90);
+      if (r.status === 413) return { s: "unk", code: "big", msg: "File 25 MB se badi hai, proxy se nahi chalegi" };
+      if (r.status === 401) return { s: "unk", code: "auth", msg: "Proxy ne mana kiya (key/auth check karo)" };
+      const m = txt.match(/Source error (\d+)/);
+      if (m) return httpResult(Number(m[1]));
+      return { s: "bad", code: "proxy", msg: txt || ("Proxy " + r.status), retry: true };
+    }
+    return fileResult(await peek(r), " · proxy se");
+  } catch (e) {
+    if (ctl.signal.aborted) return timeoutRes;
+    return { s: "bad", code: "net", msg: e.message || "Network error", retry: true };
+  } finally { clearTimeout(timer); }
+}
+
+async function checkOne(url) {
+  let res = await attempt(url);
+  if (res.retry) { await sleep(900); res = await attempt(url); }
+  delete res.retry;
+  res.t = Date.now();
+  return res;
+}
+
+/* ---------- Checker UI ---------- */
+function rowsForScope() {
+  const sc = $("scope").value, b = baseRows();
+  if (sc === "new") return b.filter(r => !CHECK.has(r.id));
+  if (sc === "redo") return b.filter(r => { const s = statusOf(r); return s === "bad" || s === "unk"; });
+  if (sc === "sel") return ALL.filter(r => selected.has(r.id));
+  return filtered();
+}
+function setBusy(on) {
+  const btn = $("checkBtn");
+  btn.classList.toggle("stop", on); btn.classList.toggle("ghost", !on);
+  btn.innerHTML = on ? '<i class="fa-solid fa-stop"></i> Roko' : '<i class="fa-solid fa-circle-check"></i> Check karo';
+  $("selCheck").disabled = on;
+}
+function showProg(done, total, c, t0) {
+  $("prog").hidden = false;
+  $("progBar").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+  const el = (Date.now() - t0) / 1000;
+  const eta = done ? Math.max(0, Math.round(el / done * (total - done))) : null;
+  $("progTxt").innerHTML = `${done} / ${total} &nbsp; <i class="fa-solid fa-circle-check"></i> ${c.ok} &nbsp; <i class="fa-solid fa-circle-xmark"></i> ${c.bad} &nbsp; <i class="fa-solid fa-circle-question"></i> ${c.unk}` +
+    (eta !== null && done < total ? ` &nbsp;·&nbsp; ~${eta} sec baaki` : "");
+}
+
+async function runChecks(rows) {
+  if (checking) { toast("Check pehle se chal raha hai."); return; }
+  if (!rows.length) return toast("Is chunav me check karne ko koi link nahi.");
+  checking = true; stopFlag = false;
+  setBusy(true);
+  $("checkReport").textContent = "";
+
+  const total = rows.length, c = { ok: 0, bad: 0, unk: 0 }, t0 = Date.now();
+  let done = 0;
+  rows.forEach(r => { CHECK.set(r.id, { s: "run", msg: "Check ho raha hai..." }); paintChk(r.id); });
+  showProg(0, total, c, t0);
+
+  const queue = [...rows];
+  const worker = async () => {
+    while (queue.length && !stopFlag) {
+      const r = queue.shift();
+      const res = await checkOne(r.url);
+      CHECK.set(r.id, res); paintChk(r.id);
+      done++; c[res.s]++;
+      showProg(done, total, c, t0);
+      if (done % 4 === 0) saveStore();
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+
+  // roke gaye / bache hue ko wapas "check nahi hua" kar do
+  rows.forEach(r => { if ((CHECK.get(r.id) || {}).s === "run") CHECK.delete(r.id); });
+  checking = false; setBusy(false);
+  $("prog").hidden = true;
+  saveStore();
+
+  const secs = Math.round((Date.now() - t0) / 1000);
+  $("checkReport").innerHTML = (stopFlag ? "Roka gaya · " : "Check poora · ") +
+    `${done} link, ${secs} sec · <i class="fa-solid fa-circle-check" style="color:#16a34a"></i> ${c.ok} ` +
+    `<i class="fa-solid fa-circle-xmark" style="color:#ef4444"></i> ${c.bad} ` +
+    `<i class="fa-solid fa-circle-question" style="color:#d97706"></i> ${c.unk}`;
+  if (editingId == null) render(); else renderChips();
+}
+
+$("checkBtn").addEventListener("click", () => {
+  if (checking) { stopFlag = true; toast("Rok raha hoon..."); return; }
+  runChecks(rowsForScope());
+});
+$("selCheck").addEventListener("click", () => runChecks(ALL.filter(r => selected.has(r.id))));
+
+$("pickBad").addEventListener("click", () => {
+  const bad = ALL.filter(r => statusOf(r) === "bad");
+  if (!bad.length) return toast("Koi kharab link nahi.");
+  selected = new Set(bad.map(r => r.id));
+  stFilter = "bad";
+  $("fCls").value = ""; $("fYear").value = ""; $("fQ").value = "";
+  render();
+  toast(bad.length + " kharab chune. Neeche Hatao se hata sakte ho.");
+});
+
+$("copyBad").addEventListener("click", async () => {
+  const bad = ALL.filter(r => statusOf(r) === "bad");
+  if (!bad.length) return toast("Koi kharab link nahi.");
+  const text = bad.map(r => `${r.cls} | ${r.year} | ${r.title} | ${r.url}`).join("\n");
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    ta.remove();
+  }
+  toast(bad.length + " kharab lines copy ho gayi.");
 });
 
 /* ---------- Ek link jodo ---------- */
