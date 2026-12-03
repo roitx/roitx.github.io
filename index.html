@@ -870,7 +870,7 @@ body.light #cookieBanner.cookie-banner{background:rgba(255,255,255,.97);border-c
   </a>
 
   <div class="menu-app-info">
-    <strong>App Version: <span id="appVersionLabel">1.0.0</span></strong><br>
+    <strong id="appVersionTap" role="button" tabindex="0" style="cursor:pointer" onclick="window.openAppInfo ? openAppInfo('menu_version') : (location.href='about.html?topic=bug_report#feedback')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">App Version: <span id="appVersionLabel">1.0.0</span></strong><br>
     Made with <span class="menu-heart" aria-label="love">&#10084;&#65039;</span> in Bihar (Ind)
   </div>
 </aside>

@@ -15,6 +15,21 @@ function sendPageView() {
 
 // Sirf tab jab user ne pehle Accept kiya ho
 if (localStorage.getItem("cookieConsent") === "accepted") sendPageView();
+
+// Custom events (update_shown, whatsnew_opened, refresh_clicked). Page view jaisi hi shart: sirf Accept ke baad.
+function trackEvent(name, props) {
+  try {
+    if (isLocalHost) { console.debug('[track]', name, props || {}); return; }
+    if (localStorage.getItem("cookieConsent") !== "accepted") return;
+    fetch("https://analytics.digitalplat.org/a/collect", {
+      method: "POST",
+      keepalive: true,   // reload ke saath bhi request nahi katti
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ property: "dpa_ljL0RgOwajacQYbgGjK2fheU5hfng00", event: name, url: location.href, props: props || {} })
+    }).catch(() => {});
+  } catch (e) { /* analytics kabhi app ko na roke */ }
+}
+window.trackEvent = trackEvent;
 // ---------------------------------------------------------
 // FUTURISTIC FADE SCROLL OBSERVER FOR WIDGETS & SECTIONS
 // ---------------------------------------------------------
@@ -1262,9 +1277,12 @@ await checkAndSyncSecureStreak();
   }
 
   // --- What's new: sw.js ke WHATS_NEW se aata hai (version ke saath ek hi jagah badalna padta hai) ---
+  let previewInfo = null;   // sirf test ke liye (neeche __previewUpdateBanner dekho)
   function askWhatsNew() {
-    return new Promise(resolve => {
-      const sw = navigator.serviceWorker.controller;
+    if (previewInfo) return Promise.resolve(previewInfo);
+    return new Promise(async resolve => {
+      let sw = navigator.serviceWorker.controller;
+      if (!sw) { try { const reg = await navigator.serviceWorker.getRegistration(); sw = reg && reg.active; } catch (e) {} }
       if (!sw) return resolve(null);
       const ch = new MessageChannel();
       const t = setTimeout(() => resolve(null), 2000);
@@ -1293,7 +1311,13 @@ await checkAndSyncSecureStreak();
     cap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
     test: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
     history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
-    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    phone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+    wifi: '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>',
+    tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'
   };
   function upIcon(name, cls) {
     const span = document.createElement('span');
@@ -1305,6 +1329,49 @@ await checkAndSyncSecureStreak();
   }
   // Sirf apni site ke andar ka path allow (jaise /calculator.html)
   function safePath(p) { return typeof p === 'string' && /^\/(?!\/)[\w\-./?=&%]*$/.test(p) ? p : ''; }
+
+  // Ek "kya badla" row: icon + page naam + path chip + note (+ link). Banner aur App Info dono isi se banate hain.
+  function buildNoteRow(entry) {
+    const e = (entry && typeof entry === 'object') ? entry : { note: entry };   // purani sirf-text line bhi chalegi
+    const path = safePath(e.path);
+    const row = document.createElement(path ? 'a' : 'div');
+    row.className = 'sw-up-item';
+    if (path) row.href = path;
+
+    const ic = document.createElement('div');
+    ic.className = 'sw-up-itic';
+    ic.appendChild(upIcon(typeof e.icon === 'string' ? e.icon : 'spark'));
+
+    const body = document.createElement('div');
+    body.className = 'sw-up-itb';
+    if (e.page || path) {
+      const name = document.createElement('div');
+      name.className = 'sw-up-name';
+      const nm = document.createElement('span');
+      nm.textContent = String(e.page || path);
+      name.appendChild(nm);
+      if (path) {
+        const p = document.createElement('span');
+        p.className = 'sw-up-path';
+        p.textContent = path;
+        name.appendChild(p);
+      }
+      body.appendChild(name);
+    }
+    const note = document.createElement('span');
+    note.className = 'sw-up-note';
+    note.textContent = String(e.note || '');
+    body.appendChild(note);
+
+    row.append(ic, body);
+    if (path) {
+      const go = document.createElement('span');
+      go.className = 'sw-up-go';
+      go.appendChild(upIcon('go'));
+      row.appendChild(go);
+    }
+    return row;
+  }
 
   function injectUpdateStyles() {
     if (document.getElementById('sw-update-extra-css')) return;
@@ -1343,13 +1410,46 @@ await checkAndSyncSecureStreak();
       '@keyframes swUpSlide{from{opacity:0;transform:translate(-50%,28px)}to{opacity:1;transform:translate(-50%,0)}}',
       '@keyframes swUpFade{from{opacity:0}to{opacity:1}}',
       '@media (prefers-reduced-motion:reduce){.sw-update-toast.sw-v2,.sw-up-panel{animation:none}.sw-up-more .sw-chev{transition:none}}',
+      '.ai-ov{position:fixed;inset:0;z-index:10002;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,8,20,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:swUpFade .2s}',
+      '.ai-sheet{width:min(480px,100%);max-height:88vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;border:1px solid rgba(90,170,255,.25);border-bottom:0;background:linear-gradient(180deg,#121e3a,#0a1224);color:#e9f2ff;box-shadow:0 -12px 40px rgba(0,0,0,.5);animation:swUpRise .3s cubic-bezier(.2,.9,.2,1)}',
+      '.ai-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}',
+      '.ai-title{flex:1;min-width:0}.ai-title b{display:block;font-size:17px;font-weight:800;line-height:1.2}.ai-title span{font-size:12px;color:#9fb4d3}',
+      '.ai-x{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:rgba(148,163,184,.1);color:#cfe3ff;display:grid;place-items:center;cursor:pointer;padding:0}',
+      '.ai-x .sw-ic{width:18px;height:18px}',
+      '.ai-stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}',
+      '.ai-stat{min-width:0;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.16)}',
+      '.ai-stat .sw-ic{display:block;color:#8fc7ff;margin-bottom:5px}',
+      '.ai-stat b{display:block;font-size:14px;font-weight:800;overflow-wrap:anywhere}.ai-stat small{font-size:11px;color:#8aa0c0}',
+      '.ai-sec{margin:16px 2px 6px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#7f94b5}',
+      '.ai-list{padding:4px;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid rgba(148,163,184,.12)}',
+      '.ai-help{margin-top:16px;padding:14px;border-radius:16px;background:rgba(251,146,60,.08);border:1px solid rgba(251,146,60,.25)}',
+      '.ai-help p{margin:0 0 12px;font-size:13px;line-height:1.5;color:#ecd9c4}',
+      '.ai-btns{display:flex;flex-wrap:wrap;gap:8px}',
+      '.ai-btn{flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;border-radius:12px;font-size:14px;font-weight:700;font-family:inherit;text-decoration:none;cursor:pointer;border:1px solid rgba(148,163,184,.28);background:rgba(148,163,184,.1);color:#cfe3ff;-webkit-tap-highlight-color:transparent}',
+      '.ai-btn.pri{border:0;color:#fff;background:linear-gradient(135deg,#3aa0ff,#6366f1);box-shadow:0 6px 16px rgba(58,160,255,.3)}',
+      '.ai-btn:active{transform:scale(.98)}.ai-btn[disabled]{opacity:.6}.ai-btn .sw-ic{width:16px;height:16px}',
+      '.ai-status{min-height:18px;margin-top:8px;font-size:12px;line-height:1.4;color:#9fb4d3}.ai-status.err{color:#fca5a5}',
+      '.ai-note{margin:12px 2px 0;font-size:12px;line-height:1.5;color:#8aa0c0}',
+      '.spin .sw-ic{animation:swUpRot .8s linear infinite}',
+      '@keyframes swUpRise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}',
+      '@keyframes swUpRot{to{transform:rotate(360deg)}}',
+      'body.light .ai-sheet{background:#fff;color:#1e293b;border-color:rgba(37,99,235,.2);box-shadow:0 -12px 40px rgba(15,23,42,.2)}',
+      'body.light .ai-title span,body.light .ai-stat small,body.light .ai-note,body.light .ai-status,body.light .sw-up-note{color:#64748b}',
+      'body.light .ai-sec{color:#64748b}',
+      'body.light .ai-stat,body.light .ai-list{background:#f8fafc;border-color:rgba(15,23,42,.1)}',
+      'body.light .ai-x,body.light .ai-btn{background:#eef2f7;border-color:rgba(15,23,42,.12);color:#1e293b}',
+      'body.light .ai-btn.pri{color:#fff;background:linear-gradient(135deg,#3aa0ff,#6366f1)}',
+      'body.light .ai-help{background:#fff7ed;border-color:#fed7aa}body.light .ai-help p{color:#7c2d12}',
+      'body.light .sw-up-item{color:#1e293b}body.light .sw-up-go{color:#94a3b8}body.light .sw-up-itic{color:#4f46e5}',
+      '@media (max-width:360px){.ai-stats{grid-template-columns:1fr 1fr}.ai-stats .ai-stat:first-child{grid-column:1/-1}}',
+      '@media (prefers-reduced-motion:reduce){.ai-ov,.ai-sheet,.spin .sw-ic{animation:none}}',
       '@media (max-width:360px){.sw-up-head{padding:12px 12px 8px}.sw-up-actions{padding:0 12px 12px}.sw-up-more,.sw-v2 .sw-update-btn{padding:10px 8px;font-size:13px}}'
     ].join('');
     document.head.appendChild(st);
   }
 
   // --- Non-intrusive toast ------------------------------------------------
-  function showUpdateToast() {
+  function showUpdateToast(preview) {
     if (updateShown) return;
     updateShown = true;
     injectUpdateStyles();
@@ -1396,7 +1496,7 @@ await checkAndSyncSecureStreak();
     btn.type = 'button';
     btn.className = 'sw-update-btn';
     btn.append(upIcon('refresh'), document.createTextNode('Refresh'));
-    btn.addEventListener('click', reloadNow);
+    btn.addEventListener('click', () => { trackEvent('refresh_clicked', { source: 'banner' }); reloadNow(); });
 
     actions.append(more, btn);
 
@@ -1409,6 +1509,7 @@ await checkAndSyncSecureStreak();
       notesOpen = !notesOpen;
       panel.hidden = !notesOpen;
       more.setAttribute('aria-expanded', String(notesOpen));
+      if (notesOpen) trackEvent('whatsnew_opened', { source: 'banner' });
       moreLabel.textContent = notesOpen ? 'Hide' : "What's new";
       lastActivity = Date.now();   // band karne ke baad dobara 30s idle ginna
     });
@@ -1428,55 +1529,263 @@ await checkAndSyncSecureStreak();
       title.textContent = 'Kya badla, page ke hisaab se';
       panel.appendChild(title);
 
-      info.whatsNew.slice(0, 10).forEach(entry => {
-        // purani tarah ki sirf-text line bhi chalegi
-        const e = (entry && typeof entry === 'object') ? entry : { note: entry };
-        const path = safePath(e.path);
-        const row = document.createElement(path ? 'a' : 'div');
-        row.className = 'sw-up-item';
-        if (path) row.href = path;
-
-        const ic = document.createElement('div');
-        ic.className = 'sw-up-itic';
-        ic.appendChild(upIcon(typeof e.icon === 'string' ? e.icon : 'spark'));
-
-        const body = document.createElement('div');
-        body.className = 'sw-up-itb';
-        if (e.page || path) {
-          const name = document.createElement('div');
-          name.className = 'sw-up-name';
-          const nm = document.createElement('span');
-          nm.textContent = String(e.page || path);
-          name.appendChild(nm);
-          if (path) {
-            const p = document.createElement('span');
-            p.className = 'sw-up-path';
-            p.textContent = path;
-            name.appendChild(p);
-          }
-          body.appendChild(name);
-        }
-        const note = document.createElement('span');
-        note.className = 'sw-up-note';
-        note.textContent = String(e.note || '');
-        body.appendChild(note);
-
-        row.append(ic, body);
-        if (path) {
-          const go = document.createElement('span');
-          go.className = 'sw-up-go';
-          go.appendChild(upIcon('go'));
-          row.appendChild(go);
-        }
-        panel.appendChild(row);
-      });
+      info.whatsNew.slice(0, 10).forEach(entry => panel.appendChild(buildNoteRow(entry)));
       more.hidden = false;
       sub.textContent += ' · ' + Math.min(info.whatsNew.length, 10) + ' badlav';
     });
 
     // Auto-refresh only once the user is idle, has no unsaved input and is not reading What's new.
-    setInterval(() => { if (!notesOpen && isSafeToReload()) reloadNow(); }, CHECK_MS);
+    if (!preview) setInterval(() => { if (!notesOpen && isSafeToReload()) reloadNow(); }, CHECK_MS);
   }
+
+  // TEST: banner bina service worker ke bhi dekhne ke liye (file:// , localhost ya URL me ?debugUpdate=1).
+  // Console me:  __previewUpdateBanner()   ya apna data do:  __previewUpdateBanner({version:'v3.2.0.1', whatsNew:[...]})
+  if (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]debugUpdate=1/.test(location.search)) {
+    window.__previewUpdateBanner = function (info) {
+      const old = document.querySelector('.sw-update-toast'); if (old) old.remove();
+      updateShown = false;
+      previewInfo = info || {
+        version: 'roitx-study-cache-v3.2.0.1',
+        whatsNew: [
+          { page: 'Offline Page', path: '/offline.html',    icon: 'wifi-off', note: 'Net na ho to saved pages aur downloads yahin se khulenge' },
+          { page: 'Calculator',   path: '/calculator.html', icon: 'calc',     note: 'Ab bina internet ke bhi chalta hai' },
+          { page: 'Calendar',     path: '/calendar.html',   icon: 'calendar', note: 'Ab bina internet ke bhi khulta hai' },
+          { page: 'Know Rohit',   path: '/know-rohit.html', icon: 'image',    note: 'Photos kam data me khulti hain' },
+          { page: 'Poori App',    path: '',                 icon: 'zap',      note: 'Pages cache se turant khulte hain' }
+        ]
+      };
+      showUpdateToast(true);   // true = auto-refresh band, bas dikhao
+    };
+  }
+
+  // =====================================================================
+  // APP INFO (menu me "App Version" par tap): version, kya naya hai, Refresh App, problem report
+  // =====================================================================
+  const fmtVersion = n => { const m = String(n || '').match(/v?(\d[\d.]*)$/); return m ? m[1] : ''; };
+
+  async function loadAppInfo() {
+    let info = null;
+    try { info = await askWhatsNew(); } catch (e) {}
+    let version = info && info.version ? fmtVersion(info.version) : '';
+    if (!version) {
+      try {
+        const k = (await caches.keys()).filter(x => x.startsWith('roitx-study-cache-')).sort().pop();
+        if (k) version = fmtVersion(k);
+      } catch (e) {}
+    }
+    return { version: version, whatsNew: info && Array.isArray(info.whatsNew) ? info.whatsNew : [] };
+  }
+
+  // Refresh App: SW + cache hatao, phir page dobara load. Login aur saved data (localStorage) ko haath nahi lagate.
+  async function hardRefreshApp(setStatus) {
+    setStatus('Internet check ho raha hai…');
+    try {   // net na ho to cache mat hatao, warna app khulega hi nahi
+      const r = await fetch('./offline.html?__ping=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('offline');
+    } catch (e) {
+      setStatus('Refresh ke liye internet chahiye. Net chalu karke dobara try karo.', true);
+      return false;
+    }
+    setStatus('Purani files hata rahe hain…');
+    try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
+    // Sirf app ki files ka cache hatate hain. Students ke offline PDF downloads (roitx-pyq-pdf-*) safe rehte hain.
+    try { const keys = await caches.keys(); await Promise.all(keys.filter(k => k.startsWith('roitx-study-cache-')).map(k => caches.delete(k))); } catch (e) {}
+    setStatus('Naya app load ho raha hai…');
+    reloadNow();
+    return true;
+  }
+  window.hardRefreshApp = hardRefreshApp;
+
+  async function openAppInfo(source) {
+    if (document.querySelector('.ai-ov')) return;
+    injectUpdateStyles(); injectChipStyles();
+    const prevFocus = document.activeElement;
+
+    const ov = document.createElement('div');
+    ov.className = 'ai-ov';
+    const sheet = document.createElement('div');
+    sheet.className = 'ai-sheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', 'App Info');
+
+    // upar: badge + title + close
+    const head = document.createElement('div'); head.className = 'ai-head';
+    const badge = document.createElement('div'); badge.className = 'sw-up-badge'; badge.appendChild(upIcon('info'));
+    const ttl = document.createElement('div'); ttl.className = 'ai-title';
+    const tb = document.createElement('b'); tb.textContent = 'App Info';
+    const ts = document.createElement('span'); ts.textContent = 'PM Roitx Study Hub';
+    ttl.append(tb, ts);
+    const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'ai-x'; xb.setAttribute('aria-label', 'Band karo'); xb.appendChild(upIcon('x'));
+    head.append(badge, ttl, xb);
+
+    // 3 chhote cards: version, mode, network
+    function stat(icon, value, label) {
+      const d = document.createElement('div'); d.className = 'ai-stat';
+      const b = document.createElement('b'); b.textContent = value;
+      const s = document.createElement('small'); s.textContent = label;
+      d.append(upIcon(icon), b, s);
+      return { el: d, b: b };
+    }
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const sVer = stat('tag', '…', 'Version');
+    const sMode = stat('phone', standalone ? 'App' : 'Browser', 'Opened as');
+    const sNet = stat(navigator.onLine ? 'wifi' : 'wifi-off', navigator.onLine ? 'Online' : 'Offline', 'Network');
+    const stats = document.createElement('div'); stats.className = 'ai-stats';
+    stats.append(sVer.el, sMode.el, sNet.el);
+
+    // kya naya hai
+    const secNew = document.createElement('div'); secNew.className = 'ai-sec'; secNew.textContent = 'Is version me kya naya hai'; secNew.hidden = true;
+    const list = document.createElement('div'); list.className = 'ai-list'; list.hidden = true;
+
+    // problem aa rahi hai?
+    const help = document.createElement('div'); help.className = 'ai-help';
+    const hp = document.createElement('p');
+    hp.textContent = 'App atak raha hai ya purana dikh raha hai? Pehle Refresh karke dekho. Aapka login aur saved data safe rahega.';
+    const btns = document.createElement('div'); btns.className = 'ai-btns';
+    const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'ai-btn pri';
+    rb.append(upIcon('refresh'), document.createTextNode('Refresh App'));
+    const rep_ = document.createElement('a'); rep_.className = 'ai-btn';
+    rep_.append(upIcon('message'), document.createTextNode('Problem batao'));
+    rep_.href = 'about.html?topic=bug_report#feedback';
+    btns.append(rb, rep_);
+    const status = document.createElement('div'); status.className = 'ai-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    const note = document.createElement('p'); note.className = 'ai-note';
+    note.textContent = 'Refresh se bhi theek na ho to "Problem batao" dabao. App version feedback ke saath apne aap chala jayega.';
+    help.append(hp, btns, status, note);
+
+    sheet.append(head, stats, secNew, list, help);
+    ov.appendChild(sheet);
+    document.body.appendChild(ov);
+
+    // band karna
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      document.documentElement.style.overflow = prevOverflow;
+      ov.remove();
+      if (prevFocus && prevFocus.focus) { try { prevFocus.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    document.addEventListener('keydown', onKey);
+    xb.addEventListener('click', close);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    try { xb.focus({ preventScroll: true }); } catch (e) {}
+
+    const setStatus = (msg, isErr) => { status.textContent = msg; status.className = 'ai-status' + (isErr ? ' err' : ''); };
+    rb.addEventListener('click', async () => {
+      trackEvent('refresh_clicked', { source: 'app_info' });
+      rb.disabled = true; rb.classList.add('spin');
+      const ok = await hardRefreshApp(setStatus);
+      if (!ok) { rb.disabled = false; rb.classList.remove('spin'); }
+    });
+
+    // asli data baad me aata hai (SW se)
+    const info = await loadAppInfo();
+    if (!document.body.contains(ov)) return;   // user ne tab tak band kar diya
+    sVer.b.textContent = info.version ? 'v' + info.version : '—';
+    if (info.version) rep_.href = 'about.html?topic=bug_report&v=' + encodeURIComponent(info.version) + '#feedback';
+    if (info.whatsNew.length) {
+      info.whatsNew.slice(0, 10).forEach(en => list.appendChild(buildNoteRow(en)));
+      secNew.hidden = false; list.hidden = false;
+      trackEvent('whatsnew_opened', { source: typeof source === 'string' ? source : 'menu', version: info.version });
+    }
+  }
+  window.openAppInfo = openAppInfo;
+
+  // =====================================================================
+  // UPDATE KE BAAD: reload ke baad ek baar chhota "Updated to vX · Kya naya hai" chip
+  // localStorage 'roitx_seen_version' = jis version ka chip user dekh chuka hai
+  // =====================================================================
+  const SEEN_KEY = 'roitx_seen_version';
+  function injectChipStyles() {
+    if (document.getElementById('sw-chip-css')) return;
+    const st = document.createElement('style');
+    st.id = 'sw-chip-css';
+    st.textContent = [
+      '.ai-sheet,.sw-up-panel,.ai-list{scrollbar-width:none;-ms-overflow-style:none}.ai-sheet::-webkit-scrollbar,.sw-up-panel::-webkit-scrollbar,.ai-list::-webkit-scrollbar{display:none;width:0;height:0}',
+      '.sw-chip{touch-action:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10001;display:flex;align-items:center;max-width:calc(100vw - 24px);border-radius:999px;background:linear-gradient(180deg,#121e3a,#0a1224);border:1px solid rgba(90,170,255,.4);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#e9f2ff;animation:swChipIn .35s cubic-bezier(.2,.9,.2,1)}',
+      '.sw-chip button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+      '.sw-chip-main{display:flex;align-items:center;gap:8px;padding:10px 6px 10px 14px;font-size:13px;font-weight:700;min-width:0}',
+      '.sw-chip-main span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.sw-chip-main em{font-style:normal;color:#8fc7ff;text-decoration:underline;text-underline-offset:3px}',
+      '.sw-chip-main .sw-ic{width:16px;height:16px;flex:none;color:#8fc7ff}',
+      '.sw-chip-x{width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:50%;color:#9fb4d3}',
+      '.sw-chip-x .sw-ic{width:15px;height:15px}',
+      '@keyframes swChipIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}',
+      'body.light .sw-chip{background:#fff;color:#1e293b;border-color:rgba(37,99,235,.3);box-shadow:0 10px 30px rgba(15,23,42,.2)}',
+      'body.light .sw-chip-main em{color:#2563eb}body.light .sw-chip-main .sw-ic{color:#2563eb}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function showUpdatedChip(version) {
+    if (document.querySelector('.sw-chip')) return;
+    injectUpdateStyles(); injectChipStyles();
+    const chip = document.createElement('div');
+    chip.className = 'sw-chip';
+    const main = document.createElement('button'); main.type = 'button'; main.className = 'sw-chip-main';
+    const t = document.createElement('span'); t.className = 't';
+    t.append(document.createTextNode('Updated to v' + version + ' · '));
+    const em = document.createElement('em'); em.textContent = 'Kya naya hai'; t.appendChild(em);
+    main.append(upIcon('spark'), t);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'sw-chip-x'; x.setAttribute('aria-label', 'Band karo'); x.appendChild(upIcon('x'));
+    chip.append(main, x);
+    document.body.appendChild(chip);
+    trackEvent('update_shown', { version: version });
+    const timer = setTimeout(() => chip.remove(), 12000);
+    x.addEventListener('click', () => { clearTimeout(timer); chip.remove(); });
+
+    // Swipe (kisi bhi taraf: side ya neeche) se hatao
+    let sx = 0, sy = 0, dx = 0, dy = 0, dragging = false, moved = false;
+    chip.addEventListener('pointerdown', e => {
+      dragging = true; moved = false; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+      chip.style.animation = 'none'; chip.style.transition = 'none';
+      try { chip.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    chip.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+      chip.style.transform = 'translate(calc(-50% + ' + dx + 'px), ' + Math.max(0, dy) + 'px)';
+      chip.style.opacity = String(Math.max(.25, 1 - Math.max(Math.abs(dx), dy) / 220));
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (Math.abs(dx) > 70 || dy > 40) {
+        clearTimeout(timer);
+        chip.style.transition = 'transform .18s ease, opacity .18s ease';
+        chip.style.transform = 'translate(calc(-50% + ' + (Math.abs(dx) > 70 ? (dx > 0 ? 300 : -300) : 0) + 'px), ' + (Math.abs(dx) > 70 ? 0 : 80) + 'px)';
+        chip.style.opacity = '0';
+        setTimeout(() => chip.remove(), 190);
+      } else {
+        chip.style.transition = 'transform .15s ease, opacity .15s ease';
+        chip.style.transform = 'translate(-50%, 0)'; chip.style.opacity = '1';
+      }
+    };
+    chip.addEventListener('pointerup', endDrag);
+    chip.addEventListener('pointercancel', endDrag);
+    main.addEventListener('click', () => { if (moved) return; clearTimeout(timer); chip.remove(); openAppInfo('chip'); });
+  }
+
+  async function checkJustUpdated() {
+    if (/take-test/i.test(location.pathname)) return;   // test ke beech me kuch mat dikhao
+    try { await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 8000))]); } catch (e) {}
+    const info = await askWhatsNew();
+    const version = info && info.version ? fmtVersion(info.version) : '';
+    if (!version) return;
+    let seen = null;
+    try { seen = localStorage.getItem(SEEN_KEY); } catch (e) {}
+    if (seen === version) return;
+    try { localStorage.setItem(SEEN_KEY, version); } catch (e) { return; }   // yaad na rakh sake to baar-baar na dikhao
+    // Bilkul naya user (na purani SW, na purana version): kuch announce karne ko nahi
+    if (!seen && !hadController) return;
+    setTimeout(() => showUpdatedChip(version), 1200);
+  }
+  if (document.readyState === 'complete') checkJustUpdated();
+  else window.addEventListener('load', checkJustUpdated);
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;

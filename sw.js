@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.2.0.1)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.3.2.1)
 
    Koi bhi file badlo (index.html, calendar.js, calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,20 +16,19 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.2.0.1';
+const CACHE_NAME = 'roitx-study-cache-v3.3.2.1';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
      page : page ka naam (user ko ye dikhta hai)
      path : page ka address, jaise '/calculator.html'  ('' rakho to sirf text dikhega, link nahi)
-     icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download
+     icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download | refresh | message | info
      note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
 const WHATS_NEW = [
-  { page: 'Offline Page', path: '/offline.html',  icon: 'wifi-off', note: 'Net na ho to saved pages aur downloads yahin se khulenge, aur net aate hi page apne aap reload hoga' },
-  { page: 'Calculator',   path: '/calculator.html', icon: 'calc',     note: 'Ab bina internet ke bhi chalta hai' },
-  { page: 'Calendar',     path: '/calendar.html',   icon: 'calendar', note: 'Ab bina internet ke bhi khulta hai (holidays ke liye net chahiye)' },
-  { page: 'Know Rohit',   path: '/know-rohit.html', icon: 'image',    note: 'Photos kam data me khulti hain, upar swipe se share pakka chalta hai, back se viewer band hota hai' },
-  { page: 'Poori App',    path: '',                 icon: 'zap',      note: 'Pages cache se turant khulte hain, app pehle se tez' }
+  { page: 'Update ke baad',  path: '',                    icon: 'spark',   note: 'Update hone par ek baar "Kya naya hai" chip dikhega, aur menu me kabhi bhi dobara dekh sakte ho' },
+  { page: 'Menu',            path: '/index.html',         icon: 'history', note: 'App Version par tap karo: version, kya naya hai aur Refresh App sab ek jagah' },
+  { page: 'Refresh App',     path: '',                    icon: 'refresh', note: 'App atak jaye to ek tap me purani files saaf. Login aur offline downloads safe rehte hain' },
+  { page: 'Feedback',        path: '/about.html#feedback', icon: 'message', note: 'Problem batate waqt app version apne aap saath chala jata hai' }
 ];
 // Runtime cache alag hai: precache (zaroori files) kabhi trim nahi hota, sirf runtime wala chhota rakha jata hai
 const RUNTIME_CACHE = CACHE_NAME + '-runtime';
@@ -90,7 +89,8 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys => {
       return Promise.all(
         keys.map(key => {
-          if (key !== CACHE_NAME && key !== RUNTIME_CACHE) {
+          // Sirf app ke purane caches hatao. Offline PDF downloads (roitx-pyq-pdf-*) jaise baaki caches ko haath nahi lagate.
+          if (key.startsWith('roitx-study-cache-') && key !== CACHE_NAME && key !== RUNTIME_CACHE) {
             return caches.delete(key);
           }
         })
