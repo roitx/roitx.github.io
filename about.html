@@ -433,7 +433,7 @@
     </div>
 
     <!-- Feedback Form Section -->
-    <div class="feedback-section">
+    <div class="feedback-section" id="feedback">
         <div class="section-title">Send Feedback</div>
         <form id="feedbackForm" onsubmit="handleFeedback(event)">
             <div>
@@ -450,6 +450,7 @@
 
             <div>
                 <label for="description">Apna Feedback Describe Karein (30 - 120 Letters):</label>
+                <p id="appVerHint" style="display:none;margin:0 0 8px;font-size:12px;opacity:.75;"></p>
                 <textarea id="description" placeholder="Aapka feedback hamare liye behad mahatvapurna hai..." maxlength="120" oninput="validateCharCount()"></textarea>
                 <div class="form-footer">
                     <div id="errorMsg" class="error-msg">Kam se kam 30 letters hone chahiye.</div>
@@ -553,6 +554,45 @@ function getSessionId() {
     return sid;
 }
 
+// ---- App version: menu se aaye to ?v= se, warna service worker / cache se ----
+let appVersionText = '';
+async function detectAppVersion() {
+    const clean = v => { const m = String(v || '').match(/v?(\d+(?:\.\d+){0,4})$/); return m ? m[1] : ''; };
+    let v = clean(new URLSearchParams(location.search).get('v'));
+    try {
+        if (!v && 'serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            const sw = navigator.serviceWorker.controller || (reg && reg.active);
+            if (sw) {
+                v = clean(await new Promise((res, rej) => {
+                    const ch = new MessageChannel();
+                    ch.port1.onmessage = e => res(e.data && e.data.version);
+                    setTimeout(rej, 2000);
+                    sw.postMessage({ type: 'GET_VERSION' }, [ch.port2]);
+                }));
+            }
+        }
+    } catch (e) {}
+    try {
+        if (!v && window.caches) {
+            const k = (await caches.keys()).filter(x => x.startsWith('roitx-study-cache-')).sort().pop();
+            if (k) v = clean(k);
+        }
+    } catch (e) {}
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    appVersionText = (v ? 'v' + v : 'version unknown') + ' · ' + (standalone ? 'App' : 'Browser');
+    const hint = document.getElementById('appVerHint');
+    if (hint) { hint.textContent = 'App version: ' + appVersionText + ' (feedback ke saath apne aap chala jayega)'; hint.style.display = 'block'; }
+}
+
+// Menu se "Problem batao" dabane par topic pehle se chuna ho
+(function prefillTopic() {
+    const t = new URLSearchParams(location.search).get('topic');
+    const sel = document.getElementById('topic');
+    if (sel && t && Array.from(sel.options).some(o => o.value === t && !o.disabled)) sel.value = t;
+    detectAppVersion();
+})();
+
 // Feedback Submit Handler
 async function handleFeedback(event) {
     event.preventDefault();
@@ -603,7 +643,8 @@ async function handleFeedback(event) {
         return;
     }
 
-    let fullMessage = `[FEEDBACK - ${topicLabel}]:\n${escapeHtml(text)}`;
+    if (!appVersionText) await detectAppVersion();
+    let fullMessage = `[FEEDBACK - ${topicLabel}]:\n${escapeHtml(text)}\n[App: ${escapeHtml(appVersionText)}]`;
     if (attachedBase64Image) {
         if (!SAFE_IMG.test(attachedBase64Image)) {
             alert('❌ Sirf PNG / JPG / WEBP / GIF image allowed hai!');
