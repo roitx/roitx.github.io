@@ -1261,31 +1261,221 @@ await checkAndSyncSecureStreak();
     window.location.reload();
   }
 
+  // --- What's new: sw.js ke WHATS_NEW se aata hai (version ke saath ek hi jagah badalna padta hai) ---
+  function askWhatsNew() {
+    return new Promise(resolve => {
+      const sw = navigator.serviceWorker.controller;
+      if (!sw) return resolve(null);
+      const ch = new MessageChannel();
+      const t = setTimeout(() => resolve(null), 2000);
+      ch.port1.onmessage = e => { clearTimeout(t); resolve(e.data || null); };
+      try { sw.postMessage({ type: 'GET_VERSION' }, [ch.port2]); } catch (e) { clearTimeout(t); resolve(null); }
+    });
+  }
+
+  // Lucide-style icons (stroke, currentColor). Sirf yahi fixed icons use hote hain.
+  const UP_ICONS = {
+    spark: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    go: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    'wifi-off': '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+    calc: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/><line x1="16" x2="16" y1="14" y2="18"/>',
+    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+    zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l-1.92-6.02A1 1 0 0 0 11 14z"/>',
+    file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    timer: '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+    sigma: '<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    cap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    test: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
+  };
+  function upIcon(name, cls) {
+    const span = document.createElement('span');
+    span.className = 'sw-ic' + (cls ? ' ' + cls : '');
+    span.setAttribute('aria-hidden', 'true');
+    // sirf upar ki fixed list se (name sirf key hai, SW ka text kabhi innerHTML me nahi jaata)
+    span.innerHTML = '<svg viewBox="0 0 24 24">' + (UP_ICONS[name] || UP_ICONS.spark) + '</svg>';
+    return span;
+  }
+  // Sirf apni site ke andar ka path allow (jaise /calculator.html)
+  function safePath(p) { return typeof p === 'string' && /^\/(?!\/)[\w\-./?=&%]*$/.test(p) ? p : ''; }
+
+  function injectUpdateStyles() {
+    if (document.getElementById('sw-update-extra-css')) return;
+    const st = document.createElement('style');
+    st.id = 'sw-update-extra-css';
+    st.textContent = [
+      '.sw-update-toast.sw-v2{left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100vw - 24px));box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border-radius:20px;background:linear-gradient(180deg,#121e3a,#0a1224);border:1px solid rgba(90,170,255,.28);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;color:#e9f2ff;overflow:hidden;animation:swUpSlide .35s cubic-bezier(.2,.9,.2,1)}',
+      '.sw-update-toast [hidden]{display:none!important}',
+      '.sw-ic{display:inline-flex;flex:none;width:18px;height:18px}',
+      '.sw-ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+      '.sw-up-head{display:flex;align-items:center;gap:12px;padding:14px 14px 10px}',
+      '.sw-up-badge{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#3aa0ff,#6366f1);box-shadow:0 6px 18px rgba(58,160,255,.4)}',
+      '.sw-up-badge .sw-ic{width:22px;height:22px}',
+      '.sw-up-txt{flex:1;min-width:0}',
+      '.sw-update-text{display:block;font-size:15px;font-weight:800;line-height:1.2;letter-spacing:-.2px}',
+      '.sw-up-sub{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:#9fb4d3}',
+      '.sw-up-actions{display:flex;gap:8px;padding:0 14px 14px}',
+      '.sw-up-more,.sw-v2 .sw-update-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 12px;border-radius:12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+      '.sw-up-more{background:rgba(148,163,184,.1);border:1px solid rgba(148,163,184,.25);color:#cfe3ff}',
+      '.sw-v2 .sw-update-btn{border:0;color:#fff;background:linear-gradient(135deg,#3aa0ff,#6366f1);box-shadow:0 6px 16px rgba(58,160,255,.3)}',
+      '.sw-up-more:active,.sw-v2 .sw-update-btn:active{transform:scale(.98)}',
+      '.sw-up-more .sw-ic,.sw-v2 .sw-update-btn .sw-ic{width:16px;height:16px}',
+      '.sw-up-more .sw-chev{transition:transform .2s}',
+      '.sw-up-more[aria-expanded="true"] .sw-chev{transform:rotate(180deg)}',
+      '.sw-up-panel{border-top:1px solid rgba(148,163,184,.15);background:rgba(255,255,255,.025);max-height:min(46vh,330px);overflow-y:auto;overscroll-behavior:contain;padding:8px 8px 10px;animation:swUpFade .2s ease-out}',
+      '.sw-up-ptitle{margin:8px 8px 6px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#7f94b5}',
+      '.sw-up-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}',
+      'a.sw-up-item:active{background:rgba(58,160,255,.12)}',
+      '.sw-up-itic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(99,102,241,.2);color:#a9bcff}',
+      '.sw-up-itb{flex:1;min-width:0}',
+      '.sw-up-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;font-weight:700}',
+      '.sw-up-path{font-size:11px;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;padding:1px 7px;border-radius:999px;background:rgba(58,160,255,.14);color:#8fc7ff}',
+      '.sw-up-note{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:#a9bad4}',
+      '.sw-up-go{color:#6e86ad}',
+      '.sw-up-go .sw-ic{width:16px;height:16px}',
+      '@keyframes swUpSlide{from{opacity:0;transform:translate(-50%,28px)}to{opacity:1;transform:translate(-50%,0)}}',
+      '@keyframes swUpFade{from{opacity:0}to{opacity:1}}',
+      '@media (prefers-reduced-motion:reduce){.sw-update-toast.sw-v2,.sw-up-panel{animation:none}.sw-up-more .sw-chev{transition:none}}',
+      '@media (max-width:360px){.sw-up-head{padding:12px 12px 8px}.sw-up-actions{padding:0 12px 12px}.sw-up-more,.sw-v2 .sw-update-btn{padding:10px 8px;font-size:13px}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
   // --- Non-intrusive toast ------------------------------------------------
   function showUpdateToast() {
     if (updateShown) return;
     updateShown = true;
+    injectUpdateStyles();
+
+    let notesOpen = false;   // What's new padhte waqt auto-refresh nahi hoga
 
     const toast = document.createElement('div');
-    toast.className = 'sw-update-toast';
+    toast.className = 'sw-update-toast sw-v2';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
 
+    // --- upar: icon + title + version ---
+    const head = document.createElement('div');
+    head.className = 'sw-up-head';
+    const badge = document.createElement('div');
+    badge.className = 'sw-up-badge';
+    badge.appendChild(upIcon('spark'));
+    const txt = document.createElement('div');
+    txt.className = 'sw-up-txt';
     const text = document.createElement('span');
     text.className = 'sw-update-text';
     text.textContent = 'Update Available';
+    const sub = document.createElement('span');
+    sub.className = 'sw-up-sub';
+    sub.textContent = 'Naya version taiyar hai';
+    txt.append(text, sub);
+    head.append(badge, txt);
+
+    // --- buttons ---
+    const actions = document.createElement('div');
+    actions.className = 'sw-up-actions';
+
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'sw-up-more';
+    more.setAttribute('aria-expanded', 'false');
+    more.hidden = true;
+    const moreLabel = document.createElement('span');
+    moreLabel.textContent = "What's new";
+    const chev = upIcon('down', 'sw-chev');
+    more.append(moreLabel, chev);
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'sw-update-btn';
-    btn.textContent = 'Refresh';
+    btn.append(upIcon('refresh'), document.createTextNode('Refresh'));
     btn.addEventListener('click', reloadNow);
 
-    toast.append(text, btn);
+    actions.append(more, btn);
+
+    // --- What's new panel (page ke hisaab se) ---
+    const panel = document.createElement('div');
+    panel.className = 'sw-up-panel';
+    panel.hidden = true;
+
+    more.addEventListener('click', () => {
+      notesOpen = !notesOpen;
+      panel.hidden = !notesOpen;
+      more.setAttribute('aria-expanded', String(notesOpen));
+      moreLabel.textContent = notesOpen ? 'Hide' : "What's new";
+      lastActivity = Date.now();   // band karne ke baad dobara 30s idle ginna
+    });
+
+    toast.append(head, actions, panel);
     document.body.appendChild(toast);
 
-    // Auto-refresh only once the user is idle and has no unsaved input.
-    setInterval(() => { if (isSafeToReload()) reloadNow(); }, CHECK_MS);
+    // Naye SW se version aur What's new maango. Na mile to banner simple hi rahega.
+    askWhatsNew().then(info => {
+      if (!info) return;
+      const m = info.version && String(info.version).match(/v?(\d[\d.]*)$/);
+      if (m) sub.textContent = 'Naya version v' + m[1] + ' taiyar hai';
+      if (!Array.isArray(info.whatsNew) || !info.whatsNew.length) return;
+
+      const title = document.createElement('div');
+      title.className = 'sw-up-ptitle';
+      title.textContent = 'Kya badla, page ke hisaab se';
+      panel.appendChild(title);
+
+      info.whatsNew.slice(0, 10).forEach(entry => {
+        // purani tarah ki sirf-text line bhi chalegi
+        const e = (entry && typeof entry === 'object') ? entry : { note: entry };
+        const path = safePath(e.path);
+        const row = document.createElement(path ? 'a' : 'div');
+        row.className = 'sw-up-item';
+        if (path) row.href = path;
+
+        const ic = document.createElement('div');
+        ic.className = 'sw-up-itic';
+        ic.appendChild(upIcon(typeof e.icon === 'string' ? e.icon : 'spark'));
+
+        const body = document.createElement('div');
+        body.className = 'sw-up-itb';
+        if (e.page || path) {
+          const name = document.createElement('div');
+          name.className = 'sw-up-name';
+          const nm = document.createElement('span');
+          nm.textContent = String(e.page || path);
+          name.appendChild(nm);
+          if (path) {
+            const p = document.createElement('span');
+            p.className = 'sw-up-path';
+            p.textContent = path;
+            name.appendChild(p);
+          }
+          body.appendChild(name);
+        }
+        const note = document.createElement('span');
+        note.className = 'sw-up-note';
+        note.textContent = String(e.note || '');
+        body.appendChild(note);
+
+        row.append(ic, body);
+        if (path) {
+          const go = document.createElement('span');
+          go.className = 'sw-up-go';
+          go.appendChild(upIcon('go'));
+          row.appendChild(go);
+        }
+        panel.appendChild(row);
+      });
+      more.hidden = false;
+      sub.textContent += ' · ' + Math.min(info.whatsNew.length, 10) + ' badlav';
+    });
+
+    // Auto-refresh only once the user is idle, has no unsaved input and is not reading What's new.
+    setInterval(() => { if (!notesOpen && isSafeToReload()) reloadNow(); }, CHECK_MS);
   }
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {

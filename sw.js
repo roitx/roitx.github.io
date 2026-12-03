@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.1.2.4)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.2.0.1)
 
    Koi bhi file badlo (index.html, calendar.js, calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,7 +16,21 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.1.2.4';
+const CACHE_NAME = 'roitx-study-cache-v3.2.0.1';
+
+/* "Update Available" banner ke "What's new" me yahi list dikhti hai.
+   Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
+     page : page ka naam (user ko ye dikhta hai)
+     path : page ka address, jaise '/calculator.html'  ('' rakho to sirf text dikhega, link nahi)
+     icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download
+     note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
+const WHATS_NEW = [
+  { page: 'Offline Page', path: '/offline.html',  icon: 'wifi-off', note: 'Net na ho to saved pages aur downloads yahin se khulenge, aur net aate hi page apne aap reload hoga' },
+  { page: 'Calculator',   path: '/calculator.html', icon: 'calc',     note: 'Ab bina internet ke bhi chalta hai' },
+  { page: 'Calendar',     path: '/calendar.html',   icon: 'calendar', note: 'Ab bina internet ke bhi khulta hai (holidays ke liye net chahiye)' },
+  { page: 'Know Rohit',   path: '/know-rohit.html', icon: 'image',    note: 'Photos kam data me khulti hain, upar swipe se share pakka chalta hai, back se viewer band hota hai' },
+  { page: 'Poori App',    path: '',                 icon: 'zap',      note: 'Pages cache se turant khulte hain, app pehle se tez' }
+];
 // Runtime cache alag hai: precache (zaroori files) kabhi trim nahi hota, sirf runtime wala chhota rakha jata hai
 const RUNTIME_CACHE = CACHE_NAME + '-runtime';
 const RUNTIME_MAX_ENTRIES = 50;          // runtime cache me max itni files
@@ -167,7 +181,7 @@ self.addEventListener('fetch', event => {
 // --- VERSION: page poochhe to CACHE_NAME bata do (index ke App Version label ke liye) ---
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
-    event.ports[0].postMessage({ version: CACHE_NAME });
+    event.ports[0].postMessage({ version: CACHE_NAME, whatsNew: WHATS_NEW });
   }
 });
 
