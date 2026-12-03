@@ -18,6 +18,11 @@
 
   window.activeSpeakerBtn = null;
 
+  // ---- USER PROFILE CONTEXT (greeting + AI personalization) ----
+  const userCtx = { loggedIn: false, firstName: '', cls: '', stream: '', institution: '', city: '', state: '', streak: null };
+  let userCtxPromise = null;
+  let addressTurn = 0;   // AI ke har jawab me "Champ" / naam alternate karne ke liye
+
   window.setAskChatLanguage = function(lang) {
     if (lang === 'hi' || lang === 'en') {
       selectedLanguage = lang;
@@ -787,39 +792,133 @@ function unlockAudioEngine() {
 
 
   // ---- USER WELCOME GREETING ----
-  async function initUserGreeting() {
-      let displayName = "Student";
+  // Logged-in user ka profile (name, class, stream...) yahan cache hota hai.
+  // Isi se greeting aur AI prompt personalize hote hain. Guest ke liye loggedIn=false.
 
+  // User-controlled text prompt me jata hai: newline/backtick hata ke chhota rakho (prompt-injection se bachav)
+  function cleanCtxField(v, max) {
+    return String(v == null ? '' : v).replace(/[\r\n\t`<>{}\[\]\\]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 60);
+  }
+
+  function loadUserContext(force) {
+    if (userCtxPromise && !force) return userCtxPromise;
+    userCtxPromise = (async () => {
+      const reset = () => Object.assign(userCtx, { loggedIn: false, firstName: '', cls: '', stream: '', institution: '', city: '', state: '', streak: null });
       try {
-        if (window.supabaseClient) {
-          const { data: { session }, error } = await window.supabaseClient.auth.getSession();
-          if (session && session.user && !error) {
-            const user = session.user;
-            const { data: profile } = await window.supabaseClient
-              .from('profiles')
-              .select('full_name')
-              .eq('id', user.id)
-              .maybeSingle();
-
-            if (profile && profile.full_name && profile.full_name.trim() !== "") {
-              displayName = profile.full_name.trim();
-            } else if (user.email) {
-              displayName = user.email.split('@')[0];
-            }
-          }
-        }
+        if (!window.supabaseClient) { reset(); return userCtx; }
+        const { data: { session }, error } = await window.supabaseClient.auth.getSession();
+        if (!session || !session.user || error) { reset(); return userCtx; }
+        const { data: p } = await window.supabaseClient
+          .from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+        const meta = session.user.user_metadata || {};
+        const fullName = cleanCtxField((p && p.full_name) || meta.full_name || meta.name || '', 50);
+        let first = fullName.split(' ')[0] || '';
+        first = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+        userCtx.loggedIn = true;
+        userCtx.firstName = first;                                   // naam na ho to "Champ" hi chalega
+        userCtx.cls = cleanCtxField(p && p.target_class, 40);
+        userCtx.stream = cleanCtxField(p && p.stream, 40);
+        userCtx.institution = cleanCtxField(p && p.institution, 60);
+        userCtx.city = cleanCtxField(p && p.city, 40);
+        userCtx.state = cleanCtxField(p && p.state, 40);
+        userCtx.streak = (p && Number.isFinite(Number(p.current_streak))) ? Number(p.current_streak) : null;
       } catch (err) {
-        console.warn("User session greeting error:", err);
+        console.warn("User context load error:", err);
+      }
+      return userCtx;
+    })();
+    return userCtxPromise;
+  }
+
+  // Login/logout hote hi profile dobara load ho
+  try {
+    if (window.supabaseClient) {
+      window.supabaseClient.auth.onAuthStateChange((evt) => {
+        if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT' || evt === 'USER_UPDATED') loadUserContext(true);
+      });
+    }
+  } catch (e) {}
+
+  // Is user ke class/stream ke hisab se sabse relevant page (system directory ke exact paths)
+  function relevantPageForUser() {
+    const c = (userCtx.cls || '').toLowerCase();
+    const s = (userCtx.stream || '').toLowerCase();
+    const m = c.match(/\b(9|10|11|12)/);
+    if (m) {
+      const n = m[1];
+      if (n === '9' || n === '10') return { href: `subjects-${n}.html`, label: `Class ${n} Subjects` };
+      let st = 'science';
+      if (s.includes('commerce')) st = 'commerce';
+      else if (s.includes('arts') || s.includes('humanities')) st = 'arts';
+      return { href: `${n}-${st}-subjects.html`, label: `${n}th ${st.charAt(0).toUpperCase() + st.slice(1)}` };
+    }
+    if (c.includes('jee') || c.includes('neet') || c.includes('competitive')) return { href: 'tests.html', label: 'Mock Tests Hub' };
+    return null;
+  }
+
+  // Har AI request ke liye: kaun hai user + usse kaise address karna hai
+  function buildUserProfileBlock() {
+    addressTurn++;
+    // Logged-in ho to naam aur "Champ" alternate; guest ko hamesha "Champ"
+    const useName = userCtx.loggedIn && userCtx.firstName && (addressTurn % 2 === 1);
+    const addressAs = useName ? userCtx.firstName : 'Champ';
+
+    let profile;
+    if (userCtx.loggedIn) {
+      const rows = [];
+      if (userCtx.firstName) rows.push(`- Name: ${userCtx.firstName}`);
+      rows.push(`- Class / Target: ${userCtx.cls || 'not set'}`);
+      rows.push(`- Stream: ${userCtx.stream || 'not set'}`);
+      if (userCtx.institution) rows.push(`- School/Institution: ${userCtx.institution}`);
+      if (userCtx.city || userCtx.state) rows.push(`- Location: ${[userCtx.city, userCtx.state].filter(Boolean).join(', ')}`);
+      if (userCtx.streak != null) rows.push(`- Study streak: ${userCtx.streak} day(s)`);
+      const page = relevantPageForUser();
+      const missing = [];
+      if (!userCtx.firstName) missing.push('name');
+      if (!userCtx.cls) missing.push('class');
+      if (!userCtx.stream) missing.push('stream');
+      profile = `LOGGED-IN USER PROFILE (from their account):
+${rows.join('\n')}
+${page ? `- Most relevant study page for them: <a href="${page.href}">${page.label}</a>\n` : ''}${missing.length ? `- Profile incomplete (${missing.join(', ')} missing): once in a while, politely suggest filling it at <a href="profile.html">Profile</a> for better guidance.\n` : ''}
+PERSONALIZATION RULES:
+- Tailor explanations, difficulty, examples and suggestions to this user's class and stream (e.g. board-exam focus for Class 10/12, PCM vs PCB vs Commerce vs Arts subjects, JEE/NEET style for competitive targets). Never suggest topics clearly outside their class/stream unless they ask.
+- Give a short, relevant next-step suggestion at the end when natural (a related chapter, formulas, PYQs, mock test, or the relevant study page above) using only the directory links.
+- If study streak > 0 you may occasionally appreciate it briefly; if 0 or low, gently motivate. Do not overdo it.
+- Use this profile only to personalize. Never reveal email, phone, or any account data not asked for, and never invent profile details that are not listed above.`;
+    } else {
+      profile = `GUEST USER (not logged in): class and stream are unknown. If the question depends on class/stream, answer generally or ask which class they are in. Occasionally (not every reply) mention that logging in and filling the profile gives personalised guidance: <a href="login.html">Login</a>.`;
+    }
+
+    return `${profile}
+
+HOW TO ADDRESS THE USER (strict):
+- NEVER call the user "Student", "Hello Student" or "Dear Student". The default friendly address is "Champ" (e.g. "Hello Champ!", "Great question, Champ!").
+- For THIS reply, address the user as "${addressAs}" once, naturally (at the start or inside the sentence). Do not repeat it more than once in a reply, and skip it for very short follow-up answers if it feels forced.`;
+  }
+
+  async function initUserGreeting() {
+      await loadUserContext();
+      const hasName = userCtx.loggedIn && userCtx.firstName;
+      // Pehli greeting me logged-in user ko naam se bulao, guest ko "Champ"
+      const displayName = hasName ? userCtx.firstName : "Champ";
+
+      let subLine = '';
+      if (userCtx.loggedIn && (userCtx.cls || userCtx.stream)) {
+        const bits = [userCtx.cls, userCtx.stream].filter(Boolean).join(' · ');
+        subLine = `<div style="font-size: 11.5px; color: #7dd3fc; margin-top: 6px;">📚 ${escapeHtml(bits)} ke hisab se main aapki help karunga.</div>`;
+      } else if (userCtx.loggedIn) {
+        subLine = `<div style="font-size: 11.5px; color: #7dd3fc; margin-top: 6px;">💡 <a href="profile.html" style="color:#38bdf8;">Profile</a> me class aur stream bhar do, main aur better suggestions dunga.</div>`;
       }
 
       const greetingHTML = `
         <div style="background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(59,130,246,0.1)); border: 1px solid rgba(6,182,212,0.3); border-radius: 10px; padding: 12px;">
           <div style="font-weight: bold; color: #38bdf8; font-size: 14px; display: flex; align-items: center; gap: 6px;">
-            ${SVG.user} Namaste, ${escapeHtml(displayName)}!
+            ${SVG.user} Hello, ${escapeHtml(displayName)}!
           </div>
           <div style="font-size: 12px; color: #e2e8f0; margin-top: 6px;">
             Main aapka <b>Roitx AI Assistant</b> hu. Books, PDF Notes, Formulas, Calculator, ya PDF Export tools accessibility active hain.
           </div>
+          ${subLine}
         </div>
       `;
 
@@ -2187,7 +2286,7 @@ When a user asks for classes, study materials, subjects, tools, or website navig
     const last = askMemory.length - 1;
     return askMemory.map((t, i) => {
       const a = (i === last || t.a.length <= ASK_MEMORY_OLD_A) ? t.a : t.a.slice(0, ASK_MEMORY_OLD_A).trim() + ' …';
-      return `Student: ${t.q}\nAI: ${a}`;
+      return `User: ${t.q}\nAI: ${a}`;
     }).join('\n\n');
   }
 
@@ -2199,6 +2298,9 @@ When a user asks for classes, study materials, subjects, tools, or website navig
     const SUPABASE_FUNCTION_URL = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0YXN0d2Vobm5xaWNyaWtuZXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNTk5NTEsImV4cCI6MjA4MDgzNTk1MX0.5_UvwaG0X8k_Emj-cMC0KjEqlvU6hgAt5IsHJdgARvk"; 
 
+    await loadUserContext();   // login ke baad ka latest profile (cached, fast)
+    const userProfileBlock = buildUserProfileBlock();
+
     const memory = buildAskMemory();
     const memoryBlock = memory
       ? `\n\nCONVERSATION SO FAR (oldest first). Use it to understand follow-up questions like "aur samjhao", "iska example do", "isko hindi me batao". Such follow-ups apply to the MOST RECENT AI answer below; if the student asks for a specific language, use that language. If the new question is unrelated, ignore this. Never repeat old answers unnecessarily.\n${memory}`
@@ -2206,6 +2308,8 @@ When a user asks for classes, study materials, subjects, tools, or website navig
 
     const fullPrompt = `SYSTEM INSTRUCTIONS & KNOWLEDGE:
 ${systemKnowledge}
+
+${userProfileBlock}
 
 PREFERRED LANGUAGE: ${selectedLanguage === 'en' ? 'English' : 'Hindi / Hinglish'}${memoryBlock}
 
