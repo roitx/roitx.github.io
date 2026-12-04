@@ -1,0 +1,113 @@
+/* =====================================================================
+   ask-chat-ui.css — Ask Chat ka interface (app jaisa, professional)
+   ask-chat.html ke inline <style> ke BAAD load hota hai, isliye usko override karta hai.
+   Mobile (<=880px): full-screen app, input neeche pinned, tools neeche se khulne wali sheet.
+   Desktop: pehle jaisa 2-column layout, bas input/header polish.
+   ===================================================================== */
+
+/* ---------- input bar (pill) ---------- */
+.inputBar{align-items:center;gap:8px}
+.inputBar input{height:46px;box-sizing:border-box;padding:0 18px;border-radius:23px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);outline:none;
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.inputBar input::placeholder{color:#7f93a8}
+.inputBar input:focus{border-color:rgba(34,211,238,.7);background:rgba(255,255,255,.07);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.micBtn,.sendBtn,.toolsBtn{width:46px;height:46px;box-sizing:border-box;flex:none;border-radius:50%;
+  -webkit-tap-highlight-color:transparent}
+.micBtn{padding:0}
+.sendBtn{padding:0 !important;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#04121c;box-shadow:0 4px 14px rgba(34,211,238,.35)}
+.sendBtn:active,.micBtn:active,.toolsBtn:active{transform:scale(.93)}
+.toolsBtn{display:none;align-items:center;justify-content:center;cursor:pointer;color:#7dd3fc;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:transform .15s ease,background .2s ease}
+.toolsBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.tools-open .toolsBtn{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.6);color:#67e8f9}
+
+/* ---------- tools sheet ke hisse (desktop par chhupe) ---------- */
+.sheet-head{display:none}
+.tools-backdrop{display:none}
+
+/* ---------- Home button (kheencha ja sakta hai) + dustbin ---------- */
+.home-btn{position:fixed;bottom:25px;right:25px;width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(145deg,#8b5cf6 0%,#4f6bff 55%,#22d3ee 130%);border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 0 20px rgba(79,107,255,.55),0 8px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;cursor:grab;z-index:9999;touch-action:none;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;will-change:transform;
+  transition:transform .15s ease,box-shadow .2s ease}
+.home-btn:active{cursor:grabbing;transform:scale(.92)}
+.home-btn svg.home-ico{width:28px;height:28px;fill:none;stroke:none;filter:drop-shadow(0 2px 3px rgba(2,6,23,.35))}
+.home-btn.dragging{transform:scale(1.1);cursor:grabbing;box-shadow:0 0 26px rgba(79,107,255,.75),0 14px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.home-btn.dropping{transition:none !important;pointer-events:none}
+
+  .home-bin{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:76px;margin-left:-38px;z-index:9998;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(46px) scale(.6);transition:opacity .25s ease,transform .5s cubic-bezier(.34,1.56,.64,1),visibility 0s linear .5s;will-change:transform,opacity}
+  .home-bin.show{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .5s cubic-bezier(.34,1.56,.64,1),visibility 0s}
+  .home-bin.show.hot{transform:scale(1.18)}
+  .home-bin::before{content:"";position:absolute;top:-12px;left:50%;width:104px;height:104px;margin-left:-52px;border-radius:50%;background:radial-gradient(circle,rgba(251,113,133,.38),transparent 65%);opacity:0;transform:scale(.6);transition:opacity .25s ease,transform .35s ease}
+  .home-bin.hot::before{opacity:1;transform:scale(1)}
+  .home-bin.done::before{background:radial-gradient(circle,rgba(74,222,128,.4),transparent 65%);opacity:1;transform:scale(1.15)}
+  .bin-svg{position:relative;width:64px;height:72px;overflow:visible;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+  .bin-body{fill:rgba(148,163,184,.16);stroke:#cbd5e1;stroke-width:2.4;stroke-linejoin:round;transition:stroke .2s ease,fill .2s ease}
+  .bin-rib{stroke:#cbd5e1;stroke-width:2.2;stroke-linecap:round;opacity:.7;transition:stroke .2s ease}
+  .bin-lid rect{fill:#cbd5e1;transition:fill .2s ease}
+  .bin-lid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .32s cubic-bezier(.34,1.4,.64,1)}
+  .home-bin.hot .bin-lid,.home-bin.open .bin-lid{transform:rotate(-38deg) translateY(-3px)}
+  .home-bin.hot .bin-body{stroke:#fb7185;fill:rgba(251,113,133,.2)}
+  .home-bin.hot .bin-rib{stroke:#fb7185}
+  .home-bin.hot .bin-lid rect{fill:#fb7185}
+  .home-bin.done .bin-body{stroke:#4ade80;fill:rgba(74,222,128,.18)}
+  .home-bin.done .bin-rib{stroke:#4ade80}
+  .home-bin.done .bin-lid rect{fill:#4ade80}
+  .bin-label{font-size:11px;font-weight:600;color:#e2e8f0;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.12);padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .home-bin.bump{animation:binBump .55s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes binBump{0%{transform:scale(1)}30%{transform:scale(1.14,.86)}58%{transform:scale(.95,1.08)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.home-bin,.bin-lid{transition-duration:.01s}.home-bin.bump{animation:none}}
+
+/* ---------- MOBILE: full-screen app ---------- */
+@media (max-width:880px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  .wrap{max-width:none;width:100%;height:100vh;height:100dvh;margin:0;border-radius:0;box-shadow:none}
+  header.appbar{flex:none;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+  header.appbar h1{font-size:17px}
+
+  .main{flex:1;min-height:0;padding:0;gap:0;flex-direction:column}
+  .left{flex:1;min-height:0;height:auto;padding:10px 10px 0}
+  .left.has-media{height:auto;min-height:0}
+  .left.has-media .chatWindow,.left.has-media.media-mini .chatWindow{flex:1;height:auto;min-height:120px}
+  .mediaDock{flex:none}
+  .chatWindow{border-radius:16px;padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .inputBar{flex:none;margin:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+  .toolsBtn{display:flex}
+
+  footer.footer{display:none}
+  /* floating Home button: input bar ke upar (kheench kar kahin bhi rakh sakte ho) */
+  .home-btn{bottom:calc(84px + env(safe-area-inset-bottom,0px));right:14px;width:48px;height:48px}
+  .home-btn svg.home-ico{width:26px;height:26px}
+  .home-bin{bottom:calc(100px + env(safe-area-inset-bottom,0px))}   /* dustbin input bar ke upar */
+  body.tools-open .home-btn{opacity:0;pointer-events:none}   /* sheet khuli ho to Home button uske upar na tairay */
+  .home-btn{transition:opacity .2s ease,transform .15s ease,box-shadow .2s ease}
+
+  /* tools = neeche se khulne wali sheet */
+  .right{position:fixed;left:0;right:0;bottom:0;width:100%;max-height:78vh;max-height:78dvh;overflow-y:auto;z-index:70;
+    box-sizing:border-box;background:#0a1428;border-radius:22px 22px 0 0;border-top:1px solid rgba(56,189,248,.28);
+    padding:0 14px calc(20px + env(safe-area-inset-bottom,0px));gap:12px;box-shadow:0 -14px 44px rgba(0,0,0,.6);
+    transform:translateY(106%);visibility:hidden;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s}
+  body.tools-open .right{transform:none;visibility:visible;transition-delay:0s}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;
+    padding:14px 2px 10px;margin:0 -2px;background:#0a1428;font-weight:700;font-size:15px;color:#e6f2ff}
+  .sheet-head::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(255,255,255,.22)}
+  .sheet-head button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cfe3f1;font-size:14px;cursor:pointer}
+  .tools-backdrop{display:block;position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.6);opacity:0;visibility:hidden;
+    transition:opacity .28s ease,visibility 0s linear .28s}
+  body.tools-open .tools-backdrop{opacity:1;visibility:visible;transition-delay:0s}
+  .right .card{padding:14px}
+  .right .card h2{font-size:14px;letter-spacing:.2px}
+  .right .toolBtn{padding:10px 12px;font-size:13.5px;border-radius:10px}
+  .right ul{font-size:13.5px;line-height:1.6}
+}
+@media (prefers-reduced-motion:reduce){
+  .right,.tools-backdrop{transition:none !important}
+}
+
+/* sidebar cards ke text ek jaise size ke */
+.right .card > div:not(.tools){font-size:13.5px;color:#cbd5e1}
+.right .card ul{font-size:13.5px;line-height:1.6}

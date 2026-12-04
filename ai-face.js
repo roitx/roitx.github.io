@@ -17,7 +17,7 @@
   var input = document.getElementById('chatInput');
   if (!head || !chat) return;
 
-  var SVG = head.innerHTML;                 // chehre ka markup ek hi jagah se
+  function svgMarkup() { return window.aiFaceMarkup ? window.aiFaceMarkup() : head.innerHTML; }   // chehra ai-face-anim.js banata hai
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LABEL = {
     idle: 'Online · kuch bhi poochho',
@@ -38,7 +38,7 @@
     d.className = 'ai-face ' + cls;
     d.setAttribute('aria-hidden', 'true');
     d.setAttribute('data-state', st || state || 'idle');
-    d.innerHTML = SVG;
+    d.innerHTML = svgMarkup();
     return d;
   }
   window.aiFaceMake = makeFace;              // ask-chat.js sochne wale bubble ke liye
