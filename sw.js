@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.4.1.1)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.5.0.1)
 
    Koi bhi file badlo (index.html, calendar.js, calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.4.1.1';
+const CACHE_NAME = 'roitx-study-cache-v3.5.0.1';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
@@ -25,12 +25,7 @@ const CACHE_NAME = 'roitx-study-cache-v3.4.1.1';
      icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download | refresh | message | info
      note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
 const WHATS_NEW = [
-  { page: 'Ask AI chehra',   path: '/ask-chat.html',      icon: 'spark',   note: 'AI ka chehra ab asli photo jaisa hai: palak jhapakta hai, aur jab awaaz aati hai to screen ke kone me chehra muh hilakar bolta hai' },
-  { page: 'Ask AI',          path: '/ask-chat.html',      icon: 'spark',   note: 'AI ab aapko "Champ" ya naam se bulayega, aur class, stream aur exam-samay ke hisab se smart suggestions dega' },
-  { page: 'Update ke baad',  path: '',                    icon: 'spark',   note: 'Update hone par ek baar "Kya naya hai" chip dikhega, aur menu me kabhi bhi dobara dekh sakte ho' },
-  { page: 'Menu',            path: '/index.html',         icon: 'history', note: 'App Version par tap karo: version, kya naya hai aur Refresh App sab ek jagah' },
-  { page: 'Refresh App',     path: '',                    icon: 'refresh', note: 'App atak jaye to ek tap me purani files saaf. Login aur offline downloads safe rehte hain' },
-  { page: 'Feedback',        path: '/about.html#feedback', icon: 'message', note: 'Problem batate waqt app version apne aap saath chala jata hai' }
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'AI assistant ka naya look, behtar haath ke gestures aur smooth animation' }
 ];
 // Runtime cache alag hai: precache (zaroori files) kabhi trim nahi hota, sirf runtime wala chhota rakha jata hai
 const RUNTIME_CACHE = CACHE_NAME + '-runtime';
