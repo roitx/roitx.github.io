@@ -389,10 +389,13 @@
   }
 
     async function fetchPYQChunk(chunkCount, startIndex, params) {
-    const { targetClass, stream, subject, langMode, qType, chapter, years, extra } = params;
+    const { targetClass, stream, subject, langMode, qType, chapter, years, extra, avoid } = params;
+    const avoidNote = (avoid && avoid.length)
+      ? `\nALREADY GENERATED (do NOT repeat or rephrase any of these, every new question must be different):\n- ${avoid.join('\n- ')}\n`
+      : '';
 
     let prompt = `Generate exactly ${chunkCount} BSEB questions for Class ${targetClass} ${targetClass === "12th" ? `(${stream})` : ''}, Subject: ${subject}, Chapter: ${chapter}, Years: ${years}, Type: ${qType}, Language: ${langMode}.
-${extra ? `Note: ${extra}` : ''}
+${extra ? `Note: ${extra}` : ''}${avoidNote}
 
 STRICT FORMATTING RULES (FOLLOW ABSOLUTELY):
 1. Return ONLY a valid JSON object. No markdown backticks (like \`\`\`json), no introductory text, no conversational filler.
@@ -425,6 +428,7 @@ STRICT FORMATTING RULES (FOLLOW ABSOLUTELY):
     const responseText = await res.text();
     let data;
     try { data = JSON.parse(responseText); } catch(e) { data = { result: responseText }; }
+    if (data && data.error && !data.choices) throw new Error(typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error)));
 
     let rawText = data.choices?.[0]?.message?.content || data.candidates?.[0]?.content?.parts?.[0]?.text || data.result || responseText;
     if (typeof rawText === 'object') rawText = JSON.stringify(rawText);
@@ -463,6 +467,7 @@ STRICT JSON RULES:
     const responseText = await res.text();
     let data;
     try { data = JSON.parse(responseText); } catch(e) { data = { result: responseText }; }
+    if (data && data.error && !data.choices) throw new Error(typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error)));
 
     let rawText = data.choices?.[0]?.message?.content || data.candidates?.[0]?.content?.parts?.[0]?.text || data.result || responseText;
     if (typeof rawText === 'object') rawText = JSON.stringify(rawText);
@@ -601,7 +606,11 @@ STRICT JSON RULES:
 
     try {
       let aggregatedQuestions = [];
-      const BATCH_SIZE = (langMode === "Bilingual") ? 1 : 2;
+      // Naya generator bade batch sambhal leta hai: MCQ zyada, Long Answer kam (kyunki jawab lamba hota hai)
+      const bilingual = (langMode === "Bilingual");
+      const BATCH_SIZE = qType === "MCQ" ? (bilingual ? 10 : 15)
+                       : qType === "Long Answer" ? (bilingual ? 3 : 5)
+                       : (bilingual ? 5 : 8);
       const totalBatches = Math.ceil(qCount / BATCH_SIZE);
 
       for (let b = 0; b < totalBatches; b++) {
@@ -610,6 +619,8 @@ STRICT JSON RULES:
 
         statusBox.innerHTML = `<i class='fa-solid fa-spinner fa-spin'></i> AI Generating Batch ${b + 1} of ${totalBatches} (${aggregatedQuestions.length}/${qCount} Questions)...`;
 
+        // Pehle bane questions ka chhota sa suchi, taaki agle batch me dohrav na ho
+        params.avoid = aggregatedQuestions.slice(-60).map(q => String(q.question_en || q.question_hi || '').replace(/\s+/g, ' ').slice(0, 90)).filter(Boolean);
         const chunkResult = await fetchPYQChunk(currentChunkCount, startIndex, params);
 
         let chunkQuestions = [];
@@ -623,6 +634,19 @@ STRICT JSON RULES:
           aggregatedQuestions = aggregatedQuestions.concat(chunkQuestions);
         }
       }
+
+      // Same sawal dobara aaye to hata do; kam pade to (max 2 baar) thode aur mangwa lo
+      const qNorm = (q) => String(q.question_en || q.question_hi || '').toLowerCase().replace(/<[^>]*>/g, ' ').replace(/[^a-z0-9\u0900-\u097F]+/g, ' ').trim();
+      const dedupeQs = (list) => { const seen = new Set(); return list.filter(q => { const k = qNorm(q); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+      aggregatedQuestions = dedupeQs(aggregatedQuestions);
+      for (let topUp = 0; topUp < 2 && aggregatedQuestions.length < qCount; topUp++) {
+        statusBox.innerHTML = `<i class='fa-solid fa-spinner fa-spin'></i> Dohrav hata diya, ${qCount - aggregatedQuestions.length} aur questions bana raha hu...`;
+        params.avoid = aggregatedQuestions.slice(-60).map(q => String(q.question_en || q.question_hi || '').replace(/\s+/g, ' ').slice(0, 90)).filter(Boolean);
+        const extraRes = await fetchPYQChunk(Math.min(BATCH_SIZE, qCount - aggregatedQuestions.length), aggregatedQuestions.length, params);
+        const extraQs = Array.isArray(extraRes) ? extraRes : ((extraRes && Array.isArray(extraRes.questions)) ? extraRes.questions : []);
+        aggregatedQuestions = dedupeQs(aggregatedQuestions.concat(extraQs));
+      }
+      aggregatedQuestions = aggregatedQuestions.slice(0, qCount);
 
       pendingPayload.questions = aggregatedQuestions.map(q => ({
         question_en: q.question_en || "",

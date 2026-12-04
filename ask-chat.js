@@ -178,10 +178,17 @@
   // ---- AUTOPLAY UNLOCK: user ka pehla tap/key milte hi pending greeting bol dega ----
   let userGestureSeen = !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
   let pendingSpeech = null;
+  // gestureHandled: asli pehla tap/key aa chuka hai (sirf wahi jisse browser ne activation diya). Page load par
+  // hasBeenActive pehle se true ho sakta hai (link se aaye ho) par browser phir bhi awaaz block kar sakta hai;
+  // isliye pehle tap par pending greeting bolne ka kaam userGestureSeen par nahi, is flag par tika hai.
+  let gestureHandled = false;
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => {
     document.addEventListener(ev, function () {
-      if (userGestureSeen) return;
       userGestureSeen = true;
+      if (gestureHandled) return;
+      // scroll jaisa touch jisse activation nahi mila, use pehla tap na maano
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+      gestureHandled = true;
       const p = pendingSpeech;
       pendingSpeech = null;
       if (p && isSpeechEnabledGlobally) speakSynced(p.text, { btn: p.btn });
@@ -224,7 +231,7 @@
 
     // Browser bina tap ke awaaz block kare to yeh text pehle tap par bola jayega
     function markBlocked() {
-      if (userGestureSeen) return;
+      if (gestureHandled) return;   // pehla tap ho chuka hai, ab wait nahi
       pendingSpeech = { text: visText, btn: btn };
       if (btn) btn.style.animation = 'pulseAi 1.2s infinite'; // speaker halka blink karega
     }

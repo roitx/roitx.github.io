@@ -119,6 +119,9 @@
           <option value="20">20 Flashcards</option>
           <option value="25" selected>25 Flashcards (Recommended)</option>
           <option value="30">30 Flashcards</option>
+          <option value="40">40 Flashcards</option>
+          <option value="50">50 Flashcards</option>
+          <option value="60">60 Flashcards</option>
         </select>
       </div>
     </div>
@@ -161,11 +164,16 @@
     statusBox.style.color = "#7c3aed";
     statusBox.innerHTML = "AI ${count} flashcards taiyar kar raha hai...";
 
-    const prompt = `Generate exactly ${count} comprehensive study flashcards for Class ${targetClass}, Subject: ${subject}, Chapter: ${chapter}.
+    const total = parseInt(count) || 25;
+    const BATCH = 8;   // chhota batch = jaldi response, timeout nahi
+    const norm = (t) => String(t || '').toLowerCase().replace(/<[^>]*>/g, ' ').replace(/[^a-z0-9\u0900-\u097F]+/g, ' ').trim();
+
+    const buildPrompt = (n, avoid) => `Generate exactly ${n} comprehensive study flashcards for Class ${targetClass}, Subject: ${subject}, Chapter: ${chapter}.
 Language Mode required: ${languageMode}.
 CRITICAL INSTRUCTIONS FOR BILINGUAL MODE:
 - If language is Bilingual, EVERY card front and back MUST include both formal English technical terms/formulas AND clear Hinglish/Hindi translation or explanation separated by a slash (e.g., "English text / हिन्दी या हिंग्लिश विवरण").
 - Ensure mathematical formulas and symbols are enclosed in single dollar signs (e.g., $C_nH_{2n+1}OH$ or $\\int u v \\, dx$).
+UNIQUENESS RULE: every card must cover a DIFFERENT concept, formula, definition or fact. Never repeat or rephrase a card.${avoid.length ? `\nALREADY CREATED (do NOT repeat or rephrase any of these):\n- ${avoid.join('\n- ')}` : ''}
 Return ONLY a valid JSON object in this exact format without any markdown backticks or extra text:
 {
   "title": "Class ${targetClass} ${subject}: ${chapter}",
@@ -180,7 +188,7 @@ Return ONLY a valid JSON object in this exact format without any markdown backti
   ]
 }`;
 
-    try {
+    const fetchBatch = async (n, avoid) => {
       const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
         method: "POST",
         headers: { 
@@ -188,41 +196,63 @@ Return ONLY a valid JSON object in this exact format without any markdown backti
           "apikey": SUPABASE_ANON_KEY,
           "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
         },
-        body: JSON.stringify({ prompt })
+        body: JSON.stringify({ prompt: buildPrompt(n, avoid) })
       });
 
       const responseText = await res.text();
       let data;
-      try { 
-        data = JSON.parse(responseText); 
-      } catch(e) { 
-        data = { result: responseText }; 
-      }
+      try { data = JSON.parse(responseText); } catch(e) { data = { result: responseText }; }
+      if (data && data.error && !data.choices) throw new Error(typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error)));
 
       let rawText = data.choices?.[0]?.message?.content || data.candidates?.[0]?.content?.parts?.[0]?.text || data.result || responseText;
-      
       rawText = String(rawText).trim();
       rawText = rawText.replace(/^```json\s*([\s\S]*?)\s*```$/i, '$1');
       rawText = rawText.replace(/^```\s*([\s\S]*?)\s*```$/i, '$1');
-      
       const firstOpen = rawText.indexOf('{');
       const lastClose = rawText.lastIndexOf('}');
       if (firstOpen !== -1 && lastClose !== -1 && lastClose > firstOpen) {
         rawText = rawText.substring(firstOpen, lastClose + 1);
       }
-
       try {
-        generatedPayload = JSON.parse(rawText);
+        return JSON.parse(rawText);
       } catch (jsonErr) {
         console.warn("Standard JSON parse failed, trying sanitizer...", jsonErr);
         try {
-          let sanitized = rawText.replace(/[\n\r\t]/g, " ");
-          generatedPayload = JSON.parse(sanitized);
+          return JSON.parse(rawText.replace(/[\n\r\t]/g, " "));
         } catch (err2) {
           console.error("JSON Error:", err2, rawText);
           throw new Error("AI response mein JSON format error aaya hai. Kripya dobara Generate par click karein.");
         }
       }
+    };
+
+    try {
+      let payload = null;
+      const cards = [];
+      const seen = new Set();
+      const addCards = (list) => {
+        for (const c of (list || [])) {
+          if (!c || !c.front || !c.back) continue;
+          const k = norm(c.front);
+          if (!k || seen.has(k)) continue;   // same card dobara nahi
+          seen.add(k);
+          cards.push(c);
+        }
+      };
+
+      let rounds = 0;
+      const maxRounds = Math.ceil(total / BATCH) + 2;   // dohrav hata kar kam pade to thode extra round
+      while (cards.length < total && rounds < maxRounds) {
+        rounds++;
+        const need = Math.min(BATCH, total - cards.length);
+        statusBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> AI flashcards taiyar kar raha hai... (${cards.length}/${total})`;
+        const part = await fetchBatch(need, cards.slice(-60).map(c => String(c.front).replace(/\s+/g, ' ').slice(0, 90)));
+        if (!payload) payload = part;
+        addCards(part && part.cards);
+      }
+      if (!payload || !cards.length) throw new Error("AI se koi flashcard nahi mila. Kripya dobara Generate karein.");
+      payload.cards = cards.slice(0, total);
+      generatedPayload = payload;
 
       // Ensure subject is included in payload
       generatedPayload.subject = subject;

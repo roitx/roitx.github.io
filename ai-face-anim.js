@@ -260,12 +260,16 @@
     return '<image data-k="img' + name + '" x="' + BOX.x + '" y="' + BOX.y + '" width="' + BOX.w + '" height="' + BOX.h + '" preserveAspectRatio="none"/>';
   }
   function sleeve(y) {
-    var d = 'M-4.7 ' + (y + 1) + 'H5.1C7.4 ' + (y + 14) + ' 9 ' + (y + 28) + ' 9.8 62H-9.4C-8.4 ' + (y + 28) + '-6.6 ' + (y + 13) + '-4.7 ' + (y + 1) + 'Z';
-    return P('s-cloth', d) + '<path d="' + d + '" fill="' + u('side') + '"/>' +
-      L('M-3.6 ' + (y + 7) + 'Q0 ' + (y + 9.4) + ' 3 ' + (y + 8.2) + 'M-2 ' + (y + 12.6) + 'Q2 ' + (y + 14) + ' 5.6 ' + (y + 12), '#000', .6, .18) +
-      '<rect class="s-cloth2" x="-5.4" y="' + (y - .4) + '" width="11.2" height="4.2" rx="1.9"/>' +
-      '<rect x="-5.4" y="' + (y - .4) + '" width="11.2" height="4.2" rx="1.9" fill="' + u('side') + '"/>' +
-      L('M-3.4 ' + (y + .4) + 'v2.6M-1.2 ' + (y + .4) + 'v2.8M1 ' + (y + .4) + 'v2.8M3.2 ' + (y + .4) + 'v2.6', '#fff', .45, .18);
+    // arm ek poora tube: upar kalai ke neeche chhaya, sleeve par gehra kinara (hoodie se alag dikhe), cuff kalai ko dhakta hai
+    var d = 'M-5.2 ' + (y + .6) + 'H5.6C7.9 ' + (y + 14) + ' 9.6 ' + (y + 28) + ' 10.4 62H-10C-9 ' + (y + 28) + '-7.2 ' + (y + 13) + '-5.2 ' + (y + .6) + 'Z';
+    var cuff = 'x="-6" y="' + (y - 1.4) + '" width="12.6" height="5.4" rx="2.4"';
+    return '<path d="' + d + '" fill="#000" opacity=".22" transform="translate(-.9 .8)"/>' +      // hoodie par arm ki chhaya
+      P('s-cloth', d, ' stroke="var(--cloth2)" stroke-width=".7" stroke-linejoin="round"') + '<path d="' + d + '" fill="' + u('side') + '"/>' +
+      L('M-3.8 ' + (y + 7) + 'Q0 ' + (y + 9.6) + ' 3.4 ' + (y + 8.2) + 'M-2.2 ' + (y + 12.6) + 'Q2 ' + (y + 14.2) + ' 6 ' + (y + 12), '#000', .6, .2) +
+      '<rect x="-6" y="' + (y - .6) + '" width="12.6" height="5.4" rx="2.4" fill="#000" opacity=".25"/>' +   // cuff ke neeche chhaya
+      '<rect class="s-cloth2" ' + cuff + '/>' +
+      '<rect ' + cuff + ' fill="' + u('side') + '"/>' +
+      L('M-3.8 ' + (y - .6) + 'v3.2M-1.5 ' + (y - .6) + 'v3.4M.8 ' + (y - .6) + 'v3.4M3.1 ' + (y - .6) + 'v3.2', '#fff', .5, .2);
   }
   var HAND_POINT = handImg('hPoint') + '<g transform="translate(1 0)">' + sleeve(19.2) + '</g>';
   var HAND_CHIN = handImg('hChin') + '<g transform="translate(8.6 11.8) rotate(-19) translate(0 -13)">' + sleeve(13) + '</g>';

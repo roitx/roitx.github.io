@@ -289,7 +289,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // Helper Function: Single Batch API Call
 async function fetchBatchQuestions(chunkCount, startIndex, metaParams) {
-  const { targetCategory, targetClass, subject, topic, difficulty, languageInstruction, customPrompt } = metaParams;
+  const { targetCategory, targetClass, subject, topic, difficulty, languageInstruction, customPrompt, avoid } = metaParams;
+  const avoidNote = (avoid && avoid.length)
+    ? `\n- ALREADY GENERATED in earlier batches (do NOT repeat or rephrase any of these):\n  * ${avoid.join('\n  * ')}`
+    : '';
 
   const systemInstruction = `You are a professional senior exam paper setter for ${targetClass}.
 Your task is to create a realistic MCQ test with exactly ${chunkCount} unique questions starting from question number index ${startIndex + 1} for Subject: "${subject}", Topic: "${topic}".
@@ -299,7 +302,7 @@ ${languageInstruction}
 Additional Notes: ${customPrompt || "Follow standard NCERT / official exam pattern"}.
 
 CRITICAL UNIQUENESS RULE:
-- Do NOT repeat questions or conceptual patterns. Every single question must test a different sub-topic, formula, or concept.
+- Do NOT repeat questions or conceptual patterns. Every single question must test a different sub-topic, formula, or concept.${avoidNote}
 
 MATHEMATICS, CHEMISTRY, SYMBOLS & DIAGRAM GUIDELINES:
 1. Use standard LaTeX format for math formulas, integrals, limits, roots, fractions, matrix etc. (e.g. \\int_{0}^{\\pi} \\sin(x) dx, \\frac{d}{dx}, \\sqrt{x^2+a^2}).
@@ -395,7 +398,7 @@ async function generateAiQuiz() {
   statusMsg.className = "status-msg";
   generateBtn.disabled = true;
 
-  const BATCH_SIZE = 12; // 12-15 questions threshold for batching
+  const BATCH_SIZE = 10; // chhota batch = jaldi response, timeout nahi
   let aggregatedQuestions = [];
 
   const metaParams = {
@@ -422,10 +425,23 @@ async function generateAiQuiz() {
 
         statusMsg.innerText = `⏳ Generating batch ${b + 1} of ${totalBatches} (${aggregatedQuestions.length}/${count} Qs)...`;
 
+        metaParams.avoid = aggregatedQuestions.slice(-60).map(q => String(q.question || '').replace(/\s+/g, ' ').slice(0, 90)).filter(Boolean);
         const batchQuestions = await fetchBatchQuestions(currentBatchCount, startIndex, metaParams);
         aggregatedQuestions = aggregatedQuestions.concat(batchQuestions);
       }
     }
+
+    // Same question dobara aaye to hata do; kam pade to (max 2 baar) thode aur mangwa lo
+    const qNorm = (q) => String(q.question || '').toLowerCase().replace(/<[^>]*>/g, ' ').replace(/[^a-z0-9\u0900-\u097F]+/g, ' ').trim();
+    const dedupeQs = (list) => { const seen = new Set(); return list.filter(q => { const k = qNorm(q); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+    aggregatedQuestions = dedupeQs(aggregatedQuestions);
+    for (let topUp = 0; topUp < 2 && aggregatedQuestions.length < count; topUp++) {
+      statusMsg.innerText = `⏳ Dohrav hata diya, ${count - aggregatedQuestions.length} aur questions bana raha hu...`;
+      metaParams.avoid = aggregatedQuestions.slice(-60).map(q => String(q.question || '').replace(/\s+/g, ' ').slice(0, 90)).filter(Boolean);
+      const more = await fetchBatchQuestions(Math.min(BATCH_SIZE, count - aggregatedQuestions.length), aggregatedQuestions.length, metaParams);
+      aggregatedQuestions = dedupeQs(aggregatedQuestions.concat(more));
+    }
+    aggregatedQuestions = aggregatedQuestions.slice(0, count);
 
     // Re-index IDs to ensure clean sequence 1..N
     aggregatedQuestions = aggregatedQuestions.map((q, idx) => ({ ...q, id: idx + 1 }));
