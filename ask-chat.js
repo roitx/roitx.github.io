@@ -633,8 +633,62 @@
     }
   }
 
+  // Markdown table (| a | b |  +  |---|---|) ko asli HTML table banata hai (study plan / time table ke liye)
+  function mdTablesToHtml(text, stash) {
+    const lines = String(text).split('\n');
+    const sepRe = /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/;
+    const splitRow = (row) => {
+      let r = row.trim();
+      if (r.startsWith('|')) r = r.slice(1);
+      if (r.endsWith('|')) r = r.slice(0, -1);
+      return r.split('|').map(c => c.trim());
+    };
+    const inline = (c) => c
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[^*])\*(?!\s)([^*]+?)\*/g, '$1<i>$2</i>')
+      .replace(/\n+/g, '<br>');
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const head = lines[i];
+      if (head.includes('|') && i + 1 < lines.length && sepRe.test(lines[i + 1])) {
+        const header = splitRow(head);
+        let j = i + 2;
+        const rows = [];
+        while (j < lines.length && lines[j].includes('|') && lines[j].trim() !== '') {
+          let row = lines[j];
+          // Cell ke andar line toot gayi ho (row '|' par khatam nahi hui) to agli lines jod lo
+          while (!/\|\s*$/.test(row) && j + 1 < lines.length && lines[j + 1].trim() !== '' && !/^\s*\|/.test(lines[j + 1])) {
+            j++; row += '\n' + lines[j];
+          }
+          rows.push(splitRow(row));
+          j++;
+        }
+        const cols = header.length;
+        const cell = 'padding:6px 8px; border:1px solid rgba(128,128,128,0.35); vertical-align:top; text-align:left;';
+        let html = '<div style="overflow-x:auto; margin:8px 0;"><table style="border-collapse:collapse; width:100%; font-size:13px; line-height:1.45;">';
+        html += '<thead><tr>' + header.map(h => `<th style="${cell} background:rgba(56,189,248,0.15); font-weight:700;">${inline(h)}</th>`).join('') + '</tr></thead><tbody>';
+        rows.forEach(r => {
+          const cells = r.slice(0, cols);
+          while (cells.length < cols) cells.push('');
+          html += '<tr>' + cells.map((c, k) => `<td style="${cell}${k === 0 ? ' white-space:nowrap; font-weight:600;' : ''}">${inline(c)}</td>`).join('') + '</tr>';
+        });
+        html += '</tbody></table></div>';
+        stash.push(html);
+        out.push('\u0000T' + (stash.length - 1) + '\u0000');
+        i = j - 1;
+      } else {
+        out.push(head);
+      }
+    }
+    return out.join('\n');
+  }
+
   function cleanAndFormatText(text) {
     if (!text) return "";
+
+    // 0. Tables pehle (warna '---' hr ban kar table tod deta hai)
+    const tableStash = [];
+    text = mdTablesToHtml(text, tableStash);
 
     // 1. Markdown Headings and Lines
     text = text.replace(/#{1,6}\s*(.*)/g, '<b>$1</b>');
@@ -646,6 +700,11 @@
 
     // 3. Convert Newlines to <br>
     text = text.replace(/\n/g, "<br>");
+
+    // 3b. Tables wapas (table ke aas-paas ki extra <br> hata do)
+    if (tableStash.length) {
+      text = text.replace(/(?:<br>)*\u0000T(\d+)\u0000(?:<br>)*/g, (m, n) => tableStash[Number(n)]);
+    }
 
     // 4. Links: blue underline ki jagah saaf pill, raw URL / file name nahi
     return beautifyLinksHtml(text);
@@ -2317,25 +2376,54 @@ if (cmd.startsWith('open link') || cmd.startsWith('open ')) {
     const cleanQuery = queryText.toLowerCase();
 
     const classMatch = cleanQuery.match(/(?:class\s*|c\s*|\b)(9|10|11|12)\b/i);
-    const targetClass = classMatch ? classMatch[1] : null;
+    let targetClass = classMatch ? classMatch[1] : null;
 
     let targetSubject = null;
     if (cleanQuery.includes('phy')) targetSubject = 'physics';
     else if (cleanQuery.includes('chem')) targetSubject = 'chemistry';
     else if (cleanQuery.includes('math')) targetSubject = 'maths';
 
-    let query = window.supabaseClient.from('formulas').select('*').eq('publish', true).order('created_at', { ascending: false });
-    if (targetClass) query = query.eq('class', targetClass);
-    if (targetSubject) query = query.ilike('subject', `%${targetSubject}%`);
+    // Query me class / subject na ho to login user ki apni class aur stream ke subjects ke formulas dikhao
+    let mySubs = [];
+    let personal = false;
+    if (!targetClass || !targetSubject) {
+      try { await loadUserContext(); } catch (e) {}
+      if (userCtx.loggedIn) {
+        if (!targetClass && classNumber()) { targetClass = String(classNumber()); personal = true; }
+        if (!targetSubject) {
+          mySubs = subjectsForUser().flatMap(x => x === 'Science' ? ['physics', 'chemistry', 'biology']
+            : /^(Physics|Chemistry|Maths|Biology)$/.test(x) ? [x.toLowerCase()] : []);
+          if (mySubs.length) personal = true;
+        }
+      }
+    }
 
-    const { data: formulaData, error } = await query;
+    const buildQuery = (withSubs) => {
+      let q = window.supabaseClient.from('formulas').select('*').eq('publish', true).order('created_at', { ascending: false });
+      if (targetClass) q = q.eq('class', targetClass);
+      if (targetSubject) q = q.ilike('subject', `%${targetSubject}%`);
+      else if (withSubs && mySubs.length) q = q.or(mySubs.map(x => `subject.ilike.%${x}%`).join(','));
+      return q;
+    };
+
+    let { data: formulaData, error } = await buildQuery(true);
+    // Stream ke subjects me kuch na mile to us class ke saare formulas dikhao
+    if (!error && personal && mySubs.length && (!formulaData || !formulaData.length)) {
+      ({ data: formulaData, error } = await buildQuery(false));
+    }
     typing && typing.remove();
 
     if (error) { addBotMsg('❌ Data load karne me error aaya.'); return; }
 
     let html = '';
     if (formulaData && formulaData.length > 0) {
-      html += `<b>📐 Formulas Found (${formulaData.length}):</b><br><br>`;
+      html += `<b>📐 Formulas Found (${formulaData.length}):</b><br>`;
+      if (personal) {
+        const mine = [userCtx.cls, userCtx.stream ? userCtx.stream.replace(/\s*\(.*\)\s*$/, '') : ''].filter(Boolean).join(' · ');
+        html += `<div style="font-size:12px; opacity:.75; margin:2px 0 8px;">Aapki class ke hisab se${mine ? ' (' + escapeHtml(mine) + ')' : ''}</div>`;
+      } else {
+        html += '<br>';
+      }
       formulaData.forEach(f => {
         const subjectName = f.subject ? f.subject.toUpperCase() : 'GENERAL';
         const className = f.class ? `Class ${f.class}` : '';
@@ -2478,7 +2566,8 @@ When a user asks for classes, study materials, subjects, tools, or website navig
   // ---- GROQ AI API CALL ----
   async function askGroqAI(userQuery, memoryLabel) {
     const typing = showTyping();
-    const SUPABASE_FUNCTION_URL = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task";
+    const SUPABASE_FUNCTION_URL = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task";           // purana (fallback)
+    const FAST_FUNCTION_URL = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task-fast";         // naya, sirf Groq ke liye
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0YXN0d2Vobm5xaWNyaWtuZXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNTk5NTEsImV4cCI6MjA4MDgzNTk1MX0.5_UvwaG0X8k_Emj-cMC0KjEqlvU6hgAt5IsHJdgARvk"; 
 
     await loadUserContext();   // login ke baad ka latest profile (cached, fast)
@@ -2500,28 +2589,43 @@ USER QUESTION:
 ${userQuery}`;
 
     try {
-      const response = await fetch(SUPABASE_FUNCTION_URL, {
+      const postAI = (u, extra) => fetch(u, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "apikey": SUPABASE_ANON_KEY,
           "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify(Object.assign({
           prompt: fullPrompt,
           language: selectedLanguage,
           provider: 'groq'
-        })
+        }, extra || {}))
       });
+      // Pehle naya smart-task-fast; deploy na ho (404) ya fail ho (500) to purana smart-task
+      const callOnce = async (extra) => {
+        let response = await postAI(FAST_FUNCTION_URL, extra);
+        if (response.status === 404 || response.status === 500) response = await postAI(SUPABASE_FUNCTION_URL);
+        return response.json();
+      };
+      const pickText = (d) => (d && d.choices && d.choices[0]?.message?.content) || "";
 
-      const data = await response.json();
+      let data = await callOnce();
+      let answerText = pickText(data);
+
+      // Jawab me loop / repetition dikhe to ek baar aur try: bada model + thoda zyada temperature
+      if (answerText && hasTextRepetition(answerText)) {
+        console.warn("⚠️ Repetition detected, retrying once with a different model.");
+        try {
+          const d2 = await callOnce({ prefer: 'big', temperature: 0.8 });
+          const t2 = pickText(d2);
+          if (t2 && !hasTextRepetition(t2)) { data = d2; answerText = t2; }
+        } catch (e) {}
+      }
       typing && typing.remove();
 
-      let answerText = "";
-      if (data.choices && data.choices[0]?.message?.content) {
-        answerText = data.choices[0].message.content;
-      } else if (data.error) {
-        addBotMsg(`⚠️ Error: ${data.error.message || JSON.stringify(data.error)}`);
+      if (!answerText && data && data.error) {
+        addBotMsg(`⚠️ Error: ${typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error))}`);
         return;
       }
 
@@ -2734,6 +2838,10 @@ ${userQuery}`;
    // ---- REPETITION & LOOP DETECTION FALLBACK FUNCTION (ADVANCED) ----
   function hasTextRepetition(text) {
     if (!text) return false;
+    // Markdown table (|---|---|), ----, ____, ====, .... jaise separators asli loop nahi hote; inhe hata kar check karo
+    text = String(text)
+      .replace(/^[\s|:\-_=*~.#>]+$/gm, ' ')
+      .replace(/[|:\-_=*~.]{3,}/g, ' ');
     
     // 1. Check for character-level loops (jaise "ोगोगोगोगो" ya "XXXXXXXXX")
     const charLoopPattern = /(.)\1{5,}/;

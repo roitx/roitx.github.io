@@ -167,26 +167,35 @@ async function submitAISolver(lang) {
     base64Img = (currentAIMode === 'pad') ? getCompressedCanvasImage() : document.getElementById("imagePreview")?.src;
   }
 
-  const apiUrl = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task";
+  // Jaldi jawab ke liye naya smart-task-solver; wo na chale to purana smart-task (pehle jaisa) apne aap chalega.
+  const apiUrl = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task-solver";
+  const oldApiUrl = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task";
   const apiKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0YXN0d2Vobm5xaWNyaWtuZXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNTk5NTEsImV4cCI6MjA4MDgzNTk1MX0.5_UvwaG0X8k_Emj-cMC0KjEqlvU6hgAt5IsHJdgARvk";
 
   try {
-    const response = await fetch(apiUrl, {
+    const payload = JSON.stringify({
+      prompt: systemInstruction + "\n\nSolve: " + userText,
+      language: lang,
+      image: base64Img,
+      max_tokens: 1500,
+      generationConfig: { max_output_tokens: 500, temperature: 0.1 }
+    });
+    const send = (u) => fetch(u, {
       method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json', 
+      headers: {
+        'Content-Type': 'application/json',
         'apikey': apiKey,
-        'Authorization': `Bearer ${apiKey}` 
+        'Authorization': `Bearer ${apiKey}`
       },
-      body: JSON.stringify({ 
-        prompt: systemInstruction + "\n\nSolve: " + userText,
-        language: lang, 
-        image: base64Img,
-        generationConfig: { max_output_tokens: 500, temperature: 0.1 }
-      })
+      body: payload
     });
 
-    const data = await response.json();
+    let response = await send(apiUrl);
+    let data = await response.json().catch(() => ({}));
+    if (!response.ok || data.error || !data.choices?.[0]?.message?.content) {
+      response = await send(oldApiUrl);
+      data = await response.json();
+    }
     if (loader) loader.style.display = "none";
 
     let rawContent = data.choices?.[0]?.message?.content || data.result || data.response || data.output || data.message;

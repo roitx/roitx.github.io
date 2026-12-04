@@ -2319,16 +2319,31 @@ async function callAI(prompt, imageBase64, fast) {
   const URL_ = window.SUPABASE_FUNCTION_URL || "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task";
   const KEY_ = window.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0YXN0d2Vobm5xaWNyaWtuZXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNTk5NTEsImV4cCI6MjA4MDgzNTk1MX0.5_UvwaG0X8k_Emj-cMC0KjEqlvU6hgAt5IsHJdgARvk";
   const demandRe = /quota|rate.?limit|overload|busy|capacity|too many|unavailable|429|503|529/i;
-  const res = await fetch(URL_, {
+  // Bada AI -> smart-task-solver, chhota AI (Groq) -> smart-task-fast (dono na chalein to purana smart-task).
+  const SOLVER_URL = window.SUPABASE_SOLVER_URL || "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task-solver";
+  const FAST_URL = window.SUPABASE_FAST_URL || "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task-fast";   // chhota AI (Groq)
+  const post = (u) => fetch(u, {
     method: "POST",
     headers: { "Content-Type": "application/json", "apikey": KEY_, "Authorization": `Bearer ${KEY_}` },
     body: JSON.stringify(fast
       ? { prompt, language: currentLanguage, provider: 'groq' }          // chhota AI: Groq (ask-chat.js jaisa)
-      : { prompt, language: currentLanguage, image: imageBase64 })       // bada AI: pehle jaisa
+      : { prompt, language: currentLanguage, image: imageBase64 })       // bada AI
   });
+  let res = await post(fast ? FAST_URL : SOLVER_URL);
+  // naya function abhi deploy nahi hua (404) ya chhota AI fail hua (500) to purana smart-task chalega
+  if (res.status === 404 || (fast && res.status === 500)) res = await post(URL_);
   if ([429, 502, 503, 504, 529].includes(res.status)) { const e = new Error('demand'); e.kind = 'demand'; throw e; }
   let data = {};
   try { data = await res.json(); } catch (e) {}
+  // smart-task fail hone par bhi HTTP 200 deta hai (body me "⚠️ Error: ..." + error). Use jawab na maanke error maanenge,
+  // taaki bada AI fail ho to turant chhote AI ka jawab dikhe aur "⚠️ Error" text answer ban kar na chhape.
+  if (data && data.error) {
+    const msg = typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error));
+    const e = new Error(msg); e.kind = demandRe.test(msg) ? 'demand' : 'generic'; throw e;
+  }
+  if (!res.ok && !(data.choices && data.choices[0]?.message?.content)) {
+    const e = new Error(String(data.message || ('HTTP ' + res.status))); e.kind = 'generic'; throw e;
+  }
   let raw = "";
   if (data.choices && data.choices[0]?.message?.content) raw = data.choices[0].message.content;
   else if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) raw = data.candidates[0].content.parts[0].text;
@@ -2454,7 +2469,10 @@ window.solveWithAI = async function (questionText, imageBase64 = null) {
     const MAIN_TIMEOUT_MS = 25000;   // bada AI itne ms me na de to chhote AI ka jawab dikhega
 
     // Dono ek saath: bada AI (quality) + Groq backup (speed), dono ko wahi plan
+    const _t0 = Date.now();
     const mainP = callAI(mainPrompt, imageBase64, false);
+    mainP.then(() => console.info('[solver] bada AI jawab diya', Date.now() - _t0, 'ms'),
+               (e) => console.warn('[solver] bada AI fail', Date.now() - _t0, 'ms', e && e.message));
     const backupP = imageBase64 ? null : callAI(mainPrompt, null, true);
     mainP.catch(() => {});
     if (backupP) backupP.catch(() => {});
@@ -2468,7 +2486,10 @@ window.solveWithAI = async function (questionText, imageBase64 = null) {
     if (typeof first === 'string') {
       raw = first; work.log(t('l_got'));
     } else if (backupP) {
-      work.log(t('l_slow'));
+      // Asli wajah bhi dikhao: timeout hua ya bade AI ne error diya (aur kya error)
+      const why = first.timeout ? `timeout ${Math.round(MAIN_TIMEOUT_MS / 1000)}s` : `error: ${String(first.err && first.err.message || '').slice(0, 60)}`;
+      console.warn('[solver] bade AI se jawab nahi mila ->', why);
+      work.log(t('l_slow') + ' (' + why + ')');
       try {
         raw = await backupP;
         if (looped(raw) || !usable(raw)) throw new Error('loop-or-empty');
