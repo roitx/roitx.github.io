@@ -1,0 +1,165 @@
+/* ===== AI Face (header avatar) — ask-chat.html =====
+   States (data-state): idle | thinking | listening | speaking
+   Koi voice/chat code nahi chhua gaya; sirf ai-face.js observe karta hai. */
+header.appbar .ai-id{min-width:0}
+header.appbar .ai-id h1{line-height:1.15}
+.ai-face{
+  --px:0;--py:0;--open:.25;
+  position:relative;width:48px;height:48px;flex-shrink:0;border-radius:50%;
+  box-shadow:0 0 0 2px rgba(56,189,248,.22),0 4px 14px rgba(6,182,212,.28);
+  animation:aiFloat 4.5s ease-in-out infinite;
+  transition:box-shadow .3s ease;
+}
+.ai-face svg{width:100%;height:100%;display:block;overflow:visible;transition:transform .35s ease}
+.ai-face .head{fill:url(#aiFaceGrad)}
+.ai-face .eye{fill:#f8fdff;transform-box:fill-box;transform-origin:center;transition:transform .12s ease}
+.ai-face.blink .eye{transform:scaleY(.08)}
+.ai-face .pupil{fill:#0b1630;transition:transform .25s ease;
+  transform:translate(calc(var(--px)*1px),calc(var(--py)*1px))}
+.ai-face .glint{fill:#fff;opacity:.9;transition:transform .25s ease;
+  transform:translate(calc(var(--px)*1px),calc(var(--py)*1px))}
+.ai-face .brow{fill:none;stroke:#0b1630;stroke-width:2.2;stroke-linecap:round;opacity:.75;
+  transform-box:fill-box;transform-origin:center;transition:transform .3s ease}
+.ai-face .cheek{fill:#fb7185;opacity:.22}
+.ai-face .mouth{opacity:0;transition:opacity .15s ease}
+.ai-face .m-smile{fill:none;stroke:#0b1630;stroke-width:2.6;stroke-linecap:round}
+.ai-face .m-think{fill:none;stroke:#0b1630;stroke-width:2.6;stroke-linecap:round}
+.ai-face .m-o,.ai-face .m-talk{fill:#0b1630;transform-box:fill-box;transform-origin:center}
+.ai-face .m-talk{transform:scaleY(var(--open));transition:transform .09s linear}
+
+/* mouth per state */
+.ai-face[data-state="idle"] .m-smile,
+.ai-face[data-state="clear"] .m-smile,
+.ai-face[data-state="understanding"] .m-think,
+.ai-face[data-state="thinking"] .m-think,
+.ai-face[data-state="listening"] .m-o,
+.ai-face[data-state="speaking"] .m-talk{opacity:1}
+
+/* thinking: sir thoda tedha, ek bhaunh upar, aankhein upar-side */
+.ai-face[data-state="thinking"] svg{transform:rotate(-7deg)}
+.ai-face[data-state="thinking"] .brow-r{transform:translateY(-2.5px) rotate(-6deg)}
+.ai-face[data-state="thinking"]{box-shadow:0 0 0 2px rgba(251,191,36,.4),0 4px 14px rgba(251,191,36,.25)}
+/* listening: bhaunhein upar, aankhein badi, red-ish ring (mic ke saath match) */
+.ai-face[data-state="listening"] .brow{transform:translateY(-2px)}
+.ai-face[data-state="listening"] .eye{transform:scale(1.1)}
+.ai-face.blink[data-state="listening"] .eye{transform:scaleY(.08)}
+.ai-face[data-state="listening"]{box-shadow:0 0 0 2px rgba(248,113,113,.55),0 0 0 7px rgba(239,68,68,.12),0 4px 14px rgba(239,68,68,.3)}
+/* speaking: halka glow */
+.ai-face[data-state="speaking"]{box-shadow:0 0 0 2px rgba(74,222,128,.5),0 0 0 7px rgba(74,222,128,.10),0 4px 14px rgba(6,182,212,.35)}
+/* thinking me chhoti dots head ke upar */
+.ai-face .think-dots{opacity:0;transition:opacity .2s ease}
+.ai-face[data-state="thinking"] .think-dots{opacity:1}
+.ai-face .think-dots circle{fill:#fbbf24;animation:aiDot 1.1s infinite}
+.ai-face .think-dots circle:nth-child(2){animation-delay:.18s}
+.ai-face .think-dots circle:nth-child(3){animation-delay:.36s}
+
+/* status line */
+.ai-status{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:#7dd3fc;opacity:.95}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;transition:background .25s ease,box-shadow .25s ease}
+.ai-status[data-state="thinking"]{color:#fbbf24}
+.ai-status[data-state="thinking"] .ai-dot{background:#fbbf24;box-shadow:0 0 6px #fbbf24}
+.ai-status[data-state="listening"]{color:#fca5a5}
+.ai-status[data-state="listening"] .ai-dot{background:#ef4444;box-shadow:0 0 6px #ef4444}
+.ai-status[data-state="speaking"]{color:#86efac}
+
+@keyframes aiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes aiDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){
+  .ai-face{animation:none}
+  .ai-face .think-dots circle{animation:none;opacity:.8}
+}
+
+/* ---- chhote chehre: greeting avatar + sochte waqt wala bubble ---- */
+.ai-face.sm{width:100%;height:100%;box-shadow:none;animation:none}
+.ai-face.sm .think-dots{display:none}
+.hello-avatar.has-face{background:none !important;box-shadow:none !important;padding:0;overflow:visible}
+.hello-avatar.has-face .ai-face.sm{box-shadow:0 0 0 2px rgba(56,189,248,.25)}
+.hello-avatar.has-face .ai-face.sm[data-state="speaking"]{box-shadow:0 0 0 2px rgba(74,222,128,.55),0 0 8px rgba(74,222,128,.35)}
+.hello-avatar.has-face .ai-face.sm[data-state="listening"]{box-shadow:0 0 0 2px rgba(248,113,113,.6)}
+.typing-indicator .ai-face.sm.fixed{width:30px;height:30px;flex-shrink:0;box-shadow:0 0 0 2px rgba(251,191,36,.45);
+  animation:aiFloat 2.2s ease-in-out infinite}
+
+/* ---- extra parts: khush aankhein (^ ^) aur monocle ---- */
+.ai-face .eye,.ai-face .pupil,.ai-face .glint{transition:transform .25s ease,opacity .2s ease}
+.ai-face .happy-eye{fill:none;stroke:#0b1630;stroke-width:2.8;stroke-linecap:round;opacity:0;transition:opacity .2s ease}
+.ai-face .monocle{opacity:0;transition:opacity .25s ease}
+.ai-face .monocle circle{fill:rgba(255,255,255,.18);stroke:#fde68a;stroke-width:2}
+.ai-face .monocle path{fill:none;stroke:#fde68a;stroke-width:2;stroke-linecap:round}
+
+/* 🧐 understanding: ek bhaunh upar-ek neeche, monocle, aankhein idhar-udhar scan karti hain */
+.ai-face[data-state="understanding"] svg{transform:rotate(5deg)}
+.ai-face[data-state="understanding"] .brow-r{transform:translateY(-4px) rotate(-10deg)}
+.ai-face[data-state="understanding"] .brow-l{transform:translateY(2px) rotate(8deg)}
+.ai-face[data-state="understanding"] .monocle{opacity:1}
+.ai-face[data-state="understanding"] .pupil,
+.ai-face[data-state="understanding"] .glint{animation:aiScan 1.2s ease-in-out infinite}
+.ai-face[data-state="understanding"]{box-shadow:0 0 0 2px rgba(167,139,250,.55),0 4px 14px rgba(167,139,250,.28)}
+@keyframes aiScan{0%,100%{transform:translate(-2.2px,0)}50%{transform:translate(2.6px,0)}}
+
+/* 😊 clear / khush (greeting): ^ ^ aankhein, bada muskaan, gaal laal */
+.ai-face[data-state="clear"] .eye,.ai-face[data-state="clear"] .pupil,.ai-face[data-state="clear"] .glint,
+.ai-face[data-mood="happy"] .eye,.ai-face[data-mood="happy"] .pupil,.ai-face[data-mood="happy"] .glint{opacity:0}
+.ai-face[data-state="clear"] .happy-eye,.ai-face[data-mood="happy"] .happy-eye{opacity:1}
+.ai-face[data-state="clear"] .cheek,.ai-face[data-mood="happy"] .cheek{opacity:.55}
+.ai-face[data-state="clear"] .brow,.ai-face[data-mood="happy"] .brow{transform:translateY(-2px)}
+.ai-face[data-state="clear"] .m-smile,.ai-face[data-mood="happy"] .m-smile{transform:scale(1.2);transform-box:fill-box;transform-origin:center}
+.ai-face[data-state="clear"]{box-shadow:0 0 0 2px rgba(74,222,128,.5),0 4px 14px rgba(74,222,128,.25);animation:aiBounce .9s ease-in-out infinite}
+.ai-face.sm[data-state="clear"]{animation:aiBounce .9s ease-in-out infinite}
+/* greeting: uchhal kar khushi se swagat (sound on ho to mooh bhi hilega — speaking state se) */
+.ai-face[data-mood="happy"],.ai-face.sm[data-mood="happy"]{animation:aiHappy .8s ease-in-out 5}
+@keyframes aiBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes aiHappy{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-6deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-5px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){
+  .ai-face[data-state="understanding"] .pupil,.ai-face[data-state="understanding"] .glint,
+  .ai-face[data-mood="happy"],.ai-face[data-state="clear"]{animation:none}
+}
+
+/* ---- photo/cartoon avatar: image ke saath halke effects ---- */
+.ai-face .face-img{transform-box:fill-box;transform-origin:center;transition:transform .2s ease}
+.ai-face[data-state="speaking"] .face-img{animation:aiTalk .5s ease-in-out infinite}
+.ai-face[data-state="listening"] .face-img{transform:scale(1.06)}
+@keyframes aiTalk{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@media (prefers-reduced-motion:reduce){.ai-face[data-state="speaking"] .face-img{animation:none}}
+
+/* ---- photo animator (ai-face-anim.js): canvas photo ke upar chalta hai ---- */
+.ai-face svg{position:relative;z-index:1}
+.ai-face canvas.fa-canvas{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;display:block}
+.ai-face.has-canvas .face-img,.ai-face.has-canvas .head{display:none}
+
+/* fallback photo (SVG) ko pakka gol kato - clipPath hidden template me Chrome par fail hota tha */
+.ai-face .face-img{clip-path:circle(50%)}
+
+/* ---- STABLE chehra: upar-niche (float/bounce/happy) animations band; sirf photo ke andar ke expressions chalte hain ---- */
+.ai-face,.ai-face.sm,.ai-face.sm.fixed,.typing-indicator .ai-face.sm.fixed,
+.ai-face[data-mood="happy"],.ai-face.sm[data-mood="happy"],
+.ai-face[data-state="clear"],.ai-face.sm[data-state="clear"]{animation:none !important}
+.ai-face[data-state="speaking"] .face-img,.ai-face[data-state="listening"] .face-img{animation:none !important;transform:none !important}
+
+/* ---- Bolne wala floating chehra: awaaz aate hi dikhta hai, scroll karo tab bhi screen par rehta hai ---- */
+.ai-voice-dock{
+  position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);
+  width:54px;height:54px;z-index:50;pointer-events:none;
+  opacity:0;transform:scale(.85);visibility:hidden;
+  transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s;
+}
+.ai-voice-dock.on{opacity:1;transform:scale(1);visibility:visible;transition-delay:0s}
+.ai-voice-dock .ai-face{width:100%;height:100%;box-shadow:0 0 0 2px rgba(74,222,128,.6),0 0 14px rgba(74,222,128,.4)}
+@media (prefers-reduced-motion:reduce){.ai-voice-dock{transition:none}}
+
+/* ---- voice dock v2: kheencho, tap=band, sound-wave chip, awaaz ke saath chamakti ring ---- */
+.ai-voice-dock{width:56px;height:56px;pointer-events:auto;touch-action:none;cursor:grab;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.ai-voice-dock.drag{cursor:grabbing;transition:none}
+.ai-voice-dock .ai-face{
+  box-shadow:0 0 0 2px rgba(74,222,128,.75),
+    0 0 calc(8px + var(--glow,0) * 18px) rgba(74,222,128,calc(.25 + var(--glow,0) * .45)),
+    0 8px 20px rgba(0,0,0,.5);
+  transition:box-shadow .08s linear}
+.ai-voice-chip{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;
+  padding:2px 8px 2px 6px;border-radius:99px;background:rgba(6,20,32,.94);border:1px solid rgba(74,222,128,.5);
+  color:#bbf7d0;font:600 9px/1.3 system-ui,-apple-system,sans-serif;white-space:nowrap;pointer-events:none}
+.ai-voice-chip span{margin-left:4px}
+.ai-voice-chip i{display:block;width:2px;height:9px;border-radius:2px;background:#4ade80;transform-origin:center;animation:aiEq .75s ease-in-out infinite}
+.ai-voice-chip i:nth-child(2){animation-delay:.12s}.ai-voice-chip i:nth-child(3){animation-delay:.24s}.ai-voice-chip i:nth-child(4){animation-delay:.36s}
+@keyframes aiEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.ai-voice-chip i{animation:none}}

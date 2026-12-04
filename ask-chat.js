@@ -18,6 +18,30 @@
 
   window.activeSpeakerBtn = null;
 
+  // ---- ICON SET: sab icons ek jaise clean SVG (emoji nahi) ----
+  const ICO = {
+    sun:      '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    sunrise:  '<path d="M12 2v8M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 6l-4-4-4 4M16 18a4 4 0 0 0-8 0"/>',
+    sunset:   '<path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 6l-4 4-4-4M16 18a4 4 0 0 0-8 0"/>',
+    moon:     '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    book:     '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    plan:     '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',
+    flame:    '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    calc:     '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+    file:     '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+    help:     '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+    layers:   '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+    user:     '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    cap:      '<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    bulb:     '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+    arrow:    '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  function ico(name, size) {
+    const z = size || 16;
+    return `<svg class="ic" viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[name] || ''}</svg>`;
+  }
+
   // ---- USER PROFILE CONTEXT (greeting + AI personalization) ----
   const userCtx = { loggedIn: false, firstName: '', cls: '', stream: '', institution: '', city: '', state: '', streak: null };
   let userCtxPromise = null;
@@ -813,6 +837,7 @@ function unlockAudioEngine() {
         const meta = session.user.user_metadata || {};
         const fullName = cleanCtxField((p && p.full_name) || meta.full_name || meta.name || '', 50);
         let first = fullName.split(' ')[0] || '';
+        if (first && first === first.toUpperCase()) first = first.toLowerCase();   // NAUGHTY -> Naughty
         first = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
         userCtx.loggedIn = true;
         userCtx.firstName = first;                                   // naam na ho to "Champ" hi chalega
@@ -856,6 +881,125 @@ function unlockAudioEngine() {
     return null;
   }
 
+  // ---- SMART CONTEXT: samay, exam-phase, class-level, stream ke subjects ----
+  function classNumber() {
+    const m = (userCtx.cls || '').match(/\b(9|10|11|12)/);
+    return m ? Number(m[1]) : 0;
+  }
+  function examKind() {
+    const c = (userCtx.cls || '').toLowerCase();
+    if (c.includes('jee')) return 'jee';
+    if (c.includes('neet')) return 'neet';
+    return '';
+  }
+  function timeOfDay() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12)  return { key: 'morning',   icon: 'sunrise', hi: 'Subah' };
+    if (h >= 12 && h < 17) return { key: 'afternoon', icon: 'sun', hi: 'Dopahar' };
+    if (h >= 17 && h < 21) return { key: 'evening',   icon: 'sunset', hi: 'Shaam' };
+    return { key: 'night', icon: 'moon', hi: 'Raat', late: (h >= 23 || h < 4) };
+  }
+  // Aaj ki date ke hisab se user kis padav par hai (board / competitive)
+  function studyPhase() {
+    const n = classNumber(), ex = examKind();
+    const mo = new Date().getMonth() + 1;   // 1-12
+    if (n === 10 || n === 12) {
+      if (mo === 12) return 'Board exams me lagbhag 2-3 mahine bache hain: revision + PYQ + sample paper ka best time';
+      if (mo === 1)  return 'Pre-board / final revision phase: PYQ aur time-bound practice par focus';
+      if (mo === 2 || mo === 3) return 'Board exams ka samay: sirf revision, important formulas aur light practice, tension nahi';
+      if (mo >= 4 && mo <= 6)   return 'Exams ke baad ka samay: results aur agle step (stream / entrance) ki planning';
+      return 'Naya session: concepts strong banane aur chapter-wise practice ka samay';
+    }
+    if (n === 9 || n === 11) {
+      if (mo === 2 || mo === 3) return 'Final exams ka samay: revision aur PYQ practice';
+      return 'Foundation banane ka samay: concepts clear karo, regular practice rakho';
+    }
+    if (ex) return 'Entrance exam preparation: concept + daily problem practice + mock tests ka balance';
+    return '';
+  }
+  // Class ke hisab se jawab ki gehraai
+  function depthRule() {
+    const n = classNumber(), ex = examKind();
+    if (ex === 'jee' || ex === 'neet') return `Depth: ${ex.toUpperCase()}-level. Concept + shortcut + common traps, thoda advanced practice questions.`;
+    if (n === 9 || n === 10) return 'Depth: Class 9-10, NCERT based. Bahut simple bhasha, roz-marra ke examples, step-by-step.';
+    if (n === 11 || n === 12) return 'Depth: Class 11-12. Concept clarity + derivation/logic, board-style answer format, aur jahan useful ho entrance (JEE/NEET/CUET) ka angle.';
+    return '';
+  }
+  // Stream / class ke hisab se subjects
+  function subjectsForUser() {
+    const n = classNumber(), ex = examKind();
+    const s = (userCtx.stream || '').toLowerCase();
+    if (ex === 'jee') return ['Physics', 'Chemistry', 'Maths'];
+    if (ex === 'neet') return ['Physics', 'Chemistry', 'Biology'];
+    if (n === 9 || n === 10) return ['Maths', 'Science', 'Social Science', 'English'];
+    if (s.includes('commerce')) return ['Accountancy', 'Business Studies', 'Economics'];
+    if (s.includes('arts') || s.includes('humanities')) return ['History', 'Political Science', 'Geography'];
+    if (s.includes('pcmb')) return ['Physics', 'Chemistry', 'Maths', 'Biology'];
+    if (s.includes('pcb')) return ['Physics', 'Chemistry', 'Biology'];
+    if (s.includes('pcm')) return ['Physics', 'Chemistry', 'Maths'];
+    if (s.includes('science')) return ['Physics', 'Chemistry', 'Maths', 'Biology'];
+    return [];
+  }
+  // Greeting ke neeche clickable suggestion chips (user ke class/stream ke hisab se)
+  function buildSuggestionChips() {
+    const subs = subjectsForUser();
+    const phase = studyPhase();
+    const n = classNumber();
+    const chips = [];
+    if (subs.length) {
+      const pick = subs[new Date().getDate() % subs.length];   // roz alag subject ghoomta rahe
+      chips.push({ ai: true, i: 'book', t: `${pick} ke topics`, q: `${pick} ke sabse important topics batao mere class aur stream ke hisab se` });
+    }
+    if (subs.some(x => /Physics|Chemistry|Maths/.test(x))) chips.push({ i: 'calc', t: 'Formulas', q: 'mere subjects ke important formulas batao' });
+    if (n === 10 || n === 12 || examKind()) chips.push({ ai: true, i: 'file', t: 'PYQ practice', q: 'mujhe PYQ practice karne ka sahi tarika batao' });
+    chips.push({ ai: true, i: 'plan', t: 'Study plan', q: phase ? `mere liye aaj ke hisab se ek simple study plan banao (${phase})` : 'mere liye ek simple daily study plan banao' });
+    if (!subs.length) chips.push({ i: 'help', t: 'Doubt poochho', q: 'mujhe ek doubt poochna hai' });
+    return chips.slice(0, 4);
+  }
+  function showSuggestionChips() {
+    if (!chatWindow) return;
+    const chips = userCtx.loggedIn ? buildSuggestionChips() : [
+      { i: 'layers', t: 'Class 10 subjects', q: 'Class 10 ke subjects dikhao' },
+      { i: 'calc',   t: 'Formulas',          q: 'important formulas batao' },
+      { ai: true, i: 'plan', t: 'Study plan', q: 'mere liye ek simple daily study plan banao' }
+    ];
+    const row = document.createElement('div');
+    row.className = 'msg bot suggest-row';
+    const label = document.createElement('div');
+    label.className = 'suggest-label';
+    label.textContent = userCtx.loggedIn ? 'Aapke liye suggestions' : 'Yahan se shuru karo';
+    row.appendChild(label);
+    const wrap = document.createElement('div');
+    wrap.className = 'suggest-chips';
+    chips.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'suggest-chip';
+      b.innerHTML = `<span class="suggest-ico">${ico(c.i, 14)}</span><span class="suggest-txt"></span>`;
+      b.querySelector('.suggest-txt').textContent = c.t;
+      b.addEventListener('click', () => {
+        row.remove();
+        if (c.ai) {
+          // Seedha AI ko bhejo (local keyword-matcher bypass), chat me sirf chhota label dikhao
+          addUserMsg(c.t);
+          askGroqAI(c.q, c.t);
+          return;
+        }
+        if (!input) return;
+        input.value = c.q;      // Formulas / Subjects / Doubt: pehle jaisa local card
+        onSend();
+      });
+      wrap.appendChild(b);
+    });
+    row.appendChild(wrap);
+    chatWindow.appendChild(row);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+    // pehla message bhejte hi chips hata do
+    const gone = () => { row.remove(); };
+    sendBtn && sendBtn.addEventListener('click', gone, { once: true });
+    input && input.addEventListener('keydown', (e) => { if (e.key === 'Enter') gone(); }, { once: true });
+  }
+
   // Har AI request ke liye: kaun hai user + usse kaise address karna hai
   function buildUserProfileBlock() {
     addressTurn++;
@@ -873,6 +1017,13 @@ function unlockAudioEngine() {
       if (userCtx.city || userCtx.state) rows.push(`- Location: ${[userCtx.city, userCtx.state].filter(Boolean).join(', ')}`);
       if (userCtx.streak != null) rows.push(`- Study streak: ${userCtx.streak} day(s)`);
       const page = relevantPageForUser();
+      const tod = timeOfDay(), phase = studyPhase(), depth = depthRule(), subs = subjectsForUser();
+      const ctxLines = [
+        `- Right now: ${tod.hi} (${tod.key}), date ${new Date().toDateString()}.${tod.late ? ' It is very late at night: once in a while, kindly remind them to sleep well, since rest helps memory.' : ''}`,
+        phase ? `- Study phase: ${phase}. Align your suggestions with this.` : '',
+        subs.length ? `- Their subjects: ${subs.join(', ')}.` : '',
+        depth ? `- ${depth}` : ''
+      ].filter(Boolean).join('\n');
       const missing = [];
       if (!userCtx.firstName) missing.push('name');
       if (!userCtx.cls) missing.push('class');
@@ -884,6 +1035,7 @@ PERSONALIZATION RULES:
 - Tailor explanations, difficulty, examples and suggestions to this user's class and stream (e.g. board-exam focus for Class 10/12, PCM vs PCB vs Commerce vs Arts subjects, JEE/NEET style for competitive targets). Never suggest topics clearly outside their class/stream unless they ask.
 - Give a short, relevant next-step suggestion at the end when natural (a related chapter, formulas, PYQs, mock test, or the relevant study page above) using only the directory links.
 - If study streak > 0 you may occasionally appreciate it briefly; if 0 or low, gently motivate. Do not overdo it.
+${ctxLines}
 - Use this profile only to personalize. Never reveal email, phone, or any account data not asked for, and never invent profile details that are not listed above.`;
     } else {
       profile = `GUEST USER (not logged in): class and stream are unknown. If the question depends on class/stream, answer generally or ask which class they are in. Occasionally (not every reply) mention that logging in and filling the profile gives personalised guidance: <a href="login.html">Login</a>.`;
@@ -902,28 +1054,42 @@ HOW TO ADDRESS THE USER (strict):
       // Pehli greeting me logged-in user ko naam se bulao, guest ko "Champ"
       const displayName = hasName ? userCtx.firstName : "Champ";
 
-      let subLine = '';
+      const tod = timeOfDay();
+      const rows = [];
+      let streakPill = '';
       if (userCtx.loggedIn && (userCtx.cls || userCtx.stream)) {
-        const bits = [userCtx.cls, userCtx.stream].filter(Boolean).join(' · ');
-        subLine = `<div style="font-size: 11.5px; color: #7dd3fc; margin-top: 6px;">📚 ${escapeHtml(bits)} ke hisab se main aapki help karunga.</div>`;
+        const bits = [userCtx.cls, userCtx.stream ? userCtx.stream.replace(/\s*\(.*\)\s*$/, '') : ''].filter(Boolean).join(' · ');
+        rows.push(`<div class="hello-row"><span class="hello-ico c-sky">${ico('cap', 14)}</span><span>${escapeHtml(bits)}</span></div>`);
+        const ph = studyPhase().split(':')[0].trim();   // chhota version: sirf pehla hissa
+        if (ph) rows.push(`<div class="hello-row"><span class="hello-ico c-amber">${ico('calendar', 14)}</span><span>${escapeHtml(ph)}</span></div>`);
+        if (userCtx.streak > 0) streakPill = `<span class="hello-streak" data-mute-speech="1" title="Study streak">${ico('flame', 14)}<b>${userCtx.streak}</b></span>`;
       } else if (userCtx.loggedIn) {
-        subLine = `<div style="font-size: 11.5px; color: #7dd3fc; margin-top: 6px;">💡 <a href="profile.html" style="color:#38bdf8;">Profile</a> me class aur stream bhar do, main aur better suggestions dunga.</div>`;
+        rows.push(`<div class="hello-row"><span class="hello-ico c-amber">${ico('bulb', 14)}</span><span><a href="profile.html" class="hello-link">Profile</a> me class aur stream bhar do, better suggestions milenge.</span></div>`);
       }
+      // Awaaz ke liye poora vakya (screen par sirf "Subah" / "6" dikhta hai, wo akela bolna ajeeb lagta tha)
+      const speakTod = `Abhi ${tod.hi.toLowerCase()} ka samay hai. `;
+      const speakStreak = (userCtx.loggedIn && userCtx.streak > 0) ? `Aapki study streak ${userCtx.streak} din ki chal rahi hai. ` : '';
+      const initial = hasName ? escapeHtml(displayName.charAt(0).toUpperCase()) : ico('user', 16);
 
       const greetingHTML = `
-        <div style="background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(59,130,246,0.1)); border: 1px solid rgba(6,182,212,0.3); border-radius: 10px; padding: 12px;">
-          <div style="font-weight: bold; color: #38bdf8; font-size: 14px; display: flex; align-items: center; gap: 6px;">
-            ${SVG.user} Hello, ${escapeHtml(displayName)}!
+        <div class="hello-card">
+          <div class="hello-head">
+            <span class="hello-avatar">${initial}</span>
+            <div class="hello-headtxt">
+              <div class="hello-title">Hello, ${escapeHtml(displayName)}!</div>
+              <div class="hello-tod" data-mute-speech="1">${ico(tod.icon, 12)}<span>${tod.hi}</span></div>
+            </div>
+            ${streakPill}
           </div>
-          <div style="font-size: 12px; color: #e2e8f0; margin-top: 6px;">
-            Main aapka <b>Roitx AI Assistant</b> hu. Books, PDF Notes, Formulas, Calculator, ya PDF Export tools accessibility active hain.
-          </div>
-          ${subLine}
+          <span class="speak-only" hidden style="display:none">${escapeHtml(speakTod)}${escapeHtml(speakStreak)}</span>
+          <div class="hello-intro">Main aapka <b>Roitx AI Assistant</b> hu. Books, Notes, Formulas, Calculator aur PDF tools ready hain.</div>
+          ${rows.length ? `<div class="hello-rows">${rows.join('')}</div>` : ''}
         </div>
       `;
 
       // Ab greeting message bhi typewriter animation ke sath render hoga (`isHTML = false` pass kiya gaya hai taki HTML text par typewriter chal sake)
       addBotMsg(greetingHTML, false); 
+      setTimeout(showSuggestionChips, 1200);   // greeting ke baad personalised suggestion chips
   }
 
 // ---- UNIFIED BOT MESSAGE: typing + voice ek saath (word-by-word sync) ----
@@ -1005,7 +1171,7 @@ function addBotMsg(content, isHTML = false, silent = false) {
       if (!full || !full.trim()) continue;
       nodes.push({ kind: 'text', node: tn, full: full, start: vis.length, shown: -1 });
       // Auto-bane link ka naam screen par dikhe, par voice use na bole (same length ka marker)
-      const muted = tn.parentElement && tn.parentElement.closest('a[data-mute]');
+      const muted = tn.parentElement && tn.parentElement.closest('a[data-mute], [data-mute-speech]');
       vis += (muted ? '\uE000'.repeat(full.length) : full) + ' ';
     }
   }
@@ -1080,56 +1246,73 @@ function addBotMsg(content, isHTML = false, silent = false) {
 
 
 
-        function showTyping() {
+  // ---- AI THINKING BUBBLE ----
+  // Jawab aane tak: AI ka chehra 🤔 + "Thinking"; 0.7s se zyada -> 🧐 "Understanding"; 1.5s se zyada -> 😊 "Making things clear"
+  const THINK_STAGES = [
+    { at: 0,    state: 'thinking',      emoji: '🤔', label: 'Thinking',            px: 2.4, py: -2.4 },
+    { at: 700,  state: 'understanding', emoji: '🧐', label: 'Understanding',       px: 0,   py: 0 },
+    { at: 1500, state: 'clear',         emoji: '😊', label: 'Making things clear', px: 0,   py: 0 }
+  ];
+
+  function showTyping() {
     if (!chatWindow) return null;
-    const el = document.createElement('div'); 
-    el.className = 'msg bot typing-indicator';
-    
-    const textSpan = document.createElement('span');
-    textSpan.style.fontSize = '12px';
-    textSpan.style.color = '#38bdf8';
-    textSpan.style.marginLeft = '8px';
-    textSpan.textContent = '🧩 Connecting pieces...'; // Emoji added
+    const el = document.createElement('div');
+    el.className = 'msg bot typing-indicator think';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
 
-    const dotsDiv = document.createElement('div');
-    dotsDiv.className = 'typing';
-    dotsDiv.innerHTML = '<span></span><span></span><span></span>';
+    // chehra (ai-face.js se); na mile to emoji
+    let face = null;
+    if (typeof window.aiFaceMake === 'function') {
+      face = window.aiFaceMake('sm fixed', 'thinking');
+      el.classList.add('has-face');          // ai-face.js dobara chehra na jode
+    } else {
+      face = document.createElement('div');
+      face.className = 'think-emoji';
+    }
+    el.appendChild(face);
 
-    const container = document.createElement('div');
-    container.style.display = 'flex';
-    container.style.alignItems = 'center';
-    container.style.gap = '8px';
-    container.appendChild(dotsDiv);
-    container.appendChild(textSpan);
-    el.appendChild(container);
+    const label = document.createElement('span');
+    el.appendChild(label);
 
-    chatWindow.appendChild(el); 
+    let cur = -1;
+    const timers = [];
+    function setStage(i) {
+      if (el._gone || i === cur) return;
+      const first = cur < 0;
+      cur = i;
+      const st = THINK_STAGES[i];
+      if (face.classList.contains('ai-face')) {
+        face.setAttribute('data-state', st.state);
+        face.style.setProperty('--px', st.px);
+        face.style.setProperty('--py', st.py);
+      } else {
+        face.textContent = st.emoji;
+      }
+      const paint = () => {
+        label.className = 'think-label in';
+        label.innerHTML = st.emoji + ' ' + st.label + '<span class="dots"></span>';
+      };
+      if (first) paint();
+      else {
+        label.className = 'think-label out';
+        timers.push(setTimeout(() => { if (!el._gone) paint(); }, 180));
+      }
+    }
+
+    chatWindow.appendChild(el);
+    THINK_STAGES.forEach((st, i) => {
+      if (st.at === 0) setStage(i);
+      else timers.push(setTimeout(() => setStage(i), st.at));
+    });
     chatWindow.scrollTop = chatWindow.scrollHeight;
 
-    // 2 second baad emoji aur text change hoga
-    const timer1 = setTimeout(() => {
-      if (document.body.contains(textSpan)) {
-        textSpan.textContent = '🔍 Getting right message...'; // Emoji added
-      }
-    }, 2000);
-
-    // 4 second baad final emoji aur text aayega
-    const timer2 = setTimeout(() => {
-      if (document.body.contains(textSpan)) {
-        textSpan.textContent = '✨ Creating best ans...'; // Emoji added
-      }
-    }, 4000);
-
-    el._typingTimers = [timer1, timer2];
-
     const originalRemove = el.remove;
-    el.remove = function() {
-      if (el._typingTimers) {
-        el._typingTimers.forEach(clearTimeout);
-      }
+    el.remove = function () {
+      el._gone = true;
+      timers.forEach(clearTimeout);
       originalRemove.call(el);
     };
-
     return el;
   }
 
@@ -2293,7 +2476,7 @@ When a user asks for classes, study materials, subjects, tools, or website navig
   window.clearAskChatMemory = function () { askMemory = []; };
 
   // ---- GROQ AI API CALL ----
-  async function askGroqAI(userQuery) {
+  async function askGroqAI(userQuery, memoryLabel) {
     const typing = showTyping();
     const SUPABASE_FUNCTION_URL = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0YXN0d2Vobm5xaWNyaWtuZXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNTk5NTEsImV4cCI6MjA4MDgzNTk1MX0.5_UvwaG0X8k_Emj-cMC0KjEqlvU6hgAt5IsHJdgARvk"; 
@@ -2350,7 +2533,7 @@ ${userQuery}`;
         } else {
           const cleanFormatted = cleanAndFormatText(answerText);
           addBotMsg(cleanFormatted);
-          rememberAskTurn(userQuery, answerText);   // agle follow-up ke liye yaad rakho
+          rememberAskTurn(memoryLabel || userQuery, answerText);   // agle follow-up ke liye yaad rakho
         }
       } else {
         addBotMsg("Main isme madad karne me ashakam hu! Please try again.");
