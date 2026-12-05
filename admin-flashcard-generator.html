@@ -183,6 +183,7 @@ MATH / SCIENCE RULES:
 - Write EVERY formula, equation, chemical formula and symbol with subscript or superscript in LaTeX between single dollar signs, e.g. $E(X)=\\\\sum_{i=1}^{n} x_i P(X=x_i)$, $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $H_2SO_4$, $E_i$. Ordinary words stay outside the dollar signs. Never write plain text like E_i, x^2 or P(E)/P(F) without dollar signs.
 - REPEAT the same formula inside BOTH the English and the Hindi fields (the Hindi front/back must show the formula too).
 - In JSON every backslash must be doubled (\\\\frac, \\\\times, \\\\theta, \\\\rightarrow).
+- Keep every { and } balanced. Write a set as \\\\{ E_1, E_2, \\\\dots, E_n \\\\} (with spaces), never as {{ ... }}.
 UNIQUENESS RULE: every card must cover a DIFFERENT concept, formula, definition or fact. Never repeat or rephrase a card.${avoid.length ? `\nALREADY CREATED (do NOT repeat or rephrase any of these):\n- ${avoid.join('\n- ')}` : ''}
 Return ONLY a valid JSON object in this exact format without any markdown backticks or extra text:
 {

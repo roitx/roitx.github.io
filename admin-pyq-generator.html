@@ -417,7 +417,7 @@ STRICT FORMATTING RULES (FOLLOW ABSOLUTELY):
     }
   ]
 }
-3. CRITICAL: Ensure all string values use proper JSON escaping. Do not use raw unescaped double quotes inside text; use single quotes (') or escape them. Ensure all strings are properly closed so JSON.parse never fails.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH answer_en and answer_hi (the Hindi answer must show the formula too). In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >.`;
+3. CRITICAL: Ensure all string values use proper JSON escaping. Do not use raw unescaped double quotes inside text; use single quotes (') or escape them. Ensure all strings are properly closed so JSON.parse never fails.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH answer_en and answer_hi (the Hindi answer must show the formula too). In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >. Keep every { and } balanced; write a set as \\\\{ a, b \\\\}, never {{ }}.`;
 
     const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
       method: "POST",
@@ -456,7 +456,7 @@ STRICT JSON RULES:
     "summary_hi": "Detailed Hindi summary text here..."
   }
 }
-3. IMPORTANT: Ensure all string values use proper JSON escaping. Do not use raw unescaped line breaks inside strings; use \\n for line breaks. Do not break JSON syntax.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH summary_en and summary_hi. In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >.`;
+3. IMPORTANT: Ensure all string values use proper JSON escaping. Do not use raw unescaped line breaks inside strings; use \\n for line breaks. Do not break JSON syntax.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH summary_en and summary_hi. In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >. Keep every { and } balanced; write a set as \\\\{ a, b \\\\}, never {{ }}.`;
 
     const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
       method: "POST",

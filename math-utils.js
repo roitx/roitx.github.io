@@ -38,13 +38,32 @@
     return s;
   }
 
+  // MathJax $...$ ka ant tabhi maanta hai jab { } barabar ho. AI kabhi "\\{{E_1, ..., E_n\\}" jaisa likh deta hai
+  // (ek { bina band hue) aur poora formula kaccha text dikhne lagta hai. Bina jode ya bina band hue { } hata do.
+  function balanceBraces(s) {
+    var stack = [], drop = {}, i, c, any = false;
+    for (i = 0; i < s.length; i++) {
+      c = s.charAt(i);
+      if (c === '\\') { i++; continue; }                 // \{ aur \} asli brace hain, inhe mat gino
+      if (c === '{') stack.push(i);
+      else if (c === '}') { if (stack.length) stack.pop(); else { drop[i] = 1; any = true; } }
+    }
+    for (i = 0; i < stack.length; i++) { drop[stack[i]] = 1; any = true; }
+    if (!any) return s;
+    var out = '';
+    for (i = 0; i < s.length; i++) if (!drop[i]) out += s.charAt(i);
+    return out;
+  }
+
   function fixEscapes(str) {
     if (typeof str !== 'string' || !str) return str;
-    if (!/[\x00-\x1f]/.test(str)) return str;
+    if (!/[\x00-\x1f]/.test(str) && str.indexOf('$') === -1) return str;
     // "\neq", "\nabla", "\newline" ka '\n' asli newline ban gaya ho (jo inline $...$ me aa hi nahi sakta)
     if (str.indexOf('$') !== -1) str = str.replace(/([^\s])\n(?=(?:eq|abla|ewline)\b)/g, '$1\\n');
     return tokenize(str).map(function (p) {
-      return p.t === 'tag' ? p.s : repairCtrl(p.s, p.t === 'math');
+      if (p.t === 'tag') return p.s;
+      if (p.t === 'math') return balanceBraces(repairCtrl(p.s, true));
+      return repairCtrl(p.s, false);
     }).join('');
   }
 

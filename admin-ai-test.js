@@ -305,7 +305,7 @@ CRITICAL UNIQUENESS RULE:
 - Do NOT repeat questions or conceptual patterns. Every single question must test a different sub-topic, formula, or concept.${avoidNote}
 
 MATHEMATICS, CHEMISTRY, SYMBOLS & DIAGRAM GUIDELINES:
-0. DELIMITERS RULE: Put EVERY formula, equation, chemical formula and symbol with subscript/superscript between single dollar signs $...$ and keep ordinary words OUTSIDE the dollar signs (e.g. "Value of $\\\\frac{d}{dx}(x^2)$ is", "$E_i$", "$H_2SO_4$"). Never write plain text like E_i or x^2 without dollar signs. This applies to questions, options and explanations.
+0. DELIMITERS RULE: Put EVERY formula, equation, chemical formula and symbol with subscript/superscript between single dollar signs $...$ and keep ordinary words OUTSIDE the dollar signs (e.g. "Value of $\\\\frac{d}{dx}(x^2)$ is", "$E_i$", "$H_2SO_4$"). Never write plain text like E_i or x^2 without dollar signs. This applies to questions, options and explanations. Keep every { and } balanced; write a set as \\\\{ a, b \\\\}, never {{ }}.
 1. Use standard LaTeX format for math formulas, integrals, limits, roots, fractions, matrix etc. (e.g. \\int_{0}^{\\pi} \\sin(x) dx, \\frac{d}{dx}, \\sqrt{x^2+a^2}).
 2. Escaped LaTeX strings inside JSON must use double backslashes (\\\\int, \\\\frac).
 3. CHEMISTRY & PHYSICAL EQUATIONS RULE: For long chemical reactions or physical equations, do NOT crowd everything in one single horizontal line. Put reactants on the first part, the reaction arrow (\\rightarrow or \\longrightarrow) clearly, and place products or next terms on a new line using Markdown line breaks (\\\\n) or block display equations so it looks neat and readable.
