@@ -13,13 +13,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="supabase.js"></script>
+  <script src="math-utils.js"></script>
 
   <!-- MathJax for Math, Physics & Chemistry Formula Rendering -->
   <script>
     window.MathJax = {
       tex: { 
         inlineMath: [['$', '$'], ['\\(', '\\)']],
-        displayMath: [['$$', '$$'], ['[', ']']]
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
       }
     };
   </script>
@@ -244,9 +245,13 @@
 
   function parseContent(rawContent) {
     if (!rawContent) return "";
-    
+    const RM = window.RoitxMath;
+    // Math ($...$) ko pehle alag rakho taaki bold/italic/bullet ke regex use na bigaden
+    const st = RM ? RM.stash(RM.fixEscapes(String(rawContent))) : null;
+    const src = st ? st.text : String(rawContent);
+
     // Convert bold, italic, and headers cleanly
-    let parsed = rawContent
+    let parsed = src
       .replace(/^### (.*$)/gim, '<div class="md-h3">$1</div>')
       .replace(/^## (.*$)/gim, '<div class="md-h2">$1</div>')
       .replace(/^# (.*$)/gim, '<div class="md-h1">$1</div>')
@@ -257,6 +262,7 @@
       .replace(/\n\n/g, '<br><br>')
       .replace(/\n/g, '<br>');
 
+    if (st) parsed = RM.autoMath(st.restore(parsed));   // E_i, x^2 jaise plain text ko bhi formula bana do
     return parsed;
   }
 

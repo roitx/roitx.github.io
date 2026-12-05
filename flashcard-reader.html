@@ -17,6 +17,7 @@
     };
   </script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="math-utils.js"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
@@ -345,13 +346,26 @@
     renderCard(false);
   }
 
+  // Card ke dono taraf (front/back) ke English aur Hindi hisse. Naye cards me front_en/front_hi/back_en/back_hi alag hote hain;
+  // purane cards me "English / हिंदी" ek string hoti hai, use formula ko tode bina todte hain.
   function parseBilingualText(text) {
-    if (!text) return { en: '', hi: '' };
-    const parts = text.split('/');
-    if (parts.length >= 2) {
-      return { en: parts[0].trim(), hi: parts.slice(1).join('/').trim() };
-    }
-    return { en: text, hi: text };
+    const s = window.RoitxMath.splitBilingual(text);
+    if (s.single) return { en: s.en, hi: s.en };
+    return window.RoitxMath.ensureMath(s.en, s.hi);
+  }
+
+  function cardSide(card, key) {          // key: 'front' | 'back'
+    const en = card[key + '_en'], hi = card[key + '_hi'];
+    if (en !== undefined || hi !== undefined) return { en: en || '', hi: hi || '' };
+    return parseBilingualText(card[key]);
+  }
+
+  function pickText(side, mode) {
+    const en = side.en || '', hi = side.hi || '';
+    if (mode === 'en') return en || hi;
+    if (mode === 'hi') return hi || en;
+    if (en && hi && en !== hi) return en + '<div style="margin:10px 0;border-top:1px dashed rgba(148,163,184,.35);"></div>' + hi;
+    return en || hi;
   }
 
   function toggleLanguage() {
@@ -372,26 +386,20 @@
     if (cardsList.length === 0) return;
     const card = cardsList[currentIndex];
     
-    currentFrontRaw = card.front;
-    currentBackRaw = card.back;
-    let frontText = card.front;
-    let backText = card.back;
+    const RM = window.RoitxMath;
+    const hasStructured = card.front_en !== undefined || card.front_hi !== undefined;
+    currentFrontRaw = card.front || card.front_en || card.front_hi || '';
+    currentBackRaw = card.back || card.back_en || card.back_hi || '';
+    let frontText = card.front || card.front_en || card.front_hi || '';
+    let backText = card.back || card.back_en || card.back_hi || '';
 
-    if (isBilingualSet) {
-      const frontParsed = parseBilingualText(card.front);
-      const backParsed = parseBilingualText(card.back);
-
-      if (currentLangMode === 'en') {
-        frontText = frontParsed.en;
-        backText = backParsed.en;
-      } else if (currentLangMode === 'hi') {
-        frontText = frontParsed.hi;
-        backText = backParsed.hi;
-      }
+    if (isBilingualSet || hasStructured) {
+      frontText = pickText(cardSide(card, 'front'), currentLangMode);
+      backText = pickText(cardSide(card, 'back'), currentLangMode);
     }
     
-    document.getElementById('cardFrontText').innerHTML = frontText;
-    document.getElementById('cardBackText').innerHTML = backText;
+    document.getElementById('cardFrontText').innerHTML = RM.prep(frontText);
+    document.getElementById('cardBackText').innerHTML = RM.prep(backText);
     document.getElementById('cardCounter').innerText = `Card ${currentIndex + 1} of ${cardsList.length}`;
     document.getElementById('streakCounter').innerHTML = `<i class="fa-solid fa-fire"></i> Streak: ${streakCount}`;
     

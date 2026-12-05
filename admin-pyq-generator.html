@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
+  <script src="math-utils.js"></script>
 
   <!-- MathJax CDN for Math, Physics & Chemistry Formula Rendering -->
   <script>
@@ -229,6 +230,9 @@
       .replace(/\n/g, '<br>');
   }
 
+  // JSON me bigde LaTeX (\frac -> form-feed aadi) wapas theek karo
+  function fixMath(o) { return window.RoitxMath ? window.RoitxMath.deepFix(o) : o; }
+
   function cleanAndParseJSON(rawStr) {
     if (!rawStr) throw new Error("AI Response is empty");
     if (typeof rawStr === 'object') return rawStr;
@@ -413,7 +417,7 @@ STRICT FORMATTING RULES (FOLLOW ABSOLUTELY):
     }
   ]
 }
-3. CRITICAL: Ensure all string values use proper JSON escaping. Do not use raw unescaped double quotes inside text; use single quotes (') or escape them. Ensure all strings are properly closed so JSON.parse never fails.`;
+3. CRITICAL: Ensure all string values use proper JSON escaping. Do not use raw unescaped double quotes inside text; use single quotes (') or escape them. Ensure all strings are properly closed so JSON.parse never fails.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH answer_en and answer_hi (the Hindi answer must show the formula too). In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >.`;
 
     const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
       method: "POST",
@@ -433,7 +437,7 @@ STRICT FORMATTING RULES (FOLLOW ABSOLUTELY):
     let rawText = data.choices?.[0]?.message?.content || data.candidates?.[0]?.content?.parts?.[0]?.text || data.result || responseText;
     if (typeof rawText === 'object') rawText = JSON.stringify(rawText);
 
-    return cleanAndParseJSON(rawText);
+    return fixMath(cleanAndParseJSON(rawText));
   }
 
 
@@ -452,7 +456,7 @@ STRICT JSON RULES:
     "summary_hi": "Detailed Hindi summary text here..."
   }
 }
-3. IMPORTANT: Ensure all string values use proper JSON escaping. Do not use raw unescaped line breaks inside strings; use \\n for line breaks. Do not break JSON syntax.`;
+3. IMPORTANT: Ensure all string values use proper JSON escaping. Do not use raw unescaped line breaks inside strings; use \\n for line breaks. Do not break JSON syntax.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH summary_en and summary_hi. In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >.`;
 
     const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
       method: "POST",
@@ -472,7 +476,7 @@ STRICT JSON RULES:
     let rawText = data.choices?.[0]?.message?.content || data.candidates?.[0]?.content?.parts?.[0]?.text || data.result || responseText;
     if (typeof rawText === 'object') rawText = JSON.stringify(rawText);
 
-    return cleanAndParseJSON(rawText);
+    return fixMath(cleanAndParseJSON(rawText));
   }
 
   async function handleMainAction() {

@@ -63,17 +63,23 @@ function renderMathJax(elements) {
 
 function ensureMathDelimiter(str) {
     if (!str) return "";
+    const RM = window.RoitxMath;
+    if (RM) str = RM.fixEscapes(String(str));     // JSON me bigde \frac, \times aadi theek karo
     let trimmed = String(str).trim();
     if (trimmed.includes("\\") && !trimmed.includes("$")) return `$${trimmed}$`;
-    return str;
+    return RM ? RM.autoMath(str) : str;           // E_i, x^2 jaise plain text ko bhi formula banao
 }
 
 function formatSolutionText(text) {
     if (!text) return "";
-    let formatted = String(text);
-    formatted = formatted.replace(/\s*([I|V|X]+\.\s*)/g, '<br>$1');
-    formatted = formatted.replace(/\s*(\d+\.\s*)/g, '<br>$1');
+    // Math ($...$) ko alag rakho, aur sirf asli step-number (I. II. 1. 2.) par line todo; 3.5 ya 0.25 jaise decimal par nahi
+    const RM = window.RoitxMath;
+    const st = RM ? RM.stash(String(text)) : null;
+    let formatted = st ? st.text : String(text);
+    formatted = formatted.replace(/(^|\s)((?:I|II|III|IV|V|VI|VII|VIII|IX|X)\.)(?=\s)\s*/g, '<br>$2 ');
+    formatted = formatted.replace(/(^|\s)(\d{1,2}\.)(?=\s)\s*/g, '<br>$2 ');
     formatted = formatted.replace(/\n/g, '<br>');
+    if (st) formatted = st.restore(formatted);
     if (formatted.startsWith('<br>')) formatted = formatted.substring(4);
     return formatted;
 }

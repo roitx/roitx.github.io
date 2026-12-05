@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
+  <script src="math-utils.js"></script>
   <script src="guard.js"></script>
 
   <!-- MathJax CDN for Formula & Symbols -->
@@ -165,14 +166,23 @@
     statusBox.innerHTML = "AI ${count} flashcards taiyar kar raha hai...";
 
     const total = parseInt(count) || 25;
-    const BATCH = 8;   // chhota batch = jaldi response, timeout nahi
+    const BATCH = 15;   // ek baar me 15 cards; baaki agle batch me, pehle bane cards ki suchi ke saath (dohrav nahi)
     const norm = (t) => String(t || '').toLowerCase().replace(/<[^>]*>/g, ' ').replace(/[^a-z0-9\u0900-\u097F]+/g, ' ').trim();
 
     const buildPrompt = (n, avoid) => `Generate exactly ${n} comprehensive study flashcards for Class ${targetClass}, Subject: ${subject}, Chapter: ${chapter}.
 Language Mode required: ${languageMode}.
-CRITICAL INSTRUCTIONS FOR BILINGUAL MODE:
-- If language is Bilingual, EVERY card front and back MUST include both formal English technical terms/formulas AND clear Hinglish/Hindi translation or explanation separated by a slash (e.g., "English text / हिन्दी या हिंग्लिश विवरण").
-- Ensure mathematical formulas and symbols are enclosed in single dollar signs (e.g., $C_nH_{2n+1}OH$ or $\\int u v \\, dx$).
+
+LANGUAGE RULES (very important):
+- Every card has FOUR text fields: front_en, front_hi, back_en, back_hi.
+- Bilingual: fill ALL four. English fields = complete, clear technical English. Hindi fields = complete Hindi (Devanagari) version with the same meaning (common English technical terms may stay in brackets). Never leave a field empty. Never put two languages in one field and never use "/" to separate languages.
+- Pure English: fill front_en and back_en, set front_hi and back_hi to "".
+- Pure Hindi: fill front_hi and back_hi, set front_en and back_en to "".
+- The back (answer) must always contain a real explanation, not just a title.
+
+MATH / SCIENCE RULES:
+- Write EVERY formula, equation, chemical formula and symbol with subscript or superscript in LaTeX between single dollar signs, e.g. $E(X)=\\\\sum_{i=1}^{n} x_i P(X=x_i)$, $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $H_2SO_4$, $E_i$. Ordinary words stay outside the dollar signs. Never write plain text like E_i, x^2 or P(E)/P(F) without dollar signs.
+- REPEAT the same formula inside BOTH the English and the Hindi fields (the Hindi front/back must show the formula too).
+- In JSON every backslash must be doubled (\\\\frac, \\\\times, \\\\theta, \\\\rightarrow).
 UNIQUENESS RULE: every card must cover a DIFFERENT concept, formula, definition or fact. Never repeat or rephrase a card.${avoid.length ? `\nALREADY CREATED (do NOT repeat or rephrase any of these):\n- ${avoid.join('\n- ')}` : ''}
 Return ONLY a valid JSON object in this exact format without any markdown backticks or extra text:
 {
@@ -182,11 +192,38 @@ Return ONLY a valid JSON object in this exact format without any markdown backti
   "language_mode": "${languageMode}",
   "cards": [
     {
-      "front": "English Question / हिंदी प्रश्न",
-      "back": "Detailed English explanation with formula / विस्तृत हिंदी विवरण"
+      "front_en": "English question",
+      "front_hi": "हिंदी प्रश्न",
+      "back_en": "Detailed English explanation with formula",
+      "back_hi": "विस्तृत हिंदी व्याख्या (वही formula के साथ)"
     }
   ]
 }`;
+
+    // Card ko dono (naye) fields me sahi karo, aur purane readers ke liye front/back ("English / हिंदी") bhi bana do
+    const joinBi = (en, hi) => (en && hi) ? `${en} / ${hi}` : (en || hi || '');
+    const normalizeCards = (pl) => {
+      const RM = window.RoitxMath;
+      if (RM) pl = RM.deepFix(pl);
+      const bilingual = /bilingual/i.test(languageMode);
+      const onlyHindi = /hindi/i.test(languageMode) && !bilingual;
+      (pl.cards || []).forEach(c => {
+        ['front', 'back'].forEach(k => {
+          if (c[k + '_en'] === undefined && c[k + '_hi'] === undefined && c[k]) {   // model ne purana "EN / HI" format diya
+            const sp = RM ? RM.splitBilingual(c[k]) : { en: c[k], hi: '' };
+            c[k + '_en'] = sp.en; c[k + '_hi'] = sp.hi;
+          }
+          c[k + '_en'] = String(c[k + '_en'] || '').trim();
+          c[k + '_hi'] = String(c[k + '_hi'] || '').trim();
+          if (bilingual && RM && c[k + '_en'] && c[k + '_hi']) {          // formula dono taraf ho
+            const fx = RM.ensureMath(c[k + '_en'], c[k + '_hi']);
+            c[k + '_en'] = fx.en; c[k + '_hi'] = fx.hi;
+          }
+          c[k] = bilingual ? joinBi(c[k + '_en'], c[k + '_hi']) : (onlyHindi ? (c[k + '_hi'] || c[k + '_en']) : (c[k + '_en'] || c[k + '_hi']));
+        });
+      });
+      return pl;
+    };
 
     const fetchBatch = async (n, avoid) => {
       const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
@@ -214,11 +251,11 @@ Return ONLY a valid JSON object in this exact format without any markdown backti
         rawText = rawText.substring(firstOpen, lastClose + 1);
       }
       try {
-        return JSON.parse(rawText);
+        return normalizeCards(JSON.parse(rawText));
       } catch (jsonErr) {
         console.warn("Standard JSON parse failed, trying sanitizer...", jsonErr);
         try {
-          return JSON.parse(rawText.replace(/[\n\r\t]/g, " "));
+          return normalizeCards(JSON.parse(rawText.replace(/[\n\r\t]/g, " ")));
         } catch (err2) {
           console.error("JSON Error:", err2, rawText);
           throw new Error("AI response mein JSON format error aaya hai. Kripya dobara Generate par click karein.");
