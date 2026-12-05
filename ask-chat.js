@@ -724,6 +724,25 @@
   //  - sirf http/https/relative links allowed (javascript: jaise links hat jaate hain)
   //  - auto-bane naam par data-mute lagta hai, taaki voice use na bole
   // =========================================================
+  // ---- DOUBT SOLVER HANDOFF ----
+  // AI jab solver.html ka link de to uske saath chhota sa doubt-prompt jud jata hai:
+  //   solver.html?q=mujhe trigonometry ke identity ratio me samjhao
+  // Solver page khulte hi ye prompt apne aap bhej deta hai (solver.js me).
+  // Prompt ka source: 1) AI ke link ka data-prompt="..."  2) na ho to user ka aakhri sawaal.
+  let lastDoubtQuery = '';
+  function cleanSolverPrompt(p) {
+    return String(p == null ? '' : p).replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f]+/g, ' ')
+      .replace(/\s+/g, ' ').trim().slice(0, 160);
+  }
+  function isSolverHref(href) {
+    return /(?:^|\/)solver\.html(?:[?#]|$)/i.test(String(href || '').trim());
+  }
+  function solverHref(prompt) {
+    const q = cleanSolverPrompt(prompt || lastDoubtQuery);
+    // 2 shabd se chhota (jaise \"doubt\") bhejne ka matlab nahi: sirf page khule
+    return q.split(' ').length >= 2 ? 'solver.html?q=' + encodeURIComponent(q) : 'solver.html';
+  }
+
   const LINK_LABELS = {
     'index': 'Home', 'classes': 'All Classes', 'premium-notes': 'Premium Notes', 'about': 'About Developer',
     'aboutus': 'About Us', 'solver': 'Doubt Solver', 'formulas': 'Formulas', 'calculator': 'Calculator',
@@ -764,11 +783,15 @@
     return sc ? /^https?$/i.test(sc[1]) : true;      // scheme hai to sirf http/https
   }
 
-  function styleAsChatLink(a, href) {
+  function styleAsChatLink(a, href, prompt) {
     Array.from(a.attributes).forEach(at => a.removeAttribute(at.name));
-    const full = /^www\./i.test(href) ? 'https://' + href : href;
-    a.setAttribute('href', full);
+    let full = /^www\./i.test(href) ? 'https://' + href : href;
     a.className = 'chat-link';
+    if (isSolverHref(full)) {                 // Doubt Solver: prompt saath me bhejo + button jaisa dikhao
+      full = solverHref(prompt);
+      a.className = 'chat-link solver-link';
+    }
+    a.setAttribute('href', full);
     if (/^(?:https?:)?\/\//i.test(full)) {
       a.setAttribute('target', '_blank');
       a.setAttribute('rel', 'noopener noreferrer');
@@ -783,8 +806,9 @@
       if (a.hasAttribute('style')) return;                        // apne bane cards/buttons ko mat chhedo
       const href = (a.getAttribute('href') || '').trim();
       const txt = (a.textContent || '').trim();
+      const dataPrompt = a.getAttribute('data-prompt') || '';   // styleAsChatLink attributes hata deta hai, isliye pehle pakdo
       if (!isSafeHref(href)) { a.replaceWith(doc.createTextNode(txt)); return; }
-      styleAsChatLink(a, href);
+      styleAsChatLink(a, href, dataPrompt);
       if (!txt || URL_LIKE_RE.test(txt)) {
         a.textContent = friendlyLinkLabel(href);
         a.setAttribute('data-mute', '1');
@@ -1916,7 +1940,7 @@ function addBotMsg(content, isHTML = false, silent = false) {
       addBotMsg(`
         <div style="border: 1px solid #8b5cf6; padding: 10px; border-radius: 8px; background: #1e1b4b; margin-top: 5px;">
           <div style="font-size: 13px; font-weight: bold; color: #a78bfa; margin-bottom: 4px;">❓ Doubt Ya Question Hai?</div>
-          <a href="solver.html" style="display: inline-flex; align-items: center; gap: 6px; background: #7c3aed; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; font-size: 12px; margin-top: 4px;">
+          <a href="${escapeHtml(solverHref(raw))}" style="display: inline-flex; align-items: center; gap: 6px; background: #7c3aed; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; font-size: 12px; margin-top: 4px;">
             ${SVG.external} Open Doubt Solver Panel
           </a>
         </div>
@@ -2525,6 +2549,13 @@ When a user asks for classes, study materials, subjects, tools, or website navig
 4. Game section 
    - Practice Math, science and CA With Fun: <a href="fun.html">Game</a>
 
+### 🧩 DOUBT SOLVER HANDOFF (important)
+When you suggest the Doubt Solver for a student's doubt/concept (long solving, step-by-step help, or when the student seems stuck), write the link as:
+<a href="solver.html" data-prompt="mujhe trigonometry ke identities ratio me samjhao">Doubt Solver</a>
+- data-prompt = the student's doubt rewritten as ONE short first-person message (max 12 words, same language as the student, specific topic/chapter, plain text, no quotes, no HTML, no links).
+- Example: student asks about Newton's laws -> data-prompt="mujhe newton ke teeno niyam example ke saath samjhao".
+- Always add data-prompt on the solver.html link. When the student taps it, the Doubt Solver opens and sends that message automatically.
+
 ### 🔊 VOICE-FRIENDLY OUTPUT RULES (jawab bolkar sunaya jata hai)
 - Math hamesha \\( ... \\) (inline) ya \\[ ... \\] (alag line) me likho. Plain text me x^2 ya raw HTML/markdown tables kabhi mat likho.
 - Sirf upar diye <a> links ke alawa koi HTML tag mat likho. Code blocks aur lambi tables avoid karo.
@@ -2572,6 +2603,7 @@ When a user asks for classes, study materials, subjects, tools, or website navig
 
   // ---- GROQ AI API CALL ----
   async function askGroqAI(userQuery, memoryLabel) {
+    lastDoubtQuery = cleanSolverPrompt(memoryLabel || userQuery);   // solver link me fallback prompt
     const typing = showTyping();
     const SUPABASE_FUNCTION_URL = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task";           // purana (fallback)
     const FAST_FUNCTION_URL = "https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task-fast";         // naya, sirf Groq ke liye

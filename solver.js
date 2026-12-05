@@ -8,6 +8,16 @@ let selectedSubject = 'General';
 let selectedBase64Image = null; 
 let cropperInstance = null;      
 
+// ask-chat se aaya doubt: solver.html?q=mujhe trigonometry ke identities ratio me samjhao
+// Page khulte hi ye message apne aap bhej diya jata hai (neeche autoSendIncomingPrompt).
+const INCOMING_PROMPT = (function () {
+  try {
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (!q) return '';
+    return q.replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+  } catch (e) { return ''; }
+})();
+
 let isDrawing = false;
 let drawColor = '#ef4444'; 
 let drawLineWidth = 4;
@@ -698,7 +708,7 @@ async function solve() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const chatContainer = document.getElementById("answerHistory");
-  if (chatContainer && chatContainer.children.length === 0) {
+  if (chatContainer && chatContainer.children.length === 0 && !INCOMING_PROMPT) {
     renderLanguageSelection();
   }
 });
@@ -713,27 +723,22 @@ function triggerImagePicker() {
   if (!modal) {
     modal = document.createElement("div");
     modal.id = "imageSourceModal";
-    modal.style.cssText = `
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(0,0,0,0.7); display: flex; align-items: center;
-      justify-content: center; z-index: 10000; backdrop-filter: blur(4px);
-    `;
+    modal.className = "cm-pick";
     modal.innerHTML = `
-      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; width: 90%; max-width: 340px; padding: 20px; text-align: center; color: var(--text); font-family: system-ui, sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
-        <h4 style="margin: 0 0 14px 0; font-size: 16px; color: var(--accent);">📸 Image Source Chunein</h4>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <button onclick="openCameraInput()" style="background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-            📷 Direct Camera Kholein
-          </button>
-          <button onclick="openGalleryInput()" style="background: var(--hover); color: var(--text); border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-            📁 File Manager / Gallery
-          </button>
-          <button onclick="closeImageSourceModal()" style="background: transparent; color: var(--muted); border: none; padding: 8px; font-size: 13px; cursor: pointer;">
-            ✖ Cancel
-          </button>
-        </div>
+      <div class="cm-pick-card" role="dialog" aria-modal="true" aria-label="Photo kahan se lein">
+        <div class="cm-pick-title">Photo kahan se lein?</div>
+        <button type="button" class="cm-pick-btn primary" onclick="openCameraInput()">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Camera se khichein
+        </button>
+        <button type="button" class="cm-pick-btn" onclick="openGalleryInput()">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Gallery se chunein
+        </button>
+        <button type="button" class="cm-pick-cancel" onclick="closeImageSourceModal()">Cancel</button>
       </div>
     `;
+    modal.addEventListener("click", e => { if (e.target === modal) closeImageSourceModal(); });
     document.body.appendChild(modal);
   } else {
     modal.style.display = "flex";
@@ -771,294 +776,238 @@ function openGalleryInput() {
 }
 
 /* =====================================================
-   IMAGE UPLOAD, CROP & PENCIL HIGHLIGHT HELPERS
+   IMAGE UPLOAD  ->  CROP  ->  HIGHLIGHT
+   Modal ka HTML solver.html me (#cropperModal), design solver.css me (.cm-*).
+   Step 1: Cropper.js se crop / rotate.  Step 2: canvas par pen ya marker se highlight.
    ===================================================== */
 
-function updateModalTitle(titleText) {
-  const modalHeader = document.querySelector("#cropperModal h3") || document.querySelector("#cropperModal .modal-title");
-  if (modalHeader) {
-    modalHeader.innerText = titleText;
-  }
+const CM_COLORS = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#8b5cf6'];
+const CM_SIZES = [3, 6, 10];           // pen ki motai (canvas width 600 ke hisaab se)
+let cmTool = 'pen';                    // 'pen' | 'marker'
+let cmSize = 1;
+let cmSrc = '';                        // asli photo (crop par wapas aane ke liye)
+let cmBase = null;                     // crop ki hui photo (canvas)
+let cmStrokes = [];                    // poore ho chuke strokes
+let cmCurrent = null;                  // abhi ungli se bana raha stroke
+let cmRaf = 0;
+
+function cmEl(id) { return document.getElementById(id); }
+function cmSetStep(step) {
+  const m = cmEl('cropperModal');
+  if (!m) return;
+  m.setAttribute('data-step', step);
+  m.querySelectorAll('.cm-step').forEach(li => {
+    const order = { crop: 0, mark: 1 };
+    const me = order[li.getAttribute('data-s')], now = order[step];
+    li.classList.toggle('on', me === now);
+    li.classList.toggle('done', me < now);
+  });
 }
 
+function cmBuildSwatches() {
+  const box = cmEl('cmColors');
+  if (!box || box.childElementCount) return;
+  CM_COLORS.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cm-swatch';
+    b.style.setProperty('--c', c);
+    b.setAttribute('data-c', c);
+    b.setAttribute('aria-label', 'Rang ' + c);
+    b.onclick = () => setDrawColor(c);
+    box.appendChild(b);
+  });
+}
+
+function cmSyncTools() {
+  document.querySelectorAll('#cropperModal [data-tool]').forEach(b => {
+    const on = b.getAttribute('data-tool') === cmTool;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('#cropperModal .cm-swatch').forEach(b => {
+    const on = b.getAttribute('data-c') === drawColor;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('#cropperModal [data-size]').forEach(b => {
+    const on = Number(b.getAttribute('data-size')) === cmSize;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const has = cmStrokes.length > 0;
+  const u = cmEl('cmUndo'), r = cmEl('cmClear');
+  if (u) u.disabled = !has;
+  if (r) r.disabled = !has;
+}
+
+/* ---------- File chunna -> modal kholna ---------- */
 function handleSolverImagePreview(event) {
-  const file = event.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const cropperModal = document.getElementById("cropperModal");
-      const cropperImg = document.getElementById("cropperImageSrc");
-
-      if (cropperImg && cropperModal) {
-        updateModalTitle("✂️ Question Crop Karein"); 
-        
-        const oldActions = document.getElementById("cropperActionBtns");
-        if(oldActions) oldActions.remove();
-
-        // Enforce parent modal container styling fixes dynamically
-        const modalContainer = cropperModal.querySelector('.modal-content') || cropperModal.firstElementChild;
-        if (modalContainer) {
-          modalContainer.style.cssText = `
-            display: flex !important;
-            flex-direction: column !important;
-            max-height: 90vh !important;
-            width: 92% !important;
-            max-width: 500px !important;
-            overflow-y: auto !important;
-            box-sizing: border-box !important;
-            padding: 16px !important;
-            background: var(--surface) !important;
-            border-radius: 12px !important;
-          `;
-        }
-
-        cropperImg.style.display = "block";
-        cropperImg.style.maxWidth = "100%";
-        cropperImg.style.maxHeight = "55vh";
-        cropperImg.src = e.target.result;
-        cropperModal.style.display = "flex";
-
-        if (cropperInstance) {
-          cropperInstance.destroy();
-        }
-
-        setTimeout(() => {
-          if (typeof Cropper !== 'undefined') {
-            cropperInstance = new Cropper(cropperImg, {
-              viewMode: 1,
-              autoCropArea: 0.9,
-              responsive: true,
-              background: false
-            });
-          } else {
-            selectedBase64Image = e.target.result;
-            showPreviewUI(selectedBase64Image);
-            closeCropperModal();
-          }
-        }, 150);
-      } else {
-        selectedBase64Image = e.target.result;
-        showPreviewUI(selectedBase64Image);
-      }
-    };
-    reader.readAsDataURL(file);
-  }
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { showToast && showToast('Sirf photo (image) chunein'); event.target.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = e => openCropperModal(e.target.result);
+  reader.readAsDataURL(file);
 }
+
+function openCropperModal(src) {
+  const modal = cmEl('cropperModal');
+  const img = cmEl('cropperImageSrc');
+  if (!modal || !img) { selectedBase64Image = src; showPreviewUI(src); return; }
+
+  cmBuildSwatches();
+  cmSrc = src;
+  cmStrokes = []; cmCurrent = null; cmBase = null;
+  drawColor = CM_COLORS[0]; cmTool = 'pen'; cmSize = 1;
+  cmSyncTools();
+  cmStartCrop();
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('cm-lock');
+  const first = cmEl('cmClose'); if (first) first.focus({ preventScroll: true });
+}
+
+function cmStartCrop() {
+  const img = cmEl('cropperImageSrc');
+  if (!img) return;
+  cmSetStep('crop');
+  if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+  img.onload = () => {
+    requestAnimationFrame(() => {
+      if (typeof Cropper === 'undefined') {            // library na mile to seedha highlight step
+        cmToMark(cmCanvasFromImage(img));
+        return;
+      }
+      cropperInstance = new Cropper(img, {
+        viewMode: 1, dragMode: 'move', autoCropArea: 0.9, responsive: true,
+        background: false, guides: true, center: false, highlight: false,
+        toggleDragModeOnDblclick: false, checkOrientation: true
+      });
+    });
+  };
+  img.removeAttribute('src');
+  img.src = cmSrc;
+}
+
+function cmCanvasFromImage(img) {
+  const max = 1280;
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+/* ---------- Step 1 ke buttons ---------- */
+function cmRotate(deg) { if (cropperInstance) cropperInstance.rotate(deg); }
+function cmResetCrop() { if (cropperInstance) cropperInstance.reset(); }
 
 function applyImageCrop() {
   if (cropperInstance) {
-    const croppedCanvas = cropperInstance.getCroppedCanvas({
-      maxWidth: 1024,
-      maxHeight: 1024
-    });
-
-    if (croppedCanvas) {
-      setupPencilCanvas(croppedCanvas);
-      return;
-    }
+    const c = cropperInstance.getCroppedCanvas({ maxWidth: 1280, maxHeight: 1280, imageSmoothingQuality: 'high' });
+    if (c) { cmToMark(c); return; }
   }
   closeCropperModal();
 }
 
-/* =====================================================
-   FIXED RESPONSIVE HIGHLIGHT CANVAS & MODAL LOGIC
-   ===================================================== */
-
-function setupPencilCanvas(croppedCanvas) {
-  updateModalTitle("✏️ Question Highlight Karein");
-
-  if (cropperInstance) {
-    cropperInstance.destroy();
-    cropperInstance = null;
-  }
-
-  const cropperImg = document.getElementById("cropperImageSrc");
-  if (cropperImg) cropperImg.style.display = "none";
-
-  // 1. Root Modal Body Container Layout Override (Forces Vertical Layout)
-  const modalBody = cropperImg ? cropperImg.parentElement : null;
-  if (modalBody) {
-    modalBody.setAttribute("style", "display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important; box-sizing: border-box !important; overflow-y: auto !important;");
-  }
-
-  let drawCanvas = document.getElementById("pencilCanvas");
-  if (!drawCanvas) {
-    drawCanvas = document.createElement("canvas");
-    drawCanvas.id = "pencilCanvas";
-    if (cropperImg && cropperImg.parentNode) {
-      cropperImg.parentNode.appendChild(drawCanvas);
-    }
-  }
-
-  // Purely Responsive Fixed Layout Settings
-  drawCanvas.style.cssText = `
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    max-height: 42vh !important;
-    border-radius: 8px;
-    touch-action: none;
-    cursor: crosshair;
-    display: block !important;
-    margin: 0 auto 12px auto !important;
-    object-fit: contain;
-    background: var(--bg);
-    box-sizing: border-box;
-    border: 1px solid var(--border);
-  `;
-
-  drawCanvas.width = croppedCanvas.width;
-  drawCanvas.height = croppedCanvas.height;
-  const ctx = drawCanvas.getContext("2d");
-  ctx.drawImage(croppedCanvas, 0, 0);
-
-  strokeHistory = [];
-  saveCanvasState(drawCanvas);
-
-  setupDrawingEvents(drawCanvas, ctx);
-
-  let actionBtnGroup = document.getElementById("cropperActionBtns");
-  if (!actionBtnGroup) {
-    actionBtnGroup = document.createElement("div");
-    actionBtnGroup.id = "cropperActionBtns";
-    if (drawCanvas.parentNode) {
-      drawCanvas.parentNode.appendChild(actionBtnGroup);
-    }
-  }
-
-  // Force pure vertical layout for controls below canvas
-  actionBtnGroup.style.cssText = `
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px !important;
-    margin-top: 8px !important;
-    width: 100% !important;
-    align-items: center !important;
-    box-sizing: border-box !important;
-  `;
-
-  actionBtnGroup.innerHTML = `
-    <!-- Color Palette & Tools Bar -->
-    <div style="display: flex; gap: 8px; align-items: center; justify-content: center; background: var(--bg); padding: 8px 12px; border-radius: 20px; border: 1px solid var(--border); width: 100%; max-width: 100%; box-sizing: border-box; flex-wrap: wrap;">
-      <span style="font-size: 12px; color: var(--muted); font-weight: bold; white-space: nowrap;">Color:</span>
-      <button type="button" onclick="setDrawColor('#ef4444')" style="width:24px; height:24px; border-radius:50%; background:#ef4444; border:2px solid #fff; cursor:pointer; flex-shrink:0;"></button>
-      <button type="button" onclick="setDrawColor('#f59e0b')" style="width:24px; height:24px; border-radius:50%; background:#f59e0b; border:2px solid #fff; cursor:pointer; flex-shrink:0;"></button>
-      <button type="button" onclick="setDrawColor('#10b981')" style="width:24px; height:24px; border-radius:50%; background:#10b981; border:2px solid #fff; cursor:pointer; flex-shrink:0;"></button>
-      <div style="width: 1px; height: 16px; background: var(--border); margin: 0 4px;"></div>
-      <button type="button" onclick="undoLastStroke()" style="background:var(--border); border:none; color:var(--text); padding:6px 12px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:bold; white-space:nowrap;">↩️ Undo</button>
-      <button type="button" onclick="clearCanvasStrokes()" style="background:var(--border); border:none; color:var(--text); padding:6px 12px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:bold; white-space:nowrap;">🗑️ Reset</button>
-    </div>
-
-    <!-- Action Buttons Row -->
-    <div style="display: flex; gap: 10px; width: 100%; justify-content: space-between; box-sizing: border-box;">
-      <button type="button" onclick="saveHighlightedImage()" style="flex: 1; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; text-align: center;">✅ Done & Send</button>
-      <button type="button" onclick="closeCropperModal()" style="background: var(--hover); color: var(--text); border: none; padding: 12px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold;">✖ Cancel</button>
-    </div>
-  `;
-
-  const defaultFooter = document.getElementById("cropperDefaultFooter");
-  if (defaultFooter) defaultFooter.style.display = "none";
+/* ---------- Step 2: highlight ---------- */
+function cmToMark(canvas) {
+  if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+  cmBase = canvas;
+  cmStrokes = []; cmCurrent = null;
+  const c = cmEl('pencilCanvas');
+  if (!c) return;
+  c.width = canvas.width; c.height = canvas.height;
+  cmBindCanvas(c);
+  cmSetStep('mark');
+  cmDraw();
+  cmSyncTools();
 }
 
-  
+function cmBackToCrop() { cmStrokes = []; cmCurrent = null; cmStartCrop(); }
 
-function setupDrawingEvents(canvas, ctx) {
-  function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-
-    let clientX = e.clientX;
-    let clientY = e.clientY;
-    if (e.touches && e.touches[0]) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    }
-    return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY
-    };
+function cmPath(ctx, pts) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  if (pts.length === 1) { ctx.lineTo(pts[0].x + 0.01, pts[0].y); return; }
+  if (pts.length === 2) { ctx.lineTo(pts[1].x, pts[1].y); return; }
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+    ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
   }
+  const l = pts[pts.length - 1];
+  ctx.lineTo(l.x, l.y);
+}
 
-  function startDraw(e) {
-    isDrawing = true;
-    const pos = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-    ctx.strokeStyle = drawColor;
-    ctx.lineWidth = drawLineWidth * (canvas.width / 600);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-  }
-
-  function draw(e) {
-    if (!isDrawing) return;
-    if (e.cancelable) e.preventDefault();
-    const pos = getPos(e);
-    ctx.lineTo(pos.x, pos.y);
+// Har baar photo + saare strokes dobara bante hain: undo aasan, aur marker ka rang beech me gaadha nahi hota
+function cmDraw() {
+  const c = cmEl('pencilCanvas');
+  if (!c || !cmBase) return;
+  const ctx = c.getContext('2d');
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.drawImage(cmBase, 0, 0);
+  const all = cmCurrent ? cmStrokes.concat([cmCurrent]) : cmStrokes;
+  all.forEach(s => {
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.w;
+    if (s.mode === 'marker') { ctx.globalAlpha = 0.4; ctx.globalCompositeOperation = 'multiply'; ctx.lineCap = 'square'; }
+    cmPath(ctx, s.pts);
     ctx.stroke();
-  }
-
-  function stopDraw() {
-    if (isDrawing) {
-      isDrawing = false;
-      saveCanvasState(canvas);
-    }
-  }
-
-  canvas.onmousedown = startDraw;
-  canvas.onmousemove = draw;
-  canvas.onmouseup = stopDraw;
-
-  canvas.ontouchstart = startDraw;
-  canvas.ontouchmove = draw;
-  canvas.ontouchend = stopDraw;
+    ctx.restore();
+  });
 }
+function cmQueueDraw() { if (cmRaf) return; cmRaf = requestAnimationFrame(() => { cmRaf = 0; cmDraw(); }); }
 
-function setDrawColor(color) {
-  drawColor = color;
-}
-
-function saveCanvasState(canvas) {
-  if (strokeHistory.length > 10) strokeHistory.shift();
-  strokeHistory.push(canvas.toDataURL());
-}
-
-function undoLastStroke() {
-  const drawCanvas = document.getElementById("pencilCanvas");
-  if (!drawCanvas || strokeHistory.length <= 1) return;
-  
-  strokeHistory.pop();
-  const previousState = strokeHistory[strokeHistory.length - 1];
-  
-  const ctx = drawCanvas.getContext("2d");
-  const img = new Image();
-  img.onload = () => {
-    ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-    ctx.drawImage(img, 0, 0);
+function cmBindCanvas(c) {
+  if (c.dataset.bound) return;
+  c.dataset.bound = '1';
+  const pos = e => {
+    const r = c.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
   };
-  img.src = previousState;
+  c.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    const k = c.width / 600;
+    const base = CM_SIZES[cmSize] * k;
+    cmCurrent = { mode: cmTool, color: drawColor, w: cmTool === 'marker' ? base * 3.2 : base, pts: [pos(e)] };
+    cmQueueDraw();
+  });
+  c.addEventListener('pointermove', e => {
+    if (!cmCurrent) return;
+    e.preventDefault();
+    cmCurrent.pts.push(pos(e));
+    cmQueueDraw();
+  });
+  const end = () => {
+    if (!cmCurrent) return;
+    cmStrokes.push(cmCurrent);
+    cmCurrent = null;
+    cmDraw();
+    cmSyncTools();
+  };
+  c.addEventListener('pointerup', end);
+  c.addEventListener('pointercancel', end);
 }
 
-function clearCanvasStrokes() {
-  if (strokeHistory.length > 0) {
-    const drawCanvas = document.getElementById("pencilCanvas");
-    const ctx = drawCanvas.getContext("2d");
-    const originalState = strokeHistory[0];
-    const img = new Image();
-    img.onload = () => {
-      ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-      ctx.drawImage(img, 0, 0);
-      strokeHistory = [originalState];
-    };
-    img.src = originalState;
-  }
-}
+function setDrawColor(color) { drawColor = color; cmSyncTools(); }
+function setDrawTool(tool) { cmTool = tool; cmSyncTools(); }
+function setDrawSize(i) { cmSize = i; cmSyncTools(); }
+function undoLastStroke() { if (!cmStrokes.length) return; cmStrokes.pop(); cmDraw(); cmSyncTools(); }
+function clearCanvasStrokes() { if (!cmStrokes.length) return; cmStrokes = []; cmDraw(); cmSyncTools(); }
 
 function saveHighlightedImage() {
-  const drawCanvas = document.getElementById("pencilCanvas");
-  if (drawCanvas) {
-    selectedBase64Image = drawCanvas.toDataURL("image/jpeg", 0.85);
+  const c = cmEl('pencilCanvas');
+  if (c && cmBase) {
+    cmCurrent = null;
+    cmDraw();
+    selectedBase64Image = c.toDataURL('image/jpeg', 0.85);
     showPreviewUI(selectedBase64Image);
   }
   closeCropperModal();
@@ -1072,38 +1021,29 @@ function showPreviewUI(base64Src) {
 }
 
 function closeCropperModal() {
-  const cropperModal = document.getElementById("cropperModal");
-  if (cropperModal) cropperModal.style.display = "none";
-
-  if (cropperInstance) {
-    cropperInstance.destroy();
-    cropperInstance = null;
-  }
-
-  const cropperImg = document.getElementById("cropperImageSrc");
-  if (cropperImg) cropperImg.style.display = "block";
-
-  const drawCanvas = document.getElementById("pencilCanvas");
-  if (drawCanvas) drawCanvas.remove();
-
-  const actionBtns = document.getElementById("cropperActionBtns");
-  if (actionBtns) actionBtns.remove();
-
-  const fileInput = document.getElementById("solverImageInput");
-  if (fileInput) fileInput.value = "";
-
-  const camInput = document.getElementById("cameraDirectInput");
-  if (camInput) camInput.value = "";
-  
-  updateModalTitle("✂️ Question Crop Karein"); 
+  const modal = cmEl('cropperModal');
+  if (modal) { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
+  document.body.classList.remove('cm-lock');
+  if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+  const img = cmEl('cropperImageSrc'); if (img) { img.onload = null; img.removeAttribute('src'); }
+  const c = cmEl('pencilCanvas'); if (c) { c.width = 1; c.height = 1; }
+  cmBase = null; cmStrokes = []; cmCurrent = null; cmSrc = '';
+  ['solverImageInput', 'cameraDirectInput'].forEach(id => { const f = cmEl(id); if (f) f.value = ''; });
 }
+
+document.addEventListener('keydown', e => {
+  const m = cmEl('cropperModal');
+  if (!m || !m.classList.contains('open')) return;
+  if (e.key === 'Escape') closeCropperModal();
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && m.getAttribute('data-step') === 'mark') { e.preventDefault(); undoLastStroke(); }
+});
 
 function removeSelectedImage() {
   selectedBase64Image = null;
   const previewImg = document.getElementById("imagePreview");
   const previewContainer = document.getElementById("imagePreviewContainer");
   const fileInput = document.getElementById("solverImageInput");
-  
+
   if (previewImg) previewImg.src = "";
   if (previewContainer) previewContainer.style.display = "none";
   if (fileInput) fileInput.value = "";
@@ -1538,7 +1478,7 @@ async function submitAdminDoubtModal() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const chatContainer = document.getElementById("answerHistory");
-  if (chatContainer && chatContainer.children.length === 0) {
+  if (chatContainer && chatContainer.children.length === 0 && !INCOMING_PROMPT) {
     renderLanguageSelection();
   }
   checkSolvedNotification();
@@ -2796,3 +2736,38 @@ Object.assign(I18N.en,       { l_ok:'Checked the answer against the plan: every 
 Object.assign(I18N.hinglish, { l_slow:'Bada AI abhi dheere chal raha hai, chhote AI ka jawab dikha raha hoon' });
 Object.assign(I18N.hi,       { l_slow:'बड़ा AI अभी धीमा चल रहा है, छोटे AI का उत्तर दिखा रहा हूँ' });
 Object.assign(I18N.en,       { l_slow:'The main AI is slow right now, showing the fast AI\'s answer' });
+
+
+/* =====================================================
+   ASK-CHAT SE AAYA DOUBT: page khulte hi message apne aap jata hai
+   ===================================================== */
+(function autoSendIncomingPrompt() {
+  if (!INCOMING_PROMPT) return;
+
+  // Topic dekh kar subject chuno (taaki AI sahi subject ke hisaab se jawab de)
+  function guessSubject(t) {
+    const x = t.toLowerCase();
+    if (/(trigonometr|\balgebra|calculus|integral|derivative|differentiat|matri(?:x|ces)|determinant|\bvectors?\b|probabilit|geometry|\b(?:sin|cos|tan|cot|sec|cosec)\b|\bmaths?\b|ganit|गणित|equation|quadratic|polynomial|\blimits?\b|logarithm|sequence|statistic|identit)/.test(x)) return 'Mathematics';
+    if (/(physics|newton|\bforce\b|motion|velocity|acceleration|electric|magnet|optics|\blens\b|\bcurrent\b|\bwaves?\b|thermo|gravity|bhautik|भौतिक|projectile|kinematic|circuit|nuclear|\bwork\b.*energy)/.test(x)) return 'Physics';
+    return '';
+  }
+
+  async function run() {
+    const ta = document.getElementById('question');
+    if (!ta) return;
+    const sub = guessSubject(INCOMING_PROMPT);
+    if (sub) selectedSubject = sub;
+    if (typeof applyUiLanguage === 'function') applyUiLanguage();
+    ta.value = INCOMING_PROMPT;
+    try { await solve(); }
+    finally {
+      // refresh par dobara na chale: ?q= hata do
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) {}
+    }
+  }
+
+  // sab (supabase, listeners, purani chat restore) taiyar hone ke baad
+  const go = () => setTimeout(run, 350);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();

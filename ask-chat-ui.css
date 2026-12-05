@@ -111,3 +111,20 @@ body.tools-open .toolsBtn{background:rgba(34,211,238,.18);border-color:rgba(34,2
 /* sidebar cards ke text ek jaise size ke */
 .right .card > div:not(.tools){font-size:13.5px;color:#cbd5e1}
 .right .card ul{font-size:13.5px;line-height:1.6}
+
+/* ---------- Doubt Solver link: tap karte hi solver khulta hai aur doubt apne aap chala jata hai ---------- */
+.msg.bot a.chat-link.solver-link{
+  display:inline-flex;align-items:center;gap:7px;margin:4px 2px;padding:7px 14px 7px 10px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(59,130,246,.22));
+  border:1px solid rgba(167,139,250,.55);color:#e0e7ff;font-size:.95em;font-weight:700;line-height:1.2;
+  box-shadow:0 4px 14px rgba(99,102,241,.22);transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.msg.bot a.chat-link.solver-link::before{
+  content:"";width:18px;height:18px;flex:none;background:#c4b5fd;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z'/%3E%3Cpath d='M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z'/%3E%3Cpath d='M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z'/%3E%3C/svg%3E") center/contain no-repeat}
+.msg.bot a.chat-link.solver-link::after{
+  content:"";width:14px;height:14px;flex:none;background:#a5b4fc;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.msg.bot a.chat-link.solver-link:hover{border-color:#c4b5fd;background:linear-gradient(135deg,rgba(139,92,246,.32),rgba(59,130,246,.32))}
+.msg.bot a.chat-link.solver-link:active{transform:scale(.97)}

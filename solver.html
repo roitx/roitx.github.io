@@ -33,7 +33,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="solver.css">
+  <link rel="stylesheet" href="solver.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
@@ -154,27 +154,100 @@
     </div>
 
   </div>
-<!-- IMAGE CROPPER MODAL -->
-<div id="cropperModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); z-index:10000; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
-  <div style="background:var(--surface); border:1px solid var(--accent); border-radius:12px; width:90%; max-width:500px; padding:15px; color:var(--text); display:flex; flex-direction:column; gap:12px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="margin:0; font-size:15px; color:var(--accent);">✂️ Question Crop / Highlight Karein</h3>
-      <button onclick="closeCropperModal()" style="background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer;">✖</button>
-    </div>
-    
-    <div id="cropperWrapper" style="max-height:55vh; overflow:hidden; background:var(--bg); border-radius:8px; display:flex; justify-content:center; align-items:center;">
-      <img id="cropperImageSrc" src="" style="max-width:100%; display:block;">
+<!-- IMAGE CROP + HIGHLIGHT MODAL (design: solver.css me .cm-*, logic: solver.js me) -->
+<div id="cropperModal" class="cm" data-step="crop" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Question crop aur highlight">
+  <div class="cm-sheet">
+
+    <header class="cm-top">
+      <button type="button" id="cmClose" class="cm-ic" onclick="closeCropperModal()" aria-label="Band karein">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <ol class="cm-steps" aria-label="Steps">
+        <li class="cm-step on" data-s="crop">
+          <span class="cm-step-dot"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></span>Crop
+        </li>
+        <li class="cm-step-line" aria-hidden="true"></li>
+        <li class="cm-step" data-s="mark">
+          <span class="cm-step-dot"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>Highlight
+        </li>
+      </ol>
+      <span class="cm-top-gap"></span>
+    </header>
+
+    <div class="cm-stage">
+      <div id="cropperWrapper" class="cm-pane cm-pane-crop">
+        <img id="cropperImageSrc" alt="Selected question photo">
+      </div>
+      <div class="cm-pane cm-pane-mark">
+        <canvas id="pencilCanvas" aria-label="Question photo, ungli se highlight karein"></canvas>
+      </div>
+      <p class="cm-hint cm-hint-crop">Sirf sawaal wala hissa frame me rakhein</p>
+      <p class="cm-hint cm-hint-mark">Jis line me doubt hai use circle ya underline karein</p>
     </div>
 
-    <div id="cropperDefaultFooter" style="display:flex; gap:10px; justify-content:flex-end;">
-      <button onclick="closeCropperModal()" style="background:var(--border); border:none; color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer; font-size:12px;">Cancel</button>
-      <button onclick="applyImageCrop()" style="background:var(--accent); border:none; color:#fff; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:12px;">Crop & Highlight</button>
-    </div>
+    <!-- Step 1 controls -->
+    <footer class="cm-bar cm-bar-crop">
+      <div class="cm-group">
+        <button type="button" class="cm-ic" onclick="cmRotate(-90)" aria-label="Left ghumayein" title="Left ghumayein">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button type="button" class="cm-ic" onclick="cmRotate(90)" aria-label="Right ghumayein" title="Right ghumayein">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button type="button" class="cm-ic" onclick="cmResetCrop()" aria-label="Crop reset karein" title="Reset">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+        </button>
+      </div>
+      <button type="button" class="cm-primary" onclick="applyImageCrop()">
+        Aage
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </footer>
+
+    <!-- Step 2 controls -->
+    <footer class="cm-bar cm-bar-mark">
+      <div class="cm-row">
+        <div class="cm-seg" role="group" aria-label="Pen ya marker">
+          <button type="button" class="cm-seg-btn on" data-tool="pen" aria-pressed="true" onclick="setDrawTool('pen')">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Pen
+          </button>
+          <button type="button" class="cm-seg-btn" data-tool="marker" aria-pressed="false" onclick="setDrawTool('marker')">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>Marker
+          </button>
+        </div>
+        <div id="cmColors" class="cm-colors" role="group" aria-label="Rang"></div>
+      </div>
+      <div class="cm-row">
+        <div class="cm-sizes" role="group" aria-label="Motai">
+          <button type="button" class="cm-size" data-size="0" aria-label="Patla" onclick="setDrawSize(0)"><i style="--d:4px"></i></button>
+          <button type="button" class="cm-size on" data-size="1" aria-label="Medium" onclick="setDrawSize(1)"><i style="--d:8px"></i></button>
+          <button type="button" class="cm-size" data-size="2" aria-label="Mota" onclick="setDrawSize(2)"><i style="--d:13px"></i></button>
+        </div>
+        <span class="cm-gap"></span>
+        <button type="button" id="cmUndo" class="cm-ic" onclick="undoLastStroke()" aria-label="Undo" title="Undo" disabled>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </button>
+        <button type="button" id="cmClear" class="cm-ic" onclick="clearCanvasStrokes()" aria-label="Saare nishaan hatayein" title="Sab hatao" disabled>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        </button>
+      </div>
+      <div class="cm-row">
+        <button type="button" class="cm-ghost" onclick="cmBackToCrop()">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Crop
+        </button>
+        <button type="button" class="cm-primary" onclick="saveHighlightedImage()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Photo jodein
+        </button>
+      </div>
+    </footer>
+
   </div>
 </div>
 
   <!-- SOLVER JS PATH -->
-  <script src="solver.js?v=6"></script>
+  <script src="solver.js?v=7"></script>
 
 </body>
 </html>
