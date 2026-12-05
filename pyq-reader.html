@@ -40,7 +40,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-    body { background: var(--bg); color: var(--text-main); padding: 15px; display: flex; justify-content: center; min-height: 100vh; }
+    body { background: var(--bg); color: var(--text-main); padding: 15px; display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; }
 
     /* SCROLLABLE CHEMICAL EQUATION CONTAINER */
     .chem-scroll {
@@ -74,7 +74,7 @@
       transition: width 0.1s ease;
     }
 
-    .reader-card { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 50px; }
+    .reader-card { width: 100%; min-width: 0; max-width: 680px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 50px; }
 
     /* STICKY TOP TOOLBAR */
     .sticky-bar {
@@ -85,15 +85,20 @@
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 10px 14px;
+      padding: 8px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px 8px;
     }
-    .bar-btn-group { display: flex; gap: 8px; align-items: center; }
+    .bar-seg { display: flex; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 3px; gap: 2px; }
+    .bar-seg .btn-tool { border: 0; background: transparent; padding: 6px 10px; border-radius: 9px; }
+    .bar-seg .btn-tool.active { background: var(--accent); color: #0f172a; }
+    .btn-tool.sq { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 10px; }
+    .btn-tool .cnt { font-size: 11px; }
+    .bar-btn-group { display: flex; gap: 6px; align-items: center; }
     .btn-tool {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
@@ -129,13 +134,16 @@
       border-radius: 20px;
       padding: 20px;
     }
-    .overview-title { font-size: 13px; font-weight: 800; color: #c084fc; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .overview-title { font-size: 13px; font-weight: 800; color: #c084fc; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 
     /* SUMMARY CONTENT STYLING */
     .summary-content {
       color: #cbd5e1 !important;
       font-size: var(--reader-font-size);
       line-height: 1.6;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .summary-content h1, .summary-content h2, .summary-content h3, 
@@ -156,6 +164,9 @@
     }
 
     /* SEARCH IN READER */
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .search-wrap .reader-search { padding-left: 40px; }
     .reader-search {
       width: 100%;
       height: 42px;
@@ -182,9 +193,12 @@
     }
     .ans-card:hover { border-color: rgba(56, 189, 248, 0.3); }
 
-    .q-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .q-meta-group { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .q-text { font-size: calc(var(--reader-font-size) + 1px); font-weight: 700; color: #f8fafc !important; line-height: 1.5; }
+    .ans-card { min-width: 0; max-width: 100%; }
+    .q-top { display: flex; align-items: center; gap: 8px; }
+    .q-num { font-size: 12px; font-weight: 800; color: #0f172a; background: var(--accent); padding: 3px 10px; border-radius: 8px; flex-shrink: 0; }
+    .q-top .meta-badges { margin-top: 0; flex-wrap: wrap; min-width: 0; }
+    .q-top .q-actions { margin-left: auto; }
+    .q-text { font-size: calc(var(--reader-font-size) + 1px); font-weight: 700; color: #f8fafc !important; line-height: 1.55; min-width: 0; overflow-wrap: anywhere; }
     
     .meta-badges { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
     .badge-meta {
@@ -205,12 +219,52 @@
     .btn-icon-action:hover { color: var(--accent); background: rgba(255,255,255,0.1); }
     .btn-icon-action.bookmarked { color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
 
-    .ans-eng { border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.06); padding: 12px 14px; border-radius: 14px; color: #cbd5e1 !important; }
-    .ans-hin { border-left: 3px solid #3b82f6; background: rgba(59, 130, 246, 0.06); padding: 12px 14px; border-radius: 14px; color: #cbd5e1 !important; }
+    .ans-eng { --a: #34d399; --a-soft: rgba(16, 185, 129, 0.13); border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.06); padding: 12px 14px; border-radius: 14px; color: #cbd5e1 !important; min-width: 0; overflow: hidden; }
+    .ans-hin { --a: #60a5fa; --a-soft: rgba(59, 130, 246, 0.14); border-left: 3px solid #3b82f6; background: rgba(59, 130, 246, 0.06); padding: 12px 14px; border-radius: 14px; color: #cbd5e1 !important; min-width: 0; overflow: hidden; }
+    .overview-box { --a: #c084fc; --a-soft: rgba(168, 85, 247, 0.16); min-width: 0; overflow: hidden; }
     
     .tag { font-weight: 800; font-size: 11px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
     .eng-tag { color: #34d399 !important; }
     .hin-tag { color: #60a5fa !important; }
+
+    /* ---------- Structured answer: heading / points / formula / final answer ---------- */
+    .jump { display: flex; gap: 6px; overflow-x: auto; margin: 0 -2px 10px; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .jump::-webkit-scrollbar { display: none; }
+    .jump-chip { flex-shrink: 0; font: 700 11.5px 'Plus Jakarta Sans', sans-serif; color: var(--a); background: var(--a-soft); border: 1px solid transparent; border-radius: 999px; padding: 5px 11px; cursor: pointer; transition: border-color .15s, transform .1s; white-space: nowrap; }
+    .jump-chip:hover { border-color: var(--a); }
+    .jump-chip:active { transform: scale(.96); }
+    .jump-chip.key { color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
+    .jump-chip.fin { color: #0f172a; background: var(--a); }
+
+    .sec { margin-top: 14px; scroll-margin-top: 84px; }
+    .sec:first-child, .jump + .sec { margin-top: 2px; }
+    .summary-content .sec-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: var(--reader-font-size); line-height: 1.35; color: #f8fafc !important; background: var(--a-soft); border-left: 3px solid var(--a); padding: 6px 10px; border-radius: 8px; margin: 0 0 8px; }
+    .summary-content .sec-title svg { flex-shrink: 0; color: #fbbf24; }
+    .summary-content .sec-key .sec-title { background: rgba(245, 158, 11, 0.14); border-left-color: #f59e0b; }
+    .sec-key { background: rgba(245, 158, 11, 0.05); border-radius: 10px; padding: 8px; margin-left: -2px; margin-right: -2px; }
+
+    .pts { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0 0 0 2px; }
+    .pts li { position: relative; padding-left: 16px; line-height: 1.65; min-width: 0; }
+    .pts li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 6px; height: 6px; border-radius: 50%; background: var(--a); }
+    .sec-key .pts li::before { background: #f59e0b; }
+    .sec p { margin: 0 0 6px; line-height: 1.65; }
+
+    .fx { margin: 8px 0; padding: 4px 12px; border-radius: 10px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.06); min-width: 0; }
+    .fx-line { padding: 3px 0; overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+    .fx-line + .fx-line { border-top: 1px dashed rgba(255,255,255,0.08); }
+
+    .final-ans { margin-top: 14px; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 12px; background: var(--a-soft); border: 1.5px solid var(--a); scroll-margin-top: 84px; min-width: 0; }
+    .summary-content .fa-label { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--a) !important; }
+    .summary-content .fa-body { font-size: calc(var(--reader-font-size) + 2px); font-weight: 700; color: #fff !important; line-height: 1.5; min-width: 0; }
+
+    /* Lambi equation: card ke bahar nahi nikalti, apne dabbe me side-scroll hoti hai */
+    mjx-container { max-width: 100%; }
+    mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+    .math-scroll { position: relative; display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; margin: 6px 0; padding: 8px 4px 4px; border-radius: 8px; background: rgba(255,255,255,0.04); scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+    .math-scroll::-webkit-scrollbar { height: 5px; }
+    .math-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+    .math-scroll mjx-container { max-width: none !important; display: inline-block !important; overflow: visible !important; margin: 0 !important; }
+    .math-scroll::after { content: "↔ swipe"; position: sticky; left: calc(100% - 52px); display: block; width: max-content; margin: 2px 4px 0 auto; font-size: 10px; font-weight: 700; color: var(--text-muted); opacity: .8; pointer-events: none; }
 
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #0f172a; padding: 8px 18px; border-radius: 30px; font-weight: 800; font-size: 12px; display: none; z-index: 1000; box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
   </style>
@@ -247,7 +301,7 @@
     if (!rawContent) return "";
     const RM = window.RoitxMath;
     // Math ($...$) ko pehle alag rakho taaki bold/italic/bullet ke regex use na bigaden
-    const st = RM ? RM.stash(RM.fixEscapes(String(rawContent))) : null;
+    const st = RM ? RM.stash(RM.wrapBareLines(RM.fixEscapes(String(rawContent)))) : null;   // bina $ wale \frac{..} lines bhi formula
     const src = st ? st.text : String(rawContent);
 
     // Convert bold, italic, and headers cleanly
@@ -277,20 +331,153 @@
     }
   }
 
+  // Jo equation apni line se chaudi ho (ya chemical arrow wali ho) use alag scroll dabbe me rakho,
+  // taaki card ke bahar na nikle.
+  function contentWidth(el) {
+    const cs = getComputedStyle(el);
+    return el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  }
+  function unwrapMathScroll() {
+    document.querySelectorAll('.math-scroll').forEach(w => {
+      const parent = w.parentNode;
+      while (w.firstChild) parent.insertBefore(w.firstChild, w);
+      parent.removeChild(w);
+    });
+  }
   function makeEquationsScrollable() {
-    // Find all rendered math containers and check for chemical arrows or catalysts
-    const mathContainers = document.querySelectorAll('mjx-container');
-    mathContainers.forEach(container => {
-      const text = container.textContent || container.innerHTML || '';
-      if (text.includes('→') || container.innerHTML.includes('rightarrow') || container.innerHTML.includes('xrightarrow') || container.innerHTML.includes('ce{')) {
-        if (!container.parentElement.classList.contains('chem-scroll')) {
-          const wrapper = document.createElement('div');
-          wrapper.className = 'chem-scroll';
-          container.parentNode.insertBefore(wrapper, container);
-          wrapper.appendChild(container);
-        }
+    unwrapMathScroll();
+    document.querySelectorAll('#mainContainer mjx-container').forEach(c => {
+      if (c.closest('.math-scroll')) return;
+      const host = c.closest('.fx-line, li, p, .fa-body, .sec-title, .q-text, .summary-content');
+      if (!host) return;
+      const avail = contentWidth(host);
+      const width = c.getBoundingClientRect().width;
+      const html = c.innerHTML || '';
+      const isChem = (c.textContent || '').includes('→') || html.includes('rightarrow') || html.includes('xrightarrow');
+      if (width > avail + 1 || (isChem && width > avail * 0.9)) {
+        const wrap = document.createElement('div');
+        wrap.className = 'math-scroll';
+        c.parentNode.insertBefore(wrap, c);
+        wrap.appendChild(c);
       }
     });
+  }
+
+  /* =====================================================
+     ANSWER STRUCTURE: lambe jawab ko heading / bullet / formula / final answer me todna
+     (taaki student ek nazar me important points pakad sake)
+     Input: parseContent() ka HTML (lines <br> se alag). Kuch na mile to wahi HTML wapas.
+     ===================================================== */
+  const SC_ICON_BULB = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></svg>';
+  const SC_ICON_CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>';
+  const SC_HEAD_RE = /^(?:<(?:strong|b)>\s*([\s\S]{1,80}?)\s*<\/(?:strong|b)>|<(h[1-6])[^>]*>([\s\S]+?)<\/\2>|<div class="md-h[1-3]">([\s\S]+?)<\/div>)\s*[:：]?\s*$/i;
+  const SC_FINAL_TEST = /^(?:final\s*answer|answer|ans\.?|उत्तर|अंतिम\s*उत्तर)\s*[:：]/i;
+  const SC_FINAL_STRIP = /^(?:<(?:strong|b)>\s*)?(?:final\s*answer|answer|ans\.?|उत्तर|अंतिम\s*उत्तर)\s*(?:<\/(?:strong|b)>)?\s*[:：]?\s*(?:<\/(?:strong|b)>)?\s*/i;
+  const SC_KEY_RE = /key\s*points?|important|remember|\bnote\b|\btips?\b|shortcut|trick|yaad|याद|महत्वपूर्ण|ध्यान|नोट|मुख्य\s*बिंदु|सारांश|summary/i;
+
+  function scPlain(l) { return String(l).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim(); }
+  function scTitle(t) { return String(t).replace(/\s*[:：]\s*$/, '').trim(); }
+  function scLabel(t) { return scPlain(t).replace(/\$+/g, '').replace(/\\[a-z]+/gi, '').trim().slice(0, 24) || 'Section'; }
+  function scIsMathOnly(l) {
+    if (l.indexOf('$') === -1) return false;
+    const rest = l.replace(/\$\$[\s\S]+?\$\$|\$[^$]+?\$/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ');
+    return /^[\s⇒⟹→=,.;:()\-–]*$/.test(rest);
+  }
+
+  function structureContent(html, lang, opts) {
+    opts = opts || {};
+    if (!html) return '';
+    html = String(html);
+    const open = (html.match(/<(?:strong|b)>/gi) || []).length, close = (html.match(/<\/(?:strong|b)>/gi) || []).length;
+    if (open !== close || /<(?:ul|ol|li|table|details|pre)[\s>]/i.test(html)) return html;
+
+    const lines = html.split(/<br\s*\/?>/i).map(l => l.trim()).filter(Boolean);
+    const secs = [];
+    let cur = { title: '', type: 'plain', items: [] };
+    secs.push(cur);
+    let titled = 0, bullets = 0, final = null, collecting = false;
+
+    function newSec(title) {
+      if (!cur.title && !cur.items.length) { cur.title = title; }
+      else { cur = { title: title, type: 'plain', items: [] }; secs.push(cur); }
+      cur.type = SC_KEY_RE.test(scPlain(title)) ? 'key' : 'plain';
+      titled++;
+    }
+    function headOf(line) {
+      const m = line.match(SC_HEAD_RE);
+      if (m) {
+        const t = m[1] || m[3] || m[4] || '';
+        if (scPlain(t).length <= 70) return scTitle(t);
+      }
+      const p = scPlain(line);
+      if (/[:：]$/.test(p) && p.length <= 40 && !/[$•]/.test(p) && !/<[^>]+>/.test(line.replace(/<\/?(?:strong|b)>/gi, ''))) return scTitle(p);
+      return null;
+    }
+
+    for (const line of lines) {
+      const h = headOf(line);
+      if (collecting) {
+        if (h !== null) { collecting = false; }
+        else { final.push(line); continue; }
+      }
+      if (!final && SC_FINAL_TEST.test(scPlain(line))) {
+        const body = line.replace(SC_FINAL_STRIP, '').trim();
+        final = body ? [body] : [];
+        collecting = true;
+        continue;
+      }
+      if (h !== null) { newSec(h); continue; }
+      const p = scPlain(line);
+      if (/^(?:•|&bull;|·)\s*/.test(p)) {
+        cur.items.push({ k: 'pt', h: line.replace(/^(?:•|&bull;|·)\s*/, '') });
+        bullets++;
+      } else if (scIsMathOnly(line)) {
+        cur.items.push({ k: 'fx', h: line });
+      } else {
+        cur.items.push({ k: 'p', h: line });
+      }
+    }
+
+    if (!titled && !bullets && !final) return html;       // sudhar ka kuch nahi, jaisa tha waisa
+
+    const uid = opts.uid || ('sc' + Math.random().toString(36).slice(2, 7));
+    const chips = [];
+    let out = '';
+    secs.forEach((sec, i) => {
+      if (!sec.title && !sec.items.length) return;
+      const id = sec.title ? `${uid}-s${i}` : '';
+      if (sec.title) chips.push({ id: id, t: scLabel(sec.title), key: sec.type === 'key' });
+      out += `<section class="sec${sec.type === 'key' ? ' sec-key' : ''}"${id ? ` id="${id}"` : ''}>`;
+      if (sec.title) out += `<div class="sec-title">${sec.type === 'key' ? SC_ICON_BULB : ''}<span>${sec.title}</span></div>`;
+      let j = 0;
+      while (j < sec.items.length) {
+        const k = sec.items[j].k;
+        let grp = '';
+        let n = j;
+        while (n < sec.items.length && sec.items[n].k === k) { grp += (k === 'pt' ? `<li>${sec.items[n].h}</li>` : k === 'fx' ? `<div class="fx-line">${sec.items[n].h}</div>` : `<p>${sec.items[n].h}</p>`); n++; }
+        out += k === 'pt' ? `<ul class="pts">${grp}</ul>` : k === 'fx' ? `<div class="fx">${grp}</div>` : grp;
+        j = n;
+      }
+      out += '</section>';
+    });
+
+    if (final && final.length) {
+      const id = `${uid}-fa`;
+      chips.push({ id: id, t: lang === 'hi' ? 'उत्तर' : 'Answer', fin: true });
+      out += `<div class="final-ans" id="${id}"><span class="fa-label">${SC_ICON_CHECK}${lang === 'hi' ? 'अंतिम उत्तर' : 'Final answer'}</span><div class="fa-body">${final.join('<br>')}</div></div>`;
+    }
+
+    let nav = '';
+    if (opts.chips && chips.length >= 3) {
+      nav = '<div class="jump" role="navigation" aria-label="Sections">' +
+        chips.map(c => `<button type="button" class="jump-chip${c.fin ? ' fin' : c.key ? ' key' : ''}" onclick="jumpTo('${c.id}')">${c.t.replace(/</g, '&lt;')}</button>`).join('') + '</div>';
+    }
+    return nav + out;
+  }
+
+  function jumpTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function trackPYQActivityLocally(paperData) {
@@ -322,6 +509,9 @@
       console.error("PYQ Tracking Error: ", e);
     }
   }
+
+  let rsT = null;
+  window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(makeEquationsScrollable, 200); });
 
   document.addEventListener("DOMContentLoaded", fetchPYQDetails);
 
@@ -365,18 +555,18 @@
 
     let html = `
       <div class="sticky-bar">
-        <div class="bar-btn-group">
+        <div class="bar-seg" role="group" aria-label="Bhasha">
           <button class="btn-tool ${activeLang === 'BOTH' ? 'active' : ''}" onclick="setLanguage('BOTH')">Both</button>
           <button class="btn-tool ${activeLang === 'EN' ? 'active' : ''}" onclick="setLanguage('EN')">ENG</button>
           <button class="btn-tool ${activeLang === 'HI' ? 'active' : ''}" onclick="setLanguage('HI')">HIN</button>
         </div>
         <div class="bar-btn-group">
-          <button class="btn-tool ${showOnlyBookmarks ? 'active-bm' : ''}" onclick="toggleBookmarkFilter()" id="bmFilterBtn">
-            <i class="fa-solid fa-bookmark"></i> (<span id="bmCount">0</span>)
+          <button class="btn-tool ${showOnlyBookmarks ? 'active-bm' : ''}" onclick="toggleBookmarkFilter()" id="bmFilterBtn" title="Bookmarked questions" aria-label="Bookmarked questions">
+            <i class="fa-solid fa-bookmark"></i><span class="cnt" id="bmCount">0</span>
           </button>
-          <button class="btn-tool" onclick="downloadPDF()" title="Download Clean PDF"><i class="fa-solid fa-file-pdf"></i> PDF</button>
-          <button class="btn-tool" onclick="adjustFontSize(-1)"><i class="fa-solid fa-minus"></i></button>
-          <button class="btn-tool" onclick="adjustFontSize(1)"><i class="fa-solid fa-plus"></i></button>
+          <button class="btn-tool sq" onclick="downloadPDF()" title="Download Clean PDF" aria-label="PDF download"><i class="fa-solid fa-file-pdf"></i></button>
+          <button class="btn-tool sq" onclick="adjustFontSize(-1)" aria-label="Chhota text"><i class="fa-solid fa-minus"></i></button>
+          <button class="btn-tool sq" onclick="adjustFontSize(1)" aria-label="Bada text"><i class="fa-solid fa-plus"></i></button>
         </div>
       </div>
 
@@ -395,19 +585,19 @@
       let sumEn = summaryData.summary_en || (typeof summaryData === 'string' ? summaryData : '');
       let sumHi = summaryData.summary_hi || '';
 
-      const boxTitle = hasQuestions ? "CHAPTER OVERVIEW & KEY CONCEPTS" : "SUMMARY / REVISION NOTES";
+      const boxTitle = hasQuestions ? "Chapter overview aur key concepts" : "Summary / revision notes";
 
       html += `
         <div class="overview-box">
           <div class="overview-title"><i class="fa-solid fa-lightbulb"></i> ${boxTitle}</div>
-          ${(sumEn && (activeLang === 'BOTH' || activeLang === 'EN')) ? `<div class="summary-content">${parseContent(sumEn)}</div>` : ''}
-          ${(sumHi && (activeLang === 'BOTH' || activeLang === 'HI')) ? `<div class="summary-content">${parseContent(sumHi)}</div>` : ''}
+          ${(sumEn && (activeLang === 'BOTH' || activeLang === 'EN')) ? `<div class="summary-content">${structureContent(parseContent(sumEn), 'en', { uid: 'sumen', chips: true })}</div>` : ''}
+          ${(sumHi && (activeLang === 'BOTH' || activeLang === 'HI')) ? `<div class="summary-content">${structureContent(parseContent(sumHi), 'hi', { uid: 'sumhi', chips: true })}</div>` : ''}
         </div>
       `;
     }
 
     if (hasQuestions) {
-      html += `<input type="text" class="reader-search" id="qSearch" placeholder="🔍 Search inside this paper..." onkeyup="filterQuestions()">`;
+      html += `<div class="search-wrap"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" class="reader-search" id="qSearch" placeholder="Is paper me khojein..." onkeyup="filterQuestions()"></div>`;
     }
 
     html += `<div id="questionsContainer" style="display:flex; flex-direction:column; gap:16px;"></div>`;
@@ -417,18 +607,19 @@
     filterQuestions();
   }
 
-  function renderQuestions(questions) {
+  function renderQuestions(entries) {      // entries: [{ q, idx }]  (idx = paper me asli number)
     const qContainer = document.getElementById("questionsContainer");
     if(!qContainer) return;
 
-    if(questions.length === 0) {
-      qContainer.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:30px;">${showOnlyBookmarks ? 'Koi Bookmarked question nahi mila.' : 'No questions found.'}</div>`;
+    if(entries.length === 0) {
+      qContainer.innerHTML = currentQuestions.length === 0 ? '' : `<div style="text-align:center; color:var(--text-muted); padding:30px;">${showOnlyBookmarks ? 'Koi Bookmarked question nahi mila.' : 'Koi question nahi mila.'}</div>`;
+      renderMathJax();       // summary-only paper me bhi formula render ho
       return;
     }
 
     const bookmarks = getLocalBookmarks();
 
-    qContainer.innerHTML = questions.map((q, idx) => {
+    qContainer.innerHTML = entries.map(({ q, idx }) => {
       const qText = q.question_en || q.question_hi || q.question || "";
       const showEn = (activeLang === 'BOTH' || activeLang === 'EN') && q.answer_en;
       const showHi = (activeLang === 'BOTH' || activeLang === 'HI') && q.answer_hi;
@@ -445,34 +636,33 @@
 
       return `
         <div class="ans-card" id="qcard_${idx}">
-          <div class="q-header">
-            <div class="q-meta-group">
-              <div class="q-text">Q${idx + 1}. ${parseContent(qText)}</div>
-              ${(yearVal || shiftVal) ? `
-                <div class="meta-badges">
-                  ${yearVal ? `<span class="badge-meta"><i class="fa-regular fa-calendar-days"></i> ${yearVal}</span>` : ''}
-                  ${shiftVal ? `<span class="badge-meta"><i class="fa-regular fa-clock"></i> ${shiftVal}</span>` : ''}
-                </div>
-              ` : ''}
-            </div>
+          <div class="q-top">
+            <span class="q-num">Q${idx + 1}</span>
+            ${(yearVal || shiftVal) ? `
+              <div class="meta-badges">
+                ${yearVal ? `<span class="badge-meta"><i class="fa-regular fa-calendar-days"></i> ${yearVal}</span>` : ''}
+                ${shiftVal ? `<span class="badge-meta"><i class="fa-regular fa-clock"></i> ${shiftVal}</span>` : ''}
+              </div>
+            ` : ''}
             <div class="q-actions">
-              <button class="btn-icon-action ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${qUniqueId}')" title="Bookmark"><i class="fa-solid fa-bookmark"></i></button>
-              <button class="btn-icon-action" onclick="speakText('${escapeQuotes(speechText)}')" title="Read"><i class="fa-solid fa-volume-high"></i></button>
-              <button class="btn-icon-action" onclick="copyQuestion('${escapeQuotes(qText)}', '${escapeQuotes(q.answer_en || q.answer_hi || '')}')" title="Copy"><i class="fa-solid fa-copy"></i></button>
+              <button class="btn-icon-action ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${qUniqueId}')" title="Bookmark" aria-label="Bookmark"><i class="fa-solid fa-bookmark"></i></button>
+              <button class="btn-icon-action" onclick="speakText('${escapeQuotes(speechText)}')" title="Read" aria-label="Sunein"><i class="fa-solid fa-volume-high"></i></button>
+              <button class="btn-icon-action" onclick="copyQuestion('${escapeQuotes(qText)}', '${escapeQuotes(q.answer_en || q.answer_hi || '')}')" title="Copy" aria-label="Copy"><i class="fa-solid fa-copy"></i></button>
             </div>
           </div>
-          
+          <div class="q-text">${parseContent(qText)}</div>
+
           ${showEn ? `
             <div class="ans-eng">
-              <span class="tag eng-tag"><i class="fa-solid fa-circle-check"></i> ENGLISH ANSWER</span>
-              <div class="summary-content">${parseContent(q.answer_en)}</div>
+              <span class="tag eng-tag"><i class="fa-solid fa-circle-check"></i> English answer</span>
+              <div class="summary-content">${structureContent(parseContent(q.answer_en), 'en', { uid: `q${idx}en`, chips: true })}</div>
             </div>
           ` : ''}
 
           ${showHi ? `
             <div class="ans-hin">
               <span class="tag hin-tag"><i class="fa-solid fa-language"></i> हिंदी व्याख्या / उत्तर</span>
-              <div class="summary-content">${parseContent(q.answer_hi)}</div>
+              <div class="summary-content">${structureContent(parseContent(q.answer_hi), 'hi', { uid: `q${idx}hi`, chips: true })}</div>
             </div>
           ` : ''}
         </div>
@@ -567,6 +757,7 @@
     let current = parseInt(getComputedStyle(root).getPropertyValue('--reader-font-size')) || 14;
     current = Math.min(Math.max(current + delta, 12), 20);
     root.style.setProperty('--reader-font-size', current + 'px');
+    setTimeout(makeEquationsScrollable, 60);
   }
 
   function filterQuestions() {
@@ -574,7 +765,7 @@
     const query = searchEl ? searchEl.value.toLowerCase() : "";
     const bookmarks = getLocalBookmarks();
 
-    const filtered = currentQuestions.filter((q, idx) => {
+    const filtered = currentQuestions.map((q, idx) => ({ q, idx })).filter(({ q, idx }) => {
       const qUniqueId = `${currentData.id}_${idx}`;
       const matchesBookmark = !showOnlyBookmarks || bookmarks.includes(qUniqueId);
 

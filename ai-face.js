@@ -79,14 +79,25 @@
     if (chat.querySelector('.typing-indicator')) return 'thinking';
     return 'idle';
   }
+  /* nod / thumbs: chhoti si pratikriya (kuch der baad pichhla state laut aata hai) */
+  var reactT = 0;
+  window.aiFaceReact = function (kind, ms) {
+    if (kind !== 'nod' && kind !== 'thumbs') return;
+    if (state === 'listening' || state === 'thinking' || state === 'speaking') return;
+    clearTimeout(reactT);
+    eachFollower(function (f) { f.setAttribute('data-state', kind); });
+    reactT = setTimeout(function () { eachFollower(function (f) { f.setAttribute('data-state', state); }); }, ms || 1800);
+  };
   function setState(s) {
     if (s === state) return;
+    var prev = state;
     state = s;
     eachFollower(function (f) { f.setAttribute('data-state', s); });
     if (status) status.setAttribute('data-state', s);
     if (statusText) statusText.textContent = LABEL[s];
     if (s === 'speaking') startTalk(); else stopTalk();
     look();
+    if (prev === 'speaking' && s === 'idle') setTimeout(function () { window.aiFaceReact('thumbs', 1800); }, 250);   // jawab poora: thumbs-up
   }
   function refresh() { decorate(); setState(compute()); }
 

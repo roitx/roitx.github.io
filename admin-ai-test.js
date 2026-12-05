@@ -207,6 +207,9 @@ function shuffleQuizQuestions(questions) {
   });
 }
 
+// Math (LaTeX) ko preview me sahi dikhane ke liye: bina $ wale \frac{..} bhi wrap, E_i jaise subscripts bhi
+const M = (t) => (window.RoitxMath ? window.RoitxMath.prep(t == null ? '' : String(t)) : (t == null ? '' : t));
+
 // Render Visual Preview with MathJax LaTeX & Enhanced Diagram Support
 function renderUiPreview(parsedJson) {
   let previewContainer = document.getElementById("uiQuestionsPreview");
@@ -245,7 +248,7 @@ function renderUiPreview(parsedJson) {
           <span style="margin-right: 8px; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; background: ${isCorrect ? '#c6f6d5' : '#edf2f7'}; font-size: 11px;">
             ${String.fromCharCode(65 + optIdx)}
           </span>
-          <span>${opt} ${isCorrect ? '✓' : ''}</span>
+          <span>${M(opt)} ${isCorrect ? '✓' : ''}</span>
         </div>`;
     });
 
@@ -257,10 +260,10 @@ function renderUiPreview(parsedJson) {
     }
 
     qDiv.innerHTML = `
-      <p style="font-weight: 600; font-size: 14px; margin: 0 0 8px 0; color: #1a202c;">Q${idx + 1}: ${q.question || ''}</p>
+      <p style="font-weight: 600; font-size: 14px; margin: 0 0 8px 0; color: #1a202c;">Q${idx + 1}: ${M(q.question)}</p>
       ${figureHtml}
       <div>${optionsHtml}</div>
-      ${q.explanation ? `<div style="font-size: 12px; color: #4a5568; margin-top: 8px; background: #f7fafc; padding: 8px; border-radius: 6px; border-left: 3px solid #8E2DE2;"><strong>Explanation:</strong><div style="margin-top: 4px; white-space: pre-line;">${q.explanation}</div></div>` : ''}
+      ${q.explanation ? `<div style="font-size: 12px; color: #4a5568; margin-top: 8px; background: #f7fafc; padding: 8px; border-radius: 6px; border-left: 3px solid #8E2DE2;"><strong>Explanation:</strong><div style="margin-top: 4px; white-space: pre-line;">${M(q.explanation)}</div></div>` : ''}
     `;
 
     previewContainer.appendChild(qDiv);
@@ -362,7 +365,17 @@ JSON Format Schema:
 
   rawText = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
   const parsed = window.RoitxMath ? window.RoitxMath.deepFix(JSON.parse(rawText)) : JSON.parse(rawText);
-  return parsed.questions || parsed.questions_data || [];
+  const list = parsed.questions || parsed.questions_data || [];
+  // Save se pehle hi math theek karo: options me bina $ ka \frac{..} ho to $...$ me, E_i jaise subscripts bhi
+  if (window.RoitxMath) {
+    list.forEach(q => {
+      if (!q) return;
+      if (q.question) q.question = window.RoitxMath.prep(q.question);
+      if (Array.isArray(q.options)) q.options = q.options.map(o => window.RoitxMath.prep(o));
+      if (q.explanation) q.explanation = window.RoitxMath.prep(q.explanation);
+    });
+  }
+  return list;
 }
 
 // Generate AI Quiz with Automatic Chunking / Batching for Large Question Counts (> 15)

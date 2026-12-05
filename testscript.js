@@ -63,11 +63,11 @@ function renderMathJax(elements) {
 
 function ensureMathDelimiter(str) {
     if (!str) return "";
-    const RM = window.RoitxMath;
-    if (RM) str = RM.fixEscapes(String(str));     // JSON me bigde \frac, \times aadi theek karo
+    // math-utils.js: JSON se bigde LaTeX theek, bina $ wale \frac{..} wrap, E_i jaise subscripts formula
+    if (window.RoitxMath) return window.RoitxMath.prep(String(str));
     let trimmed = String(str).trim();
     if (trimmed.includes("\\") && !trimmed.includes("$")) return `$${trimmed}$`;
-    return RM ? RM.autoMath(str) : str;           // E_i, x^2 jaise plain text ko bhi formula banao
+    return str;
 }
 
 function formatSolutionText(text) {

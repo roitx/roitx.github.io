@@ -1,7 +1,7 @@
 /* AI Face (original vector character) — ask-chat.html
    Koi photo nahi: chehra, haath, bulb sab SVG me khud banaya gaya hai (copyright ka jhanjhat nahi).
    ai-face.js jo set karta hai wahi padhta hai:
-     data-state  : idle | thinking | understanding | clear | listening | speaking     (+ data-mood="happy")
+     data-state  : idle | thinking | understanding | clear | listening | speaking | nod | thumbs     (+ data-mood="happy")
      --open      : bolte waqt mooh ka khulna   --px/--py : nazar     class .blink : palak
    Sochne ke stages (ask-chat.js ke think bubble ke saath):
      thinking      -> pehli ungli (index finger) kanpati (temple) par tap karti hai, "..." dots, nazar upar
@@ -90,6 +90,18 @@
       over: 7,
       nails: [[-2.9, .4, 183, 1.3, .85]],
       folds: [[2.4, .7, 28, 1.3], [-.3, .25, 4, 1.15], [2, 4.6, 100, 1.2], [3.5, 7.6, 92, 1.1]]
+    },
+    hThumb: {                                      // thumbs-up: mutthi, angootha seedha upar (angootha ki nok = (-3.3,-8))
+      over: 6,
+      parts: [
+        chain([[1, 27, 0, 3.7], [1, 22, 0, 3.5], [1, 17, 0, 3.8]], .72),                                       // kalai
+        chain([[1.2, 15.5, 0, 3.9], [1.2, 9.5, 0, 4.0]], .8),                                                  // mutthi ki peeth
+        chain([[-4.2, 6.9, 2.2, 1.75], [3.8, 6.9, 2.2, 1.75]]), chain([[-4.2, 10.3, 2.3, 1.75], [3.8, 10.3, 2.3, 1.75]]),   // 4 mudi ungliyan
+        chain([[-4.2, 13.7, 2.3, 1.75], [3.8, 13.7, 2.3, 1.75]]), chain([[-3.9, 17, 2.2, 1.7], [3.4, 17, 2.2, 1.7]]),
+        chain([[-1.8, 10, .4, 2.7], [-3, 4, 1, 2.25], [-3.3, -1, 1.3, 1.95], [-3.3, -6.6, 1.3, 1.6]])             // angootha
+      ],
+      nails: [[-3.3, -6.7, -90, 1.5, 1]],
+      folds: [[-1.4, 6.9, 90, 1.5], [-1.4, 10.3, 90, 1.5], [-1.4, 13.7, 90, 1.5], [-1.4, 17, 90, 1.4], [-3.3, -2.6, 6, 1.2], [3.2, 8.6, 90, 1.2]]
     },
     hOpen: {                                       // khula panja (hatheli saamne)
       parts: [
@@ -274,6 +286,7 @@
   var HAND_POINT = handImg('hPoint') + '<g transform="translate(1 0)">' + sleeve(19.2) + '</g>';
   var HAND_CHIN = handImg('hChin') + '<g transform="translate(8.6 11.8) rotate(-19) translate(0 -13)">' + sleeve(13) + '</g>';
   var HAND_OPEN = handImg('hOpen') + sleeve(9.4);
+  var HAND_THUMB = handImg('hThumb') + '<g transform="translate(1 0)">' + sleeve(21.2) + '</g>';
 
   var ART =
     '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">' +
@@ -379,6 +392,7 @@
       '<g data-k="hPoint">' + HAND_POINT + '</g>' +
       '<g data-k="hChin">' + HAND_CHIN + '</g>' +
       '<g data-k="hOpen">' + HAND_OPEN + '</g>' +
+      '<g data-k="hThumb">' + HAND_THUMB + '</g>' +
     '</g></g>' +
     '</svg>';
 
@@ -430,7 +444,11 @@
     }
   }
   function lookFromVoice(v, animate) {
-    if (!v) {                                         // Auto: browser ki bhasha se
+    if (!v) {                                         // Auto: ask-chat jo voice chunega wahi (nahi to browser ki bhasha)
+      try {
+        var bv = window.__askPickBestVoice && window.__askPickBestVoice(navigator.language || 'en-IN');
+        if (bv) { var g1 = groupOf(bv.lang); return setLook(g1, genderOf(bv.name, g1), animate); }
+      } catch (e) {}
       var nl = (navigator.language || 'en-IN');
       var g0 = groupOf(nl);
       return setLook(g0, DEFAULT_G[g0] || 'm', animate);
@@ -476,12 +494,14 @@
   // haath ki jagah (64x64 badge me). r = ghumav, s = kaunsa haath
   var HAND = {
     hide:   { x: 60,   y: 98,   r: -16 },
-    temple: { x: 44.8, y: 23.2, r: -34, s: 'hPoint' },   // kanpati par pehli ungli
+    temple: { x: 43.4, y: 23,   r: -14, s: 'hPoint' },   // kanpati par pehli ungli (andar + seedha: aastin kinare par nahi katti)
     chin:   { x: 33.6, y: 44.6, r: 0,   s: 'hChin' },    // thodi par
     wave:   { x: 52,   y: 43,   r: 10,  s: 'hOpen' },    // greet: haath hilana
     ear:    { x: 52.5, y: 33,   r: 20,  s: 'hOpen' },    // sunte waqt kaan ke peechhe
     talk:   { x: 49,   y: 53,   r: 34,  s: 'hOpen' },    // samjhate hue
-    hideO:  { x: 56,   y: 90,   r: 20,  s: 'hOpen' }
+    thumbs: { x: 49.3, y: 39.5, r: 6,   s: 'hThumb' },   // thumbs-up: mutthi chehre ke daayein, neeche
+    hideO:  { x: 56,   y: 90,   r: 20,  s: 'hOpen' },
+    hideT:  { x: 54,   y: 94,   r: 12,  s: 'hThumb' }
   };
   var CHAR_S = 0.92;                      // character scale (art me same)
 
@@ -524,6 +544,12 @@
         T.tilt = Math.sin(t / 610 + seed) * 2; T.shx = Math.sin(t / 900 + seed) * .6; T.turn = Math.sin(t / 1300 + seed) * .7;
         if (dtEnter > 1200 && (dtEnter - 1200) % 4200 < 1700) T.hand = 'talk';
       }
+    } else if (st === 'nod') {                         // "haan" — sir upar-neeche hilana
+      T.smile = .8; T.brL = T.brR = .35; T.squint = .25; T.tilt = -1.5;
+      T.nod = reduce ? 1 : 1.2 + 1.2 * Math.sin(t / 115);
+    } else if (st === 'thumbs') {                      // thumbs-up + khushi
+      T.happy = 1; T.smile = 1; T.brL = T.brR = .65; T.open = .28; T.spark = 1; T.tilt = -3; T.hand = 'thumbs';
+      T.nod = dtEnter < 260 ? -1.6 : 0;
     }
     if (f.getAttribute('data-mood') === 'happy') {
       T.happy = 1; T.smile = 1; T.brL = T.brR = .6; T.open = Math.max(T.open, .3); T.pucker = 0; T.tilt = -3;
@@ -560,7 +586,7 @@
     else p.presence += ((up ? 1 : 0) - p.presence) * (1 - Math.exp(-dt * RATE.presence));
 
     // spring: haath (halka overshoot) + bulb (pop)
-    var H = up ? HAND[T.hand] : (a.hand && HAND[a.hand].s === 'hOpen' ? HAND.hideO : HAND.hide), kk = 90, cc = 14;
+    var hs = a.hand && HAND[a.hand].s, H = up ? HAND[T.hand] : (hs === 'hOpen' ? HAND.hideO : hs === 'hThumb' ? HAND.hideT : HAND.hide), kk = 90, cc = 14;
     if (reduce) { p.hx = H.x; p.hy = H.y; p.hr = H.r; }
     else {
       p.hvx += ((H.x - p.hx) * kk - p.hvx * cc) * dt; p.hx += p.hvx * dt;
@@ -665,7 +691,7 @@
 
     // haath: sahi shakl chuno, phir harkat (tap / ragadna / wave / samjhana)
     var kind = a.hand || 'temple', shape = HAND[kind].s;
-    ['hPoint', 'hChin', 'hOpen'].forEach(function (n) { setA(E[n], 'display', n === shape ? 'inline' : 'none'); });
+    ['hPoint', 'hChin', 'hOpen', 'hThumb'].forEach(function (n) { setA(E[n], 'display', n === shape ? 'inline' : 'none'); });
     if (p.presence > .01) {                       // haath dikhne wala ho tabhi uski tasveer banao (skin rang ke hisaab se)
       var look = (document.documentElement.getAttribute('data-ai-av') || '') + shape;
       var im = E['img' + shape];
@@ -689,9 +715,23 @@
         hy += Math.sin(t / 230) * 1.6 * pr; hr += Math.sin(t / 310) * 8 * pr;
       } else if (kind === 'ear') {
         hr += Math.sin(t / 700) * 3 * pr;
+      } else if (kind === 'thumbs') {                 // thumbs-up halka uchhalta hai
+        var tb = Math.sin(t / 210);
+        hy -= Math.max(0, tb) * 1.6 * pr; hr += tb * 4 * pr;
       }
     }
-    hx += p.shx * .6; hy += p.nod * CHAR_S;                       // sir hilne par haath saath chale
+    hx += p.shx * .6; hy += p.nod * CHAR_S;
+    // aastin ka cuff gol kinare se bahar na jaye (chehra ghoomne / sir hilne par bhi): zaroorat ho to haath thoda andar khisko
+    if ((kind === 'temple' || kind === 'thumbs') && p.presence > .05) {
+      var rr2 = hr * Math.PI / 180, cs2 = Math.cos(rr2), sn2 = Math.sin(rr2), over = 0;
+      var CU = kind === 'temple' ? [[7.6, 18.5], [8.2, 25]] : [[7.6, 21], [8.4, 27]];
+      for (var ci = 0; ci < CU.length; ci++) {
+        var lx = CU[ci][0] * .88, ly = CU[ci][1] * .88;
+        var sx = hx + lx * cs2 - ly * sn2, sy = hy + lx * sn2 + ly * cs2, dy2 = sy - 32;
+        if (Math.abs(dy2) < 30) over = Math.max(over, sx - (32 + Math.sqrt(900 - dy2 * dy2)));
+      }
+      if (over > 0) hx -= Math.min(over, 2.5) * clamp(p.presence, 0, 1);
+    }                       // sir hilne par haath saath chale
     setT(E.hand, 'translate(' + f2(hx) + ' ' + f2(hy) + ') rotate(' + f2(hr) + ')');
   }
 

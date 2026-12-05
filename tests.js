@@ -623,6 +623,8 @@ function renderStudentTests(tests, showLoadMoreBtn = false, remainingCount = 0) 
             if (fullTxt.includes('hindi') || fullTxt.includes('हिंदी')) mediumText = 'हिंदी';
             else if (fullTxt.includes('english')) mediumText = 'English';
         }
+        // "Bilingual (Hindi + English)" -> "Bilingual": bracket wala faltu hissa nahi dikhana
+        mediumText = String(mediumText).replace(/\s*[\(\[（][^)\]）]*[\)\]）]\s*/g, ' ').replace(/\s+/g, ' ').trim() || 'Hinglish';
         let mediumBadgeHtml = `<span class="badge-medium">${mediumText}</span>`;
 
         let statusBlockHtml = '';

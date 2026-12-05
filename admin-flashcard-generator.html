@@ -348,7 +348,9 @@ Return ONLY a valid JSON object in this exact format without any markdown backti
     } else {
       statusBox.style.color = "#10b981";
       statusBox.innerHTML = "✅ Successfully Saved to Database!";
-      setTimeout(() => { window.location.href = "manage-flashcards.html"; }, 1500);
+      uploadBtn.innerHTML = `<i class="fa-solid fa-check"></i> Saved`;
+      alert("🎉 Flashcards Database me successfully save ho gaye hain!\n\n" + (generatedPayload.title || "") + " (" + (generatedPayload.cards ? generatedPayload.cards.length : 0) + " cards)");
+      window.location.href = "manage-flashcards.html";
     }
   }
 </script>

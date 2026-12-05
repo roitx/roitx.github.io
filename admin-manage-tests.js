@@ -1,3 +1,6 @@
+// Math (LaTeX) ko preview me sahi dikhane ke liye (math-utils.js se)
+var M = function (t) { return window.RoitxMath ? window.RoitxMath.prep(t == null ? '' : String(t)) : (t == null ? '' : t); };
+
 var allTests = [];
 var currentPreviewTest = null;
 
@@ -465,7 +468,7 @@ function openPreviewModal(testId) {
         optionsHtml += 
           '<label style="display: flex; align-items: center; margin: 6px 0; font-size: 13px; cursor: pointer; color: #2d3748;">' +
             '<input type="radio" name="preview_q_' + idx + '" value="' + optIdx + '" style="margin-right: 8px;">' +
-            '<span>' + opt + '</span>' +
+            '<span>' + M(opt) + '</span>' +
           '</label>';
       });
 
@@ -477,10 +480,10 @@ function openPreviewModal(testId) {
       }
 
       var correctIdx = getCorrectIndex(q);
-      var correctText = opts[correctIdx] ? ' (' + opts[correctIdx] + ')' : '';
+      var correctText = opts[correctIdx] ? ' (' + M(opts[correctIdx]) + ')' : '';
 
       qDiv.innerHTML = 
-        '<p style="font-weight: 600; font-size: 14px; margin: 0 0 8px 0; color: #1a202c;">Q' + (idx + 1) + ': ' + (q.question || q.qText || q.title || '') + '</p>' +
+        '<p style="font-weight: 600; font-size: 14px; margin: 0 0 8px 0; color: #1a202c;">Q' + (idx + 1) + ': ' + M(q.question || q.qText || q.title || '') + '</p>' +
         figureHtml +
         '<div>' + optionsHtml + '</div>' +
         '<p style="font-size: 12px; color: #38a169; font-weight: bold; margin-top: 8px;">Correct Answer: Option ' + (correctIdx + 1) + correctText + '</p>';

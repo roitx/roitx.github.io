@@ -82,7 +82,27 @@
     }).join('');
   }
 
-  function prep(str) { return autoMath(fixEscapes(str)); }
+  // Bina $ ke likha LaTeX (jaise option "\frac{4}{25}") ko $...$ me daalo.
+  // Sirf formula ho to poori string, shabdon ke saath mila ho to sirf formula wala hissa.
+  var BR = '\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*\\}';
+  var ATOM = '\\\\[a-zA-Z]+(?:' + BR + '|\\[[^\\]]*\\])*(?:[_^](?:' + BR + '|[A-Za-z0-9]))*';
+  var RUN = new RegExp(ATOM + '(?:\\s*[-+=*/<>]\\s*(?:' + ATOM + '|\\d+(?:\\.\\d+)?|[A-Za-z])(?:[_^](?:' + BR + '|[A-Za-z0-9]))*|\\s*' + ATOM + ')*', 'g');
+  function wrapBare(str) {
+    if (typeof str !== 'string' || !str || str.indexOf('$') !== -1) return str;
+    if (!/\\[a-zA-Z]{2,}/.test(str)) return str;                       // koi LaTeX command hi nahi
+    var rest = str.replace(new RegExp(ATOM, 'g'), ' ').replace(/[{}]/g, ' ');
+    var words = rest.split(/[^A-Za-z\u0900-\u097F]+/).filter(function (w) { return w.length >= 3 || DEV.test(w); });
+    if (!words.length) return '$' + str.trim() + '$';                     // sirf formula
+    return str.replace(RUN, function (m) { return '$' + m.trim() + '$'; });
+  }
+
+  // Lines (\n ya <br> se alag) par alag-alag wrapBare: ek line me $ ho to baaki lines ka bina-$ LaTeX na chhute
+  function wrapBareLines(str) {
+    if (typeof str !== 'string' || !str) return str;
+    return str.split(/(<br\s*\/?>|\n)/i).map(function (part, i) { return i % 2 ? part : wrapBare(part); }).join('');
+  }
+
+  function prep(str) { return autoMath(wrapBareLines(fixEscapes(str))); }
 
   // text se math segments nikal kar placeholders me rakho (markdown regex math ko na bigade), phir wapas
   function stash(str) {
@@ -142,6 +162,6 @@
 
   root.RoitxMath = {
     fixEscapes: fixEscapes, autoMath: autoMath, prep: prep, stash: stash,
-    splitBilingual: splitBilingual, ensureMath: ensureMath, mathParts: mathParts, deepFix: deepFix
+    splitBilingual: splitBilingual, ensureMath: ensureMath, wrapBare: wrapBare, wrapBareLines: wrapBareLines, mathParts: mathParts, deepFix: deepFix
   };
 })(typeof window !== 'undefined' ? window : this);

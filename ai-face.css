@@ -1,5 +1,5 @@
 /* ===== AI Face — original vector character (ai-face-anim.js banata aur hilata hai) =====
-   States (data-state): idle | thinking | understanding | clear | listening | speaking   (+ data-mood="happy")
+   States (data-state): idle | thinking | understanding | clear | listening | speaking | nod | thumbs   (+ data-mood="happy")
    Rang/baal <html data-ai-av="in|hi|gb|us|au|ng" data-ai-g="m|f"> se badalte hain (voice ke hisaab se). */
 header.appbar .ai-id{min-width:0}
 header.appbar .ai-id h1{line-height:1.15}
@@ -48,6 +48,8 @@ html[data-ai-g="f"][data-ai-av="ng"] .ai-face{--lip:#8e2f43}
 /* state ke ring (pehle jaise) */
 .ai-face[data-state="thinking"]{box-shadow:0 0 0 2px rgba(251,191,36,.45),0 4px 14px rgba(251,191,36,.25)}
 .ai-face[data-state="understanding"]{box-shadow:0 0 0 2px rgba(167,139,250,.55),0 4px 14px rgba(167,139,250,.28)}
+.ai-face[data-state="thumbs"]{box-shadow:0 0 0 2px rgba(74,222,128,.5),0 4px 14px rgba(74,222,128,.25)}
+.ai-face[data-state="nod"]{box-shadow:0 0 0 2px rgba(167,139,250,.55),0 4px 14px rgba(167,139,250,.28)}
 .ai-face[data-state="clear"]{box-shadow:0 0 0 2px rgba(74,222,128,.5),0 4px 14px rgba(74,222,128,.25)}
 .ai-face[data-state="listening"]{box-shadow:0 0 0 2px rgba(248,113,113,.55),0 0 0 7px rgba(239,68,68,.12),0 4px 14px rgba(239,68,68,.3)}
 .ai-face[data-state="speaking"]{box-shadow:0 0 0 2px rgba(74,222,128,.5),0 0 0 7px rgba(74,222,128,.10),0 4px 14px rgba(6,182,212,.35)}

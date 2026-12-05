@@ -433,3 +433,8 @@ select.input-box {
   justify-content: center;
   border: 2px solid #ffffff;
 }
+
+/* Lambe formula (jaise {(4,1),(4,2),...}) card se bahar na nikle: apne andar scroll ho */
+mjx-container { max-width: 100%; }
+mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+mjx-container:not([display="true"]) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }

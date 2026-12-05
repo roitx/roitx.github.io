@@ -417,7 +417,7 @@ STRICT FORMATTING RULES (FOLLOW ABSOLUTELY):
     }
   ]
 }
-3. CRITICAL: Ensure all string values use proper JSON escaping. Do not use raw unescaped double quotes inside text; use single quotes (') or escape them. Ensure all strings are properly closed so JSON.parse never fails.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH answer_en and answer_hi (the Hindi answer must show the formula too). In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >. Keep every { and } balanced; write a set as \\\\{ a, b \\\\}, never {{ }}.`;
+3. CRITICAL: Ensure all string values use proper JSON escaping. Do not use raw unescaped double quotes inside text; use single quotes (') or escape them. Ensure all strings are properly closed so JSON.parse never fails.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH answer_en and answer_hi (the Hindi answer must show the formula too). In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >. Keep every { and } balanced; write a set as \\\\{ a, b \\\\}, never {{ }}.\n5. ANSWER LAYOUT (the reader turns this layout into neat sections): put each section heading alone on its own line as <strong>Heading:</strong> (Hindi heading also bold, ending with a colon); under it write one point per line, each starting with the bullet character •; write every formula or calculation step on its own line; for numerical, derivation or proof questions finish with a last line that starts with Answer: (Hindi version starts with उत्तर:) followed by the final result; for theory questions add a short section <strong>Key Points:</strong> (Hindi: <strong>मुख्य बिंदु:</strong>) with 2 to 4 bullets. Separate lines only with <br>. Keep answer_en and answer_hi in the same structure.`;
 
     const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
       method: "POST",
@@ -456,7 +456,7 @@ STRICT JSON RULES:
     "summary_hi": "Detailed Hindi summary text here..."
   }
 }
-3. IMPORTANT: Ensure all string values use proper JSON escaping. Do not use raw unescaped line breaks inside strings; use \\n for line breaks. Do not break JSON syntax.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH summary_en and summary_hi. In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >. Keep every { and } balanced; write a set as \\\\{ a, b \\\\}, never {{ }}.`;
+3. IMPORTANT: Ensure all string values use proper JSON escaping. Do not use raw unescaped line breaks inside strings; use \\n for line breaks. Do not break JSON syntax.\n4. MATH / SCIENCE RULE: Write EVERY formula, equation, chemical formula and symbol with subscript/superscript in LaTeX between single dollar signs, e.g. $P(E|F)=\\\\frac{P(E\\\\cap F)}{P(F)}$, $E_i$, $x^2$, $H_2SO_4$. Ordinary words stay outside the dollar signs. Never write plain text like E_i or x^2 without dollar signs. The same formula must appear in BOTH summary_en and summary_hi. In JSON every backslash must be doubled (\\\\frac, \\\\times). Inside math use \\\\lt and \\\\gt instead of < and >. Keep every { and } balanced; write a set as \\\\{ a, b \\\\}, never {{ }}.\n5. SUMMARY LAYOUT: organise summary_en and summary_hi into 4 to 8 sections. Start each section with a heading line like ## Topic Name (Hindi heading in Hindi), then one point per line starting with - and put each important formula on its own line. Include a section named ## Key Points (Hindi: ## मुख्य बिंदु) with the most important facts, formulas and tips.`;
 
     const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
       method: "POST",
@@ -779,6 +779,7 @@ STRICT JSON RULES:
         statusBox.innerHTML = "✅ Successfully Saved to Database as: <b>" + finalTitle + "</b>";
         uploadBtn.disabled = false;
         uploadBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Save to Database`;
+        alert("🎉 PYQ Database me successfully save ho gaya hai!\n\n" + finalTitle);
       }
     } catch(err) {
       console.error("Exception:", err);
