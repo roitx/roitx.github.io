@@ -445,7 +445,7 @@ function makeReal(cls, year, title, url) {
 
 /* Advance PDF / download sirf un hosts ke liye jo pdf-proxy me allowed hain.
    Baaki sab links par sirf Basic PDF (seedha link) dikhega. */
-const PROXY_HOSTS = ["biharboardonline.bihar.gov.in", "biharboardonline.com", "collegedekho.com"];
+const PROXY_HOSTS = ["biharboardonline.bihar.gov.in", "biharboardonline.com"];
 function canProxy(url) {
   try {
     const h = new URL(url).hostname;

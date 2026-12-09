@@ -128,3 +128,24 @@ body.tools-open .toolsBtn{background:rgba(34,211,238,.18);border-color:rgba(34,2
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
 .msg.bot a.chat-link.solver-link:hover{border-color:#c4b5fd;background:linear-gradient(135deg,rgba(139,92,246,.32),rgba(59,130,246,.32))}
 .msg.bot a.chat-link.solver-link:active{transform:scale(.97)}
+
+
+/* ---------- Jawab ke neeche Copy / Dobara + Stop button ---------- */
+.msg.bot .msg-act{position:absolute;left:10px;bottom:7px;display:flex;gap:6px;z-index:4}
+.msg.bot .msg-act button{font:inherit;font-size:11.5px;font-weight:600;line-height:1;padding:5px 9px;border-radius:999px;cursor:pointer;color:#7dd3fc;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:background .15s,border-color .15s}
+.msg.bot .msg-act button:hover{background:rgba(6,182,212,.22);border-color:rgba(6,182,212,.55)}
+.msg.bot .msg-act button:active{transform:scale(.96)}
+.ask-stop{align-self:center;margin:0 0 8px;padding:7px 16px;border-radius:999px;border:1px solid rgba(248,113,113,.55);background:rgba(248,113,113,.12);color:#fca5a5;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ask-stop[hidden]{display:none}
+.ask-stop:hover{background:rgba(248,113,113,.22)}
+
+/* ---- Streaming jawab: text aate hi dikhta hai, aakhir me blinking cursor ---- */
+.msg.bot.ask-live .msg-content-body::after{content:'';display:inline-block;width:7px;height:1em;margin-left:3px;vertical-align:-2px;border-radius:2px;background:currentColor;opacity:.55;animation:askLiveBlink 1s steps(2,start) infinite}
+.msg.bot.ask-live .ask-live-note{margin-top:6px;font-size:12px;opacity:.75}
+@keyframes askLiveBlink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.msg.bot.ask-live .msg-content-body::after{animation:none}}
+
+/* ---- Refresh ke baad pichhli chat wapas aane ka bar ---- */
+.msg.bot.ask-restored{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:100%;padding:8px 12px;font-size:12px;background:rgba(56,189,248,.08) !important;border:1px dashed rgba(56,189,248,.4) !important}
+.ask-restored-btn{flex-shrink:0;font:inherit;font-size:11px;font-weight:800;padding:5px 11px;border-radius:99px;border:1px solid rgba(125,211,252,.5);background:rgba(56,189,248,.14);color:inherit;cursor:pointer}
+.ask-restored-btn:active{transform:scale(.97)}

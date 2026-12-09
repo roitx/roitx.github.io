@@ -4,13 +4,14 @@
      [[FLASH]]{json}[[/FLASH]]  flashcards (flip, yaad hai / phir dekhna)
      [[TOOL]]{json}[[/TOOL]]    live calculator / converter (inputs -> formula -> outputs, eval() nahi)
      [[PLAN]]{json}[[/PLAN]]    checklist / study plan (tick, progress, apne task jodo — yaad rehta hai)
+     [[EVENT]]{json}[[/EVENT]]  event / deadline card — Confirm dabate hi calendar page me jud jata hai
      [[APP]]<html>[[/APP]]      poora mini interface (game, planner, simulator...) — sandboxed iframe me, network band
    Public: AskWidgets.extract(text) -> {text, widgets} | .strip(text) | .mount(widget) */
 (function () {
   'use strict';
   if (window.AskWidgets) return;
 
-  var TAG_RE = /\[\[(QUIZ|FLASH|TOOL|APP|PLAN)\]\]([\s\S]*?)(?:\[\[\/\1\]\]|$)/g;
+  var TAG_RE = /\[\[(QUIZ|FLASH|TOOL|APP|PLAN|EVENT|MAP|FLOW|DIAG)\]\]([\s\S]*?)(?:\[\[\/\1\]\]|$)/g;
   var uid = 0;
 
   /* ---------------------------------------------------------------- parsing */
@@ -78,6 +79,23 @@
       .filter(function (i) { return i && i.t; }).map(function (i) { return { t: String(i.t).slice(0, 120), sub: i.sub ? String(i.sub).slice(0, 80) : '' }; });
     return its.length ? { title: String(d.title || 'Checklist').slice(0, 80), items: its } : null;
   }
+  var EV_CATS = { personal: 'Personal', study: 'Study', exam: 'Exam', work: 'Work', birthday: 'Birthday', health: 'Health' };
+  function normEvent(d) {
+    if (!d) return null;
+    var title = String(d.title || d.name || '').trim().slice(0, 80);
+    var date = String(d.date || '').trim();
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(date);
+    if (!title || !m) return null;
+    date = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+    var tm = /^(\d{1,2}):(\d{2})/.exec(String(d.time || '').trim());
+    var time = tm && +tm[1] < 24 && +tm[2] < 60 ? ('0' + tm[1]).slice(-2) + ':' + tm[2] : '';
+    var cat = EV_CATS[d.cat] ? d.cat : (EV_CATS[d.category] ? d.category : 'personal');
+    var rep = ['none', 'weekly', 'monthly', 'yearly'].indexOf(d.repeat) >= 0 ? d.repeat : 'none';
+    var rm = (d.remind === '' || d.remind == null) ? '' : String(parseInt(d.remind, 10));
+    if (['0', '10', '30', '60', '1440'].indexOf(rm) < 0) rm = '';
+    if (rm !== '' && !time) rm = '';
+    return { title: title, date: date, time: time, cat: cat, repeat: rep, remind: rm, notes: d.notes ? String(d.notes).trim().slice(0, 300) : '' };
+  }
   function normTool(d) {
     if (!d || !Array.isArray(d.inputs) || !Array.isArray(d.outputs)) return null;
     var ins = d.inputs.slice(0, 8).filter(function (i) { return i && /^[a-zA-Z_]\w*$/.test(i.id || ''); });
@@ -94,7 +112,7 @@
         if (html.length > 20) { w.data = { html: html.slice(0, 60000) }; w.title = (/<title>([^<]{1,60})<\/title>/i.exec(html) || [])[1] || 'Mini App'; }
       } else {
         var j = repairJSON(body);
-        var norm = tag === 'QUIZ' ? normQuiz : tag === 'FLASH' ? normFlash : tag === 'PLAN' ? normPlan : normTool;
+        var norm = tag === 'QUIZ' ? normQuiz : tag === 'FLASH' ? normFlash : tag === 'PLAN' ? normPlan : tag === 'EVENT' ? normEvent : (tag === 'MAP' || tag === 'FLOW' || tag === 'DIAG') ? ((window.AskDiagrams && window.AskDiagrams.norm[tag]) || function () { return null; }) : normTool;
         w.data = norm(j) || (tag === 'QUIZ' ? normQuiz(salvage(body, 'questions')) : tag === 'FLASH' ? normFlash(salvage(body, 'cards')) : tag === 'PLAN' ? normPlan(salvage(body, 'items')) : null);
         w.title = w.data ? w.data.title : '';
       }
@@ -168,6 +186,13 @@
     plan: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>',
     trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    mind: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8 15.8 6.2M8.2 13.2l7.6 4.6"/>',
+    flow: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
+    bio: '<path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M9 7h6M9 17h6"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+    pen: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
@@ -251,6 +276,12 @@
       '.aw-pt{flex:1;min-width:0}.aw-pt.done{text-decoration:line-through;opacity:.5}.aw-pt small{display:block;opacity:.65;font-size:12px}' +
       '.aw-del{background:none;border:0;color:#94a3b8;cursor:pointer;padding:4px}' +
       '.aw-add{display:flex;gap:8px;margin-top:10px}.aw-add input{flex:1;min-width:0;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:inherit;font:inherit}' +
+      '.aw-ev{border-color:var(--ec,#a48aff);border-left-width:4px}.aw-evbox{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:8px}' +
+      '.aw-evt{font-size:16px;font-weight:700;margin-bottom:6px;word-break:break-word}.aw-evm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;opacity:.95}' +
+      '.aw-evc{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.aw-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.08)}' +
+      '.aw-chip.cat{background:var(--ec,#a48aff);color:#0b1220;font-weight:700}.aw-warn{color:#fca5a5;font-size:13px;margin:6px 0}.aw-ok{color:#4ade80;font-weight:600;margin-top:6px}.aw-evmsg{font-size:13px;margin-top:4px}' +
+      '.aw-evform input,.aw-evform select{width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:7px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:inherit;font:inherit}.aw-row2{display:flex;gap:7px}.aw-row2>*{flex:1;min-width:0}' +
+      '.aw-sum{font-size:12.5px;opacity:.8;margin:-4px 0 6px}.aw-fb{color:#22d3ee}.aw-calbox{margin-top:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}.aw-calbox input{width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:8px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:inherit;font:inherit}' +
       '.aw-frame{width:100%;height:340px;border:0;border-radius:10px;background:#0b1220;display:block}' +
       '.aw-card.aw-full{position:fixed;inset:0;z-index:99999;border-radius:0;display:flex;flex-direction:column;background:#0b1220}.aw-card.aw-full .aw-frame{flex:1;height:auto !important;max-height:none}';
     document.head.appendChild(st);
@@ -519,42 +550,218 @@
     for (var k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) | 0;
     return 'roitx_plan_' + (h >>> 0).toString(36);
   }
+  function parseMin(sub) {
+    var s = String(sub || '').toLowerCase(), m = 0;
+    var h = /(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours|ghanta|ghante)\b/.exec(s), mi = /(\d+)\s*(?:m|min|mins|minute|minutes)\b/.exec(s);
+    if (h) m += parseFloat(h[1]) * 60; if (mi) m += parseInt(mi[1], 10);
+    return Math.round(m);
+  }
+  function fmtMin(m) { var h = Math.floor(m / 60), r = m % 60; return h ? (h + 'h' + (r ? ' ' + r + 'm' : '')) : (r + 'm'); }
+  function goTimer(list, focus) {
+    var r = sendToTimer(list);
+    if (!r) { alert('Study Timer me task nahi jud paaye (browser storage band hai).'); return; }
+    try { sessionStorage.setItem('roitx_timer_added', String(r.n)); } catch (e) {}
+    if (focus && r.ids.length) { try { localStorage.setItem('active_task', JSON.stringify(r.ids[0])); } catch (e) {} }
+    location.href = 'study-timer.html#' + (focus ? 'focus' : 'tasks');
+  }
   function buildPlan(d, root) {
     var card = el('div', 'aw-card'); root.appendChild(card);
-    var key = planKey(d), st = { done: {}, extra: [] };
-    try { var sv = JSON.parse(localStorage.getItem(key) || 'null'); if (sv && sv.done) st = { done: sv.done, extra: Array.isArray(sv.extra) ? sv.extra.slice(0, 30) : [] }; } catch (e) {}
+    var key = planKey(d), st = { done: {}, extra: [], hid: {} }, calOpen = false, calMsg = null;
+    try { var sv = JSON.parse(localStorage.getItem(key) || 'null'); if (sv && sv.done) st = { done: sv.done, extra: Array.isArray(sv.extra) ? sv.extra.slice(0, 30) : [], hid: sv.hid || {} }; } catch (e) {}
     function save() { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} }
     var wasAll = false;
     function all() {
-      var a = d.items.map(function (it, k) { return { t: it.t, sub: it.sub, id: 'i' + k, ex: false }; });
+      var a = [];
+      d.items.forEach(function (it, k) { if (!st.hid['i' + k]) a.push({ t: it.t, sub: it.sub, id: 'i' + k, ex: false }); });
       st.extra.forEach(function (e, k) { a.push({ t: e.t, sub: '', id: 'x' + k, ex: true, k: k }); });
       return a;
     }
     function draw() {
       card.innerHTML = '';
       var list = all(), done = list.filter(function (x) { return st.done[x.id]; }).length;
+      var left = list.filter(function (x) { return !st.done[x.id]; });
       head(card, 'plan', d.title, done + ' / ' + list.length);
       progress(card, list.length ? done / list.length : 0);
+      var totM = list.reduce(function (a, x) { return a + parseMin(x.sub); }, 0), leftM = left.reduce(function (a, x) { return a + parseMin(x.sub); }, 0);
+      if (totM) card.appendChild(el('div', 'aw-sum', 'Kul ' + fmtMin(totM) + ' · Baaki ' + fmtMin(leftM) + (leftM === 0 ? ' 🎉' : '')));
       list.forEach(function (x) {
         var r = el('div', 'aw-pl'), on = !!st.done[x.id];
         var c = el('button', 'aw-chk' + (on ? ' on' : '')); c.type = 'button'; if (on) c.appendChild(ic('check', 15));
         c.onclick = function () { if (st.done[x.id]) delete st.done[x.id]; else st.done[x.id] = 1; save(); draw(); };
         r.appendChild(c);
         var t = el('div', 'aw-pt' + (on ? ' done' : '')); t.appendChild(document.createTextNode(x.t)); if (x.sub) t.appendChild(el('small', '', x.sub)); r.appendChild(t);
-        if (x.ex) { var del = el('button', 'aw-del'); del.type = 'button'; del.appendChild(ic('trash', 15)); del.onclick = function () { st.extra.splice(x.k, 1); st.done = {}; save(); draw(); }; r.appendChild(del); }
+        if (!on) { var fb = el('button', 'aw-del aw-fb'); fb.type = 'button'; fb.title = 'Is task par focus karo'; fb.appendChild(ic('timer', 17)); fb.onclick = function () { goTimer([x], true); }; r.appendChild(fb); }
+        var del = el('button', 'aw-del'); del.type = 'button'; del.title = 'Hatao'; del.appendChild(ic('trash', 15));
+        del.onclick = function () { if (x.ex) { st.extra.splice(x.k, 1); st.done = {}; } else { st.hid[x.id] = 1; delete st.done[x.id]; } save(); draw(); };
+        r.appendChild(del);
         card.appendChild(r);
       });
-      var add = el('div', 'aw-add'), inp = el('input'); inp.type = 'text'; inp.placeholder = 'Apna task jodo...'; inp.maxLength = 80;
+      var add = el('div', 'aw-add'), inp = el('input'); inp.type = 'text'; inp.placeholder = 'Apna task jodo... (jaise: Chem notes - 30 min)'; inp.maxLength = 80;
       function addIt() { var v = inp.value.trim(); if (!v || st.extra.length >= 30) return; st.extra.push({ t: v }); save(); draw(); }
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addIt(); } });
       add.appendChild(inp); add.appendChild(btn('aw-btn sm', 'plus', '', addIt)); card.appendChild(add);
-      var row = el('div', 'aw-row');
-      row.appendChild(btn('aw-btn ghost', 'refresh', 'Reset', function () { st.done = {}; save(); draw(); }));
-      row.appendChild(btn('aw-btn ghost', 'zap', 'Chhote steps me', function () { ask('"' + d.title + '" plan ko aur chhote aur aasan steps me todo'); }));
-      card.appendChild(row);
+
+      var rowF = el('div', 'aw-row');
+      var fm = btn('aw-btn', 'timer', 'Open Focus Mode', function () { if (left.length) goTimer(left, true); });
+      if (!left.length) fm.disabled = true;
+      rowF.appendChild(fm); card.appendChild(rowF);
+
+      var row2 = el('div', 'aw-row');
+      row2.appendChild(btn('aw-btn ghost', 'plan', 'Timer me jodo', function () { if (left.length) goTimer(left, false); }));
+      row2.appendChild(btn('aw-btn ghost', 'cal', 'Calendar me', function () { calOpen = !calOpen; calMsg = null; draw(); }));
+      var cp = btn('aw-btn ghost', 'copy', 'Copy', function () {
+        copyText(d.title + '\n' + list.map(function (x) { return (st.done[x.id] ? '[x] ' : '[ ] ') + x.t + (x.sub ? ' (' + x.sub + ')' : ''); }).join('\n'), cp);
+      });
+      row2.appendChild(cp); card.appendChild(row2);
+
+      if (calOpen) {
+        var cbox = el('div', 'aw-calbox');
+        cbox.appendChild(el('div', 'aw-note', 'Is plan ko kis din ke liye calendar me jodna hai?'));
+        var rr = el('div', 'aw-row2'), di = el('input'), ti = el('input');
+        di.type = 'date'; di.value = todayKey(); ti.type = 'time';
+        rr.appendChild(di); rr.appendChild(ti); cbox.appendChild(rr);
+        var go = btn('aw-btn', 'check', 'Calendar me jodo', async function () {
+          if (!di.value) return; go.disabled = true;
+          var res = await calInsert({ title: d.title, date: di.value, time: ti.value || '', cat: 'study', repeat: 'none', remind: ti.value ? '10' : '', notes: left.map(function (x) { return x.t + (x.sub ? ' (' + x.sub + ')' : ''); }).join(', ').slice(0, 300) });
+          calMsg = res; if (res.ok) calOpen = false; draw();
+        });
+        cbox.appendChild(go); card.appendChild(cbox);
+      }
+      if (calMsg) {
+        var mm = el('div', 'aw-evmsg');
+        if (calMsg.ok) { mm.appendChild(line('check', 'Plan calendar me add ho gaya.', 'aw-ok')); var al = el('a', 'aw-btn ghost', 'Calendar kholo'); al.href = 'calendar.html'; al.style.textDecoration = 'none'; mm.appendChild(al); }
+        else if (calMsg.login) { mm.appendChild(line('alert', 'Pehle login karo.', 'aw-warn')); var lg = el('a', 'aw-btn', 'Login karo'); lg.href = 'login.html'; lg.style.textDecoration = 'none'; mm.appendChild(lg); }
+        else mm.appendChild(line('alert', calMsg.err || 'Nahi jud paaya', 'aw-warn'));
+        card.appendChild(mm);
+      }
+      var rowR = el('div', 'aw-row');
+      rowR.appendChild(btn('aw-btn ghost', 'refresh', 'Reset', function () { st.done = {}; st.hid = {}; save(); draw(); }));
+      rowR.appendChild(btn('aw-btn ghost', 'zap', 'Chhote steps me', function () { ask('\"' + d.title + '\" plan ko aur chhote aur aasan steps me todo kar do'); }));
+      card.appendChild(rowR);
       var isAll = list.length > 0 && done === list.length;
       if (isAll && !wasAll) react('thumbs', 2200);
       wasAll = isAll;
+    }
+    draw();
+  }
+
+  // plan ke baaki (untick) tasks ko study-timer ke 'studio_tasks' me jodta hai (same key, same format). Duplicate nahi jodta.
+  function sendToTimer(list) {
+    try {
+      var tasks = JSON.parse(localStorage.getItem('studio_tasks') || '[]');
+      if (!Array.isArray(tasks)) tasks = [];
+      var have = {}; tasks.forEach(function (t) { if (t && !t.completed) have[String(t.text).toLowerCase()] = t.id; });
+      var added = 0, base = Date.now(), ids = [];
+      list.forEach(function (x, k) {
+        var txt = (x.t + (x.sub ? ' (' + x.sub + ')' : '')).slice(0, 120), lk = txt.toLowerCase();
+        if (have[lk] != null) { ids.push(have[lk]); return; }
+        tasks.push({ id: base + k, text: txt, completed: false, time: 0 });
+        have[lk] = base + k; ids.push(base + k); added++;
+      });
+      localStorage.setItem('studio_tasks', JSON.stringify(tasks));
+      return { n: added, ids: ids };
+    } catch (e) { return null; }
+  }
+
+  // event ko calendar ke 'events' table me daalta hai (calendar.js saveEvent jaisa). -> {ok} | {login} | {err}
+  async function calInsert(ev) {
+    var sb = window.supabaseClient;
+    if (!sb) return { err: 'Calendar abhi connect nahi hai. Page refresh karke dobara try karo.' };
+    try {
+      if (ev.remind !== '' && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
+      var got = await sb.auth.getSession();
+      var user = got && got.data && got.data.session && got.data.session.user;
+      if (!user) { try { sessionStorage.setItem('redirect_after_login', location.href); } catch (e) {} return { login: true }; }
+      var full = { event_date: ev.date, event_name: ev.title, event_time: ev.time || null, category: ev.cat, repeat: ev.repeat, notes: ev.notes || null, remind_min: ev.remind === '' ? null : Number(ev.remind) };
+      var run = function (payload) { return sb.from('events').insert([Object.assign({ user_id: user.id, is_global: false }, payload)]); };
+      var res = await run(full);
+      if (res.error && /column|schema cache/i.test(res.error.message || '')) res = await run({ event_date: ev.date, event_name: ev.title });
+      if (res.error) return { err: res.error.message };
+      return { ok: true };
+    } catch (e) { return { err: e && e.message ? e.message : 'error' }; }
+  }
+
+  /* ----------------------------------------------------------------- EVENT */
+  var CAT_COL = { personal: '#a48aff', study: '#3aa0ff', exam: '#ff5c7a', work: '#ffa94d', birthday: '#ff7ac8', health: '#34d399' };
+  var REM_LBL = { '0': 'Time par', '10': '10 min pehle', '30': '30 min pehle', '60': '1 ghanta pehle', '1440': '1 din pehle' };
+  var REP_LBL = { none: 'Repeat nahi', weekly: 'Har hafte', monthly: 'Har mahine', yearly: 'Har saal' };
+  function todayKey() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+  function prettyDate(k) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k); if (!m) return k;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    var txt = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var diff = Math.round((d - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
+    var rel = diff === 0 ? 'Aaj' : diff === 1 ? 'Kal' : diff > 1 ? diff + ' din baaki' : Math.abs(diff) + ' din pehle (beet chuka)';
+    return { txt: txt, rel: rel, diff: diff };
+  }
+  function buildEvent(d, root) {
+    var card = el('div', 'aw-card aw-ev'); root.appendChild(card);
+    var ev = { title: d.title, date: d.date, time: d.time, cat: d.cat, repeat: d.repeat, remind: d.remind, notes: d.notes };
+    var saved = false, busy = false, editing = false;
+    function draw() {
+      card.innerHTML = '';
+      card.style.setProperty('--ec', CAT_COL[ev.cat] || '#a48aff');
+      var pd = prettyDate(ev.date);
+      head(card, 'cal', 'Calendar me jodna hai?', saved ? 'Jud gaya' : 'Confirm karo');
+      var box = el('div', 'aw-evbox');
+      box.appendChild(el('div', 'aw-evt', ev.title));
+      var meta = el('div', 'aw-evm');
+      meta.appendChild(line('cal', pd.txt || ev.date));
+      meta.appendChild(el('span', 'aw-pill' + (pd.diff != null && pd.diff <= 1 && pd.diff >= 0 ? ' hot' : ''), pd.rel || ''));
+      box.appendChild(meta);
+      var chips = el('div', 'aw-evc');
+      if (ev.time) chips.appendChild(line('clock', ev.time, 'aw-chip'));
+      chips.appendChild(el('span', 'aw-chip cat', EV_CATS[ev.cat]));
+      if (ev.repeat !== 'none') chips.appendChild(line('refresh', REP_LBL[ev.repeat], 'aw-chip'));
+      if (ev.remind !== '') chips.appendChild(line('zap', 'Yaad: ' + REM_LBL[ev.remind], 'aw-chip'));
+      box.appendChild(chips);
+      if (ev.notes) box.appendChild(el('div', 'aw-note', ev.notes));
+      card.appendChild(box);
+      if (pd.diff != null && pd.diff < 0 && !saved) card.appendChild(line('alert', 'Ye date beet chuki hai. "Badlo" se sahi date chuno.', 'aw-warn'));
+      var msg = el('div', 'aw-evmsg'); card.appendChild(msg);
+      if (editing && !saved) {
+        var f = el('div', 'aw-evform');
+        function inp(type, val, ph) { var i = el('input'); i.type = type; i.value = val || ''; if (ph) i.placeholder = ph; return i; }
+        var iN = inp('text', ev.title, 'Event ka naam'); iN.maxLength = 80;
+        var iD = inp('date', ev.date), iT = inp('time', ev.time);
+        var sc = el('select'); Object.keys(EV_CATS).forEach(function (k) { var o = el('option', '', EV_CATS[k]); o.value = k; if (k === ev.cat) o.selected = true; sc.appendChild(o); });
+        var sr = el('select'); Object.keys(REM_LBL).forEach(function (k) { var o = el('option', '', 'Yaad: ' + REM_LBL[k]); o.value = k; sr.appendChild(o); });
+        var o0 = el('option', '', 'Yaad nahi'); o0.value = ''; sr.insertBefore(o0, sr.firstChild); sr.value = ev.remind;
+        var r1 = el('div', 'aw-row2'); r1.appendChild(iD); r1.appendChild(iT);
+        var r2 = el('div', 'aw-row2'); r2.appendChild(sc); r2.appendChild(sr);
+        f.appendChild(iN); f.appendChild(r1); f.appendChild(r2); card.appendChild(f);
+        var r = el('div', 'aw-row');
+        r.appendChild(btn('aw-btn', 'check', 'Theek hai', function () {
+          if (!iN.value.trim() || !iD.value) { msg.textContent = 'Naam aur date zaroori hai.'; return; }
+          ev.title = iN.value.trim(); ev.date = iD.value; ev.time = iT.value || ''; ev.cat = sc.value;
+          ev.remind = (sr.value !== '' && !ev.time) ? '' : sr.value; editing = false; draw();
+        }));
+        r.appendChild(btn('aw-btn ghost', 'x', 'Cancel', function () { editing = false; draw(); }));
+        card.appendChild(r); return;
+      }
+      var row = el('div', 'aw-row');
+      if (!saved) {
+        var cb = btn('aw-btn', 'check', 'Confirm — Calendar me jodo', function () { confirmIt(cb, msg); });
+        row.appendChild(cb);
+        row.appendChild(btn('aw-btn ghost', 'pen', 'Badlo', function () { editing = true; draw(); }));
+      } else {
+        row.appendChild(btn('aw-btn', 'ext', 'Calendar kholo', function () { location.href = 'calendar.html'; }));
+        row.appendChild(btn('aw-btn ghost', 'timer', 'Study Timer', function () { location.href = 'study-timer.html'; }));
+        msg.appendChild(line('check', 'Event calendar me add ho gaya.', 'aw-ok'));
+      }
+      card.appendChild(row);
+    }
+    async function confirmIt(b, msg) {
+      if (busy || saved) return;
+      busy = true; b.disabled = true; msg.textContent = 'Jod raha hu...';
+      var res = await calInsert(ev);
+      busy = false;
+      if (res.ok) { saved = true; draw(); react('thumbs', 1800); return; }
+      b.disabled = false;
+      if (res.login) {
+        msg.innerHTML = ''; msg.appendChild(line('alert', 'Event jodne ke liye pehle login karo.', 'aw-warn'));
+        var a = el('a', 'aw-btn', 'Login karo'); a.href = 'login.html'; a.style.textDecoration = 'none'; msg.appendChild(a);
+      } else msg.textContent = 'Nahi jud paaya: ' + res.err;
     }
     draw();
   }
@@ -620,6 +827,8 @@
       else if (w.kind === 'flash') buildFlash(w.data, m);
       else if (w.kind === 'tool') buildTool(w.data, m);
       else if (w.kind === 'plan') buildPlan(w.data, m);
+      else if (w.kind === 'event') buildEvent(w.data, m);
+      else if (w.kind === 'map' || w.kind === 'flow' || w.kind === 'diag') window.AskDiagrams.build(w.kind, w.data, m);
       else buildApp(w.data, m, w.title);
     } catch (e) {
       m.innerHTML = '';
@@ -635,7 +844,27 @@
   // user ne kuch "banane" ko kaha hai (quiz / flashcards / calculator / plan / mini app...)?  -> AI ko do, local shortcut nahi
   var WANT_OBJ = /(quiz|mcq|flash\s*-?\s*cards?|\btest\b|calculator|converter|planner|timetable|time\s*table|tracker|simulator|simulation|interface|mini\s*-?\s*app|widget|\bgame\b|\btimer\b|\bsawal\b|questions?|study\s*plan|revision\s*plan|check\s*-?\s*list|to\s*-?\s*do)/i;
   var WANT_VERB = /(bana|create|make|generate|build|design|chahiye|de\s*do|dedo|\bdo\b|\blo\b|khel|practice|puch|poochh|le\s*lo|dikha|show)/i;
-  function wants(q) { q = String(q || ''); return WANT_OBJ.test(q) && WANT_VERB.test(q); }
+  // event / deadline / reminder jodne ki maang -> AI [[EVENT]] card banata hai (local calendar shortcut nahi)
+  var EVENT_RE = /(dead\s*line|reminder|remind\s*me|yaad\s*dila|\bschedule\b|(add|jod|set|save|rakh|bana).{0,30}(event|exam|test|deadline|reminder)|(event|exam|test|deadline|reminder).{0,30}(add|jod|set|save|rakh|bana)|calendar\s*(me|mein|par|pe).{0,30}(add|jod|set|event))/i;
+  function wantsEvent(q) { return EVENT_RE.test(String(q || '')); }
+  // "<plan> ko aur chhote ... steps me todo" (plan card ka button) -> seedha AI, local shortcut nahi
+  function planStep(q) { return /plan\s+ko\s+aur\s+chhote/i.test(String(q || '')); }
+  // mind map / flowchart / diagram / engine ... -> AI [[MAP]] / [[FLOW]] / [[DIAG]]
+  var DIAG_RE = /(mind\s*-?\s*map|mindmap|concept\s*map|flow\s*-?\s*chart|flowchart|diagram|chitra|\bengine\b|\bcell\b.{0,12}(bana|dikha|draw)|\bheart\b.{0,12}(bana|dikha|draw)|\bneuron\b.{0,12}(bana|dikha|draw)|\bdna\b.{0,12}(bana|dikha|draw))/i;
+  var DIAG_VERB = /(bana|create|make|draw|dikha|show|chahiye|de\s*do|dedo|\bdo\b|samjha|explain)/i;
+  function wantsDiagram(q) { q = String(q || ''); return DIAG_RE.test(q) && DIAG_VERB.test(q); }
+  // library me jo diagram hai (heart, eye, DNA...) use AI ke bina turant dikhao
+  var SHOW_VERB = /(dikha|dikhao|show|draw|bana|banao|diagram|chitra|image|picture|tasveer|photo|figure|labell?ed|parts?\b|structure)/i;
+  var TEST_VERB = /((parts|label|diagram|chitra).*\btest\b|\btest\b.*(parts|label|diagram|chitra))/i;
+  function localDiagram(q) {
+    q = String(q || '');
+    if (!window.AskDiagrams || !SHOW_VERB.test(q) || /(mind\s*-?\s*map|mindmap|flow\s*-?\s*chart|flowchart|quiz|mcq|notes|formula)/i.test(q)) return null;
+    var id = window.AskDiagrams.match(q); if (!id) return null;
+    var lib = window.AskDiagrams._lib[id];
+    return { kind: 'diag', data: { id: id, title: lib.title, focus: 0, mode: TEST_VERB.test(q) ? 'test' : '' }, title: lib.title };
+  }
+  function routesToAI(q) { return wantsEvent(q) || planStep(q) || wantsDiagram(q); }
+  function wants(q) { q = String(q || ''); return (WANT_OBJ.test(q) && WANT_VERB.test(q)) || wantsEvent(q) || planStep(q) || wantsDiagram(q); }
 
-  window.AskWidgets = { extract: extract, strip: strip, mount: mount, wants: wants, _evalExpr: evalExpr };
+  window.AskWidgets = { _h: { el: el, btn: btn, head: head, ic: ic, line: line, ask: ask, copyText: copyText, react: react, mount: function (w) { return mount(w); } }, extract: extract, strip: strip, mount: mount, wants: wants, wantsEvent: wantsEvent, routesToAI: routesToAI, localDiagram: localDiagram, _evalExpr: evalExpr };
 })();

@@ -106,8 +106,6 @@
     /* ---------- Floating selection bar ---------- */
     .selbar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%); width: min(92vw, 540px); background: #1e293b; color: #fff; border-radius: 22px; padding: 10px 12px 10px 18px; display: flex; align-items: center; gap: 8px; box-shadow: 0 12px 30px rgba(30,41,59,.4); z-index: 40; transition: transform .25s cubic-bezier(.2,.9,.3,1.2); }
     body.has-sel .selbar { transform: translate(-50%, 0); }
-    .selbar { flex-wrap: wrap; }
-    .selbar button { padding: 9px 11px !important; }
     .selbar .cnt { font-size: 13px; font-weight: 800; margin-right: auto; white-space: nowrap; }
     .selbar button { border: none; border-radius: 14px; padding: 9px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
     .selbar .sb-chk { background: #7c3aed; }
@@ -172,9 +170,8 @@
   <div class="panel">
     <details id="bulkBox">
       <summary><i class="fa-solid fa-layer-group"></i> Ek saath bahut saare jodo <i class="fa-solid fa-chevron-down chev"></i></summary>
-      <p class="hint">Har line mein: <code>class | saal | title | link</code><br>Jaise: <code>12 | 2026 | Mathematics - 121-327 - Set-A-2026 | https://...</code><br>Sirf link bhi chalega: class, saal aur title khud ban jaayenge (na mile to upar ke Class/Saal liye jaayenge).<br>Jo link pehle se hai wo chhod diya jaata hai.</p>
+      <p class="hint">Har line mein: <code>class | saal | title | link</code><br>Jaise: <code>12 | 2026 | Mathematics - 121-327 - Set-A-2026 | https://...</code><br>Jo link pehle se hai wo chhod diya jaata hai.</p>
       <textarea id="bulkText" placeholder="12 | 2026 | Mathematics - 121-327 - Set-A-2026 | https://..."></textarea>
-      <label class="hint" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="cb" id="autoChk" checked> Jodne ke baad naye links ko check bhi karo</label>
       <button class="btn" id="bulkBtn"><i class="fa-solid fa-cloud-arrow-up"></i> Check karke jodo</button>
       <div id="bulkReport"></div>
     </details>
@@ -183,7 +180,6 @@
   <!-- Manage -->
   <div class="panel">
     <h2><i class="fa-solid fa-list-check"></i> Manage links</h2>
-    <div class="stchips" id="sumChips" aria-label="Class aur saal ka hisaab"></div>
     <div class="filters">
       <select class="field" id="fCls" aria-label="Class"><option value="">Sab class</option><option>12</option><option>11</option><option>10</option><option>9</option></select>
       <select class="field" id="fYear" aria-label="Saal"><option value="">Sab saal</option></select>
@@ -211,13 +207,6 @@
       <button type="button" id="copyBad"><i class="fa-solid fa-copy"></i> Kharab ki list copy</button>
     </div>
 
-    <button class="btn ghost" id="fixModelBtn" type="button" hidden style="margin-top:12px"><i class="fa-solid fa-tag"></i> <span id="fixModelTxt"></span></button>
-
-    <div class="rep-acts" id="toolActs">
-      <button type="button" id="copyList"><i class="fa-solid fa-copy"></i> List copy</button>
-      <button type="button" id="dupBtn"><i class="fa-solid fa-clone"></i> Duplicate chuno</button>
-    </div>
-
     <div style="height:14px"></div>
     <div class="listhead">
       <label><input type="checkbox" class="cb" id="selAll"> <span id="selAllTxt">Sab chuno</span></label>
@@ -232,8 +221,6 @@
 <div class="selbar" id="selbar" role="toolbar" aria-label="Chune hue links">
   <span class="cnt" id="selCount">0 chune</span>
   <button type="button" class="sb-chk" id="selCheck"><i class="fa-solid fa-circle-check"></i> Check</button>
-  <button type="button" class="sb-chk" id="selEdit" style="background:#475569"><i class="fa-solid fa-pen"></i> Badlo</button>
-  <button type="button" class="sb-chk" id="selModel" style="background:#0ea5e9"><i class="fa-solid fa-tag"></i> Model</button>
   <button type="button" class="sb-del" id="selDel"><i class="fa-solid fa-trash"></i> Hatao</button>
   <button type="button" class="sb-x" id="selClear" aria-label="Chunav hatao"><i class="fa-solid fa-xmark"></i></button>
 </div>
@@ -291,77 +278,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 /* ---------- Helpers ---------- */
-function urlProblem(u){
-  if (!/^https:\/\//i.test(u)) return "link https:// se shuru hona chahiye";
-  if (u.length > 500) return "link bahut lamba hai";
-  let x; try { x = new URL(u); } catch { return "link adhura ya galat hai"; }
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(x.hostname)) return "site ka naam adhura ya galat hai";
-  const path = x.pathname.replace(/\/+$/, "");
-  if (!path) return "sirf website ka naam hai, aage PDF ka path nahi";
-  if (!/\.pdf$/i.test(path)) return "link .pdf file par khatam nahi hota";
-  return "";
+function validUrl(u){
+  if (!/^https:\/\//i.test(u) || u.length > 500) return false;
+  try { new URL(u); return true; } catch { return false; }
 }
-function validUrl(u){ return !urlProblem(u); }
 function makeTitle(subject, code, set, year){
   const s = set.replace(/^set[\s-]*/i, "").trim();
   const tail = s ? "Set-" + s.toUpperCase() + "-" + year : "Paper-" + year;
   return [subject, code, tail].filter(Boolean).join(" - ");
 }
-/* ---------- Smart line: sirf link se class / saal / title banana ---------- */
-const STOP = new Set(["bihar","board","bseb","class","model","sample","paper","papers","question","pdf","files","file","matric","inter","download","set","sec","with","and","for"]);
-function autoFromUrl(url, title){
-  let u = url; try { u = decodeURIComponent(url); } catch (e) {}
-  const low = u.toLowerCase();
-  const dc = $("aCls").value, dy = Number($("aYear").value);
-  let cls = /matric|class[-_ ]?10\b|10th/.test(low) ? "10" : /inter|class[-_ ]?12\b|12th/.test(low) ? "12" : dc;
-  const yrs = t => (String(t).match(/(?:^|[^0-9])(20[0-3]\d)(?![0-9])/g) || []).map(x => Number(x.replace(/\D/g, "")));
-  const fname = low.split("?")[0].split("/").pop();
-  const yf = yrs(fname), yp = yrs(low.split("?")[0].split("/").slice(0, -1).join("/"));
-  let year = yf.length ? yf[0] : yp.length ? yp[0] : dy;
-  if (title) return { cls, year, title };
-  const file = u.split("?")[0].split("/").pop().replace(/\.pdf$/i, "");
-  const toks = file.split(/[-_ +]+/).filter(Boolean);
-  const code = [], words = [];
-  toks.forEach((t, i) => {
-    if (/^\d+$/.test(t)) {
-      if (/^20\d\d$/.test(t)) return;
-      if ((t === "10" || t === "12" || t === "11" || t === "9") && (toks[i - 1] || "").toLowerCase() === "class") return;
-      if (t.length === 3) code.push(t);
-      return;
-    }
-    if (STOP.has(t.toLowerCase())) return;
-    words.push(t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
-  });
-  const subject = words.join(" ").trim();
-  if (!subject) return { cls, year, title: "" };
-  let t = makeTitle(subject, code.join("-"), "", year);
-  if (isModelUrl(url)) t = modelTitle(t);
-  return { cls, year, title: t.slice(0, 120) };
-}
-function copyText(text){
-  return navigator.clipboard.writeText(text).catch(() => {
-    const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); } catch (_) {}
-    ta.remove();
-  });
-}
-
-/* ---------- Model paper helpers ---------- */
-function isModelUrl(u){
-  let x = String(u || ""); try { x = decodeURIComponent(x); } catch (e) {}
-  return /(model[-_ ]?paper|sample[-_ ]?paper)/i.test(x);
-}
-function modelTitle(t){
-  t = String(t || "");
-  if (/model|sample/i.test(t)) return t;
-  let n;
-  if (/Paper-(\d{4})/.test(t)) n = t.replace(/Paper-(\d{4})/, "Model Paper-$1");
-  else if (/Set-/i.test(t)) n = t.replace(/Set-/i, "Model Set-");
-  else n = t + " - Model Paper";
-  return n.slice(0, 120);
-}
-const needsModelFix = r => isModelUrl(r.url) && !/model|sample/i.test(r.title);
 function dbError(error){
   if (error.code === "23505") return "Ye link pehle se list mein hai.";
   if (error.code === "42501" || /row-level security/i.test(error.message)) return "Permission nahi mili. Pehle pyq_links.sql run karo aur admin se login karo.";
@@ -445,9 +370,6 @@ function renderChips(){
   $("stChips").innerHTML = defs.map(([v, label, icon, cnt]) =>
     `<button type="button" class="stchip ${v}" data-st="${v}" aria-pressed="${stFilter === v}">${icon ? `<i class="fa-solid ${icon}"></i>` : ""}${label} <b>${cnt}</b></button>`).join("");
   $("repActs").hidden = !ALL.some(r => statusOf(r) === "bad");
-  const mf = ALL.filter(needsModelFix).length;
-  $("fixModelBtn").hidden = !mf;
-  $("fixModelTxt").textContent = mf + " model paper ke title me \"Model\" jodo";
 }
 
 const CHK_ICON = { ok: "fa-circle-check", bad: "fa-circle-xmark", unk: "fa-circle-question", run: "fa-spinner fa-spin" };
@@ -471,7 +393,7 @@ function paintChk(id){
 function render(){
   const rows = filtered();
   $("counter").textContent = ALL.length;
-  renderChips(); renderSummary();
+  renderChips();
   const shown = rows.slice(0, SHOW_LIMIT);
   $("shownCount").textContent = rows.length + " link";
 
@@ -505,53 +427,6 @@ function render(){
   }).join("") + (rows.length > SHOW_LIMIT ? `<div class="empty">Pehle ${SHOW_LIMIT} dikh rahe hain. Filter se kam karo.</div>` : "");
   updateBulk();
 }
-
-function renderSummary(){
-  const m = new Map();
-  ALL.forEach(r => { const k = r.cls + "|" + r.year; m.set(k, (m.get(k) || 0) + 1); });
-  const keys = [...m.keys()].sort((a, b) => { const [c1, y1] = a.split("|"), [c2, y2] = b.split("|"); return y2 - y1 || c2 - c1; });
-  const cc = $("fCls").value, yy = $("fYear").value;
-  $("sumChips").innerHTML = keys.map(k => { const [c, y] = k.split("|");
-    return `<button type="button" class="stchip" data-c="${c}" data-y="${y}" aria-pressed="${cc === c && yy === y}">${c} · ${y} <b>${m.get(k)}</b></button>`; }).join("");
-}
-$("sumChips").addEventListener("click", e => {
-  const b = e.target.closest("button[data-c]"); if (!b) return;
-  const on = $("fCls").value === b.dataset.c && $("fYear").value === b.dataset.y;
-  $("fCls").value = on ? "" : b.dataset.c; $("fYear").value = on ? "" : b.dataset.y;
-  render();
-});
-$("copyList").addEventListener("click", async () => {
-  const rows = filtered();
-  if (!rows.length) return toast("Copy karne ko kuch nahi.");
-  await copyText(rows.map(r => `${r.cls} | ${r.year} | ${r.title} | ${r.url}`).join("\n"));
-  toast(rows.length + " lines copy ho gayi (backup).");
-});
-$("dupBtn").addEventListener("click", () => {
-  const g = new Map();
-  ALL.forEach(r => { const k = r.cls + "|" + r.year + "|" + r.title.toLowerCase().trim(); (g.get(k) || g.set(k, []).get(k)).push(r); });
-  const extra = [];
-  g.forEach(list => {
-    if (list.length < 2) return;
-    const keep = list.find(r => statusOf(r) === "ok") || list[0];
-    list.forEach(r => { if (r !== keep) extra.push(r.id); });
-  });
-  if (!extra.length) return toast("Koi duplicate nahi mila.");
-  selected = new Set(extra); stFilter = "";
-  $("fCls").value = ""; $("fYear").value = ""; $("fQ").value = "";
-  render(); toast(extra.length + " duplicate chune (ek-ek asli bacha hai). Hatao dabao.");
-});
-$("selEdit").addEventListener("click", async () => {
-  const ids = [...selected]; if (!ids.length) return;
-  const v = prompt("Chune " + ids.length + " links ke liye naya class aur/ya saal likho.\nJaise: 10 2019   ya   sirf 2020   ya   sirf 12");
-  if (!v) return;
-  const patch = {};
-  v.split(/[\s,]+/).forEach(t => { if (/^20\d\d$/.test(t)) patch.year = Number(t); else if (["9","10","11","12"].includes(t)) patch.cls = t; });
-  if (!Object.keys(patch).length) return toast("Class (9-12) ya saal (20xx) samajh nahi aaya.");
-  const { error } = await sb().from("pyq_links").update(patch).in("id", ids);
-  if (error) return toast(dbError(error));
-  ALL.forEach(r => { if (selected.has(r.id)) Object.assign(r, patch); });
-  fillYears(); render(); toast(ids.length + " links badal diye.");
-});
 
 function editRow(r){
   return `<div class="row" data-id="${r.id}">
@@ -631,7 +506,7 @@ $("list").addEventListener("click", async e => {
     const row = { cls: $("eCls").value, year: Number($("eYear").value), title: $("eTitle").value.trim(), url: $("eUrl").value.trim() };
     if (!(row.year >= 2000 && row.year <= 2100)) return toast("Saal sahi likho.");
     if (row.title.length < 3) return toast("Title chhota hai.");
-    { const pr = urlProblem(row.url); if (pr) return toast("Link galat: " + pr + "."); }
+    if (!validUrl(row.url)) return toast("Link https:// se shuru hona chahiye.");
     b.disabled = true;
     const { error } = await sb().from("pyq_links").update(row).eq("id", id);
     if (error) { b.disabled = false; return toast(dbError(error)); }
@@ -649,31 +524,6 @@ $("list").addEventListener("click", async e => {
   }
 });
 
-async function renameModel(rows){
-  if (!rows.length) return toast("Badalne ko koi link nahi.");
-  const jobs = rows.map(r => ({ id: r.id, title: modelTitle(r.title) })).filter(j => j.title !== rows.find(r => r.id === j.id).title);
-  if (!jobs.length) return toast("In sab me pehle se Model likha hai.");
-  let ok = 0, fail = 0;
-  for (let i = 0; i < jobs.length; i += 10) {
-    const part = jobs.slice(i, i + 10);
-    const res = await Promise.all(part.map(j => sb().from("pyq_links").update({ title: j.title }).eq("id", j.id)));
-    res.forEach((x, k) => {
-      if (x.error) fail++; else { ok++; ALL.find(r => r.id === part[k].id).title = part[k].title; }
-    });
-  }
-  render();
-  toast(ok + " title badle" + (fail ? ", " + fail + " fail" : "") + ".");
-}
-$("selModel").addEventListener("click", () => {
-  const rows = ALL.filter(r => selected.has(r.id));
-  if (!rows.length) return;
-  if (confirm(rows.length + " chune links ke title me \"Model Paper\" jodna hai?")) renameModel(rows);
-});
-$("fixModelBtn").addEventListener("click", () => {
-  const rows = ALL.filter(needsModelFix);
-  if (rows.length && confirm(rows.length + " model paper ke title badlen?\n\nJaise: Mathematics - 110 - Paper-2026 -> Mathematics - 110 - Model Paper-2026")) renameModel(rows);
-});
-
 $("selDel").addEventListener("click", async () => {
   const ids = [...selected];
   if (!ids.length || !confirm(ids.length + " links hatane hain?")) return;
@@ -689,7 +539,7 @@ $("selDel").addEventListener("click", async () => {
    - Sirf shuru ke bytes padhta hai, poori PDF download nahi hoti
    - Time out / server error par ek baar apne aap dobara try
    ===================================================== */
-const PROXY_HOSTS = ["biharboardonline.bihar.gov.in", "biharboardonline.com", "collegedekho.com", "archive.org"];
+const PROXY_HOSTS = ["biharboardonline.bihar.gov.in", "biharboardonline.com"];
 function canProxy(url) {
   try { const h = new URL(url).hostname; return PROXY_HOSTS.some(x => h === x || h.endsWith("." + x)); }
   catch (e) { return false; }
@@ -871,10 +721,10 @@ $("addBtn").addEventListener("click", async () => {
   const url = $("aUrl").value.trim();
   if (!subject) return toast("Subject likho.");
   if (!(year >= 2000 && year <= 2100)) return toast("Saal sahi likho.");
-  { const pr = urlProblem(url); if (pr) return toast("Link galat: " + pr + "."); }
+  if (!validUrl(url)) return toast("Link https:// se shuru hona chahiye.");
 
   const btn = $("addBtn"); btn.disabled = true;
-  const { error } = await sb().from("pyq_links").insert({ cls, year, title: isModelUrl(url) ? modelTitle(makeTitle(subject, code, set, year)) : makeTitle(subject, code, set, year), url });
+  const { error } = await sb().from("pyq_links").insert({ cls, year, title: makeTitle(subject, code, set, year), url });
   btn.disabled = false;
   if (error) return toast(dbError(error));
   $("aUrl").value = ""; $("aSet").value = "";
@@ -888,51 +738,34 @@ $("bulkBtn").addEventListener("click", async () => {
   if (!lines.length) return toast("Pehle lines paste karo.");
 
   const good = [], bad = [], seen = new Set();
-  let autoN = 0;
   lines.forEach((line, i) => {
-    const parts = line.split("|").map(x => (x || "").trim());
-    let cls, year, title, url;
-    if (parts.length >= 4) {
-      [, , title, url] = parts;
-      cls = (parts[0] || "").replace(/\D/g, ""); year = Number(parts[1]);
-    } else if (parts.length === 1 || parts.length === 2) {
-      url = parts[parts.length - 1];
-      title = parts.length === 2 ? parts[0] : "";
-      { const pr = urlProblem(url); if (pr) return bad.push(`Line ${i + 1}: ${pr}`); }
-      const a = autoFromUrl(url, title);
-      cls = a.cls; year = a.year; title = a.title;
-      if (!title) return bad.push(`Line ${i + 1}: link se subject samajh nahi aaya, poori line likho`);
-      autoN++;
-    } else return bad.push(`Line ${i + 1}: format galat (class | saal | title | link)`);
+    const [c, y, title, url] = line.split("|").map(x => (x || "").trim());
+    const cls = (c || "").replace(/\D/g, ""), year = Number(y);
     if (!["9", "10", "11", "12"].includes(cls)) return bad.push(`Line ${i + 1}: class galat`);
     if (!(year >= 2000 && year <= 2100)) return bad.push(`Line ${i + 1}: saal galat`);
     if (!title || title.length < 3 || title.length > 120) return bad.push(`Line ${i + 1}: title galat`);
-    { const pr = urlProblem(url); if (pr) return bad.push(`Line ${i + 1}: ${pr}`); }
+    if (!validUrl(url)) return bad.push(`Line ${i + 1}: link https:// wala nahi`);
     if (seen.has(url)) return bad.push(`Line ${i + 1}: isi list mein dobara hai`);
-    seen.add(url); good.push({ cls, year, title: isModelUrl(url) ? modelTitle(title) : title, url });
+    seen.add(url); good.push({ cls, year, title, url });
   });
 
   const rep = $("bulkReport");
   if (!good.length) { rep.innerHTML = `<span style="color:#ef4444">Koi line sahi nahi.<br>${bad.map(esc).join("<br>")}</span>`; return; }
 
   const btn = $("bulkBtn"); btn.disabled = true;
-  let added = 0; const newIds = [];
+  let added = 0;
   for (let i = 0; i < good.length; i += 100) {
     const { data, error } = await sb().from("pyq_links")
       .upsert(good.slice(i, i + 100), { onConflict: "url", ignoreDuplicates: true }).select("id");
     if (error) { btn.disabled = false; rep.innerHTML = `<span style="color:#ef4444">${esc(dbError(error))}</span>`; return; }
-    added += (data || []).length; (data || []).forEach(d => newIds.push(d.id));
+    added += (data || []).length;
   }
   btn.disabled = false;
   const skipped = good.length - added;
   rep.innerHTML = `<span style="color:#16a34a">✅ ${added} jude</span>` +
     (skipped ? ` · ${skipped} pehle se the` : "") +
-    (autoN ? `<br>🪄 ${autoN} line me class/saal/title khud bane, Manage me ek baar dekh lena.` : "") +
     (bad.length ? `<br><span style="color:#ef4444">${bad.length} line chhooti:<br>${bad.map(esc).join("<br>")}</span>` : "");
-  if (added) {
-    $("bulkText").value = ""; await load();
-    if ($("autoChk").checked) { const ns = new Set(newIds); runChecks(ALL.filter(r => ns.has(r.id))); }
-  }
+  if (added) { $("bulkText").value = ""; await load(); }
 });
 </script>
 </body>

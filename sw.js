@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.5.1.1';
+const CACHE_NAME = 'roitx-study-cache-v3.8.0.1';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
@@ -25,7 +25,9 @@ const CACHE_NAME = 'roitx-study-cache-v3.5.1.1';
      icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download | refresh | message | info
      note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
 const WHATS_NEW = [
-  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'AI assistant ka naya look, behtar haath ke gestures aur smooth animation' }
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Jawab ab turant dikhne lagta hai, chat refresh par bhi bachi rehti hai, aur formal / informal letter sahi format me' },
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Mind map, flowchart, biology/engine ke labelled diagrams, Focus Mode aur event/deadline calendar me jodna' },
+  { page: 'Study Timer', path: '/study-timer.html', icon: 'timer', note: 'AI plan ke tasks aur Focus Mode seedha timer me khulte hain' }
 ];
 // Runtime cache alag hai: precache (zaroori files) kabhi trim nahi hota, sirf runtime wala chhota rakha jata hai
 const RUNTIME_CACHE = CACHE_NAME + '-runtime';

@@ -1896,5 +1896,29 @@
       } catch (e) { console.warn('Mini restore failed:', e); }
     })();
   </script>
+  <script>
+    // ask-chat ke study plan se aane par: #tasks = Focus & Tasks tab, #focus = Focus Mode (Pomodoro ready + task selected)
+    (function () {
+      try {
+        var h = location.hash;
+        if (h !== '#tasks' && h !== '#focus') return;
+        var n = sessionStorage.getItem('roitx_timer_added');
+        sessionStorage.removeItem('roitx_timer_added');
+        if (h === '#tasks') {
+          var b = document.querySelectorAll('.nav-tab-btn')[1];
+          if (b) switchTab('tasks-tab', b);
+          toast(Number(n) > 0 ? n + ' task AI plan se jud gaye ✅' : 'Plan ke task pehle se list me hain ✅');
+        } else {
+          activeTaskId = load('active_task', null);
+          renderTasks();
+          setMode('timer');
+          if (!pomo.on) togglePomo();
+          updatePomoInfo();
+          toast('Focus Mode ready 🎯 Pomodoro on hai — Start dabao');
+        }
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>

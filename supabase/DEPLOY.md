@@ -1,0 +1,39 @@
+# Ask AI — streaming + rate limit: deploy steps (ek baar, is order me)
+
+Har `index.ts` self-contained hai (rate-limit code andar hi hai), isliye Dashboard me seedha paste karke bhi deploy ho jata hai.
+
+## 1. SQL (sabse pehle)
+Supabase Dashboard -> SQL Editor -> `supabase/migrations/20261209_api_rate_limits.sql` poora paste karo -> Run.
+(Isse pehle functions deploy kiye to bhi site chalegi: DB na mile to limit "fail-open" ho jati hai, bas limit kaam nahi karegi.)
+
+## 2. Functions deploy (4)
+| Function | Kya hai |
+|---|---|
+| `smart-task-stream` | NAYA. Streaming jawab (ask-chat). Naya function banao, naam bilkul yahi. |
+| `smart-task-fast` | Purana, ab rate limit ke saath. Poora `index.ts` replace karo. |
+| `smart-task-solver` | Purana, ab rate limit ke saath. Poora `index.ts` replace karo. |
+| `smart-task` | Purana generator, ab rate limit ke saath. Poora `index.ts` replace karo. |
+
+CLI se: `supabase functions deploy smart-task-stream smart-task-fast smart-task-solver smart-task`
+Naye secret ki zarurat nahi: wahi `GROQ_API_KEY*` / `GEMINI_API_KEY*` use hote hain. `SUPABASE_URL` aur `SUPABASE_SERVICE_ROLE_KEY` Supabase khud deta hai.
+
+## 3. Website
+Repo me zip ki files upar se copy karke push karo (ask-chat.html, ask-chat.js, ask-chat-ui.css, sw.js, ask-*.js naye modules, tools/).
+
+## 4. Apna IP limit se bachao (admin generator ke liye zaruri)
+Admin pages (PYQ / flashcard generator) bahut calls karte hain. Supabase -> Edge Functions -> Secrets me:
+`RATE_LIMIT_ALLOW_IPS` = aapka public IP (google par "what is my ip"). Home IP badalta rahe to `RL_GEN_PER_MIN=40` jaisa bada number rakho.
+
+## Limits (default) — secrets se badal sakte ho
+| Scope | Guest (per IP) | Login user (per user) | Secret prefix |
+|---|---|---|---|
+| ask-chat / fast / groq fallback | 30/min, 600/din | 40/min, 800/din | `RL_AI`, `RL_AI_USER` |
+| solver | 15/min, 300/din | 25/min, 500/din | `RL_SOLVER`, `RL_SOLVER_USER` |
+| generator (smart-task Gemini) | 8/min, 150/din | 15/min, 400/din | `RL_GEN`, `RL_GEN_USER` |
+Suffix `_PER_MIN` / `_PER_DAY`, jaise `RL_AI_PER_MIN=60`.
+Dhyan: Jio / Airtel par kai students ek IP share karte hain, isliye guest limit udaar hai. Agar log shikayat karein "limit lag gayi" to ye numbers badhao.
+
+## Test
+ask-chat.html me sawal poochho: jawab tukdon me aana chahiye (blinking cursor). Phir refresh karo: chat wapas aani chahiye.
+Supabase -> Edge Functions -> `smart-task-stream` -> Logs me `[stream] ok ...` dikhna chahiye.
+Agar `smart-task-stream` deploy nahi hai to bhi chat chalegi (purane route par, bina streaming).
