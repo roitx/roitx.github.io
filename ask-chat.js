@@ -2920,16 +2920,36 @@ ${userQuery}`;
           const lp = (AL && !cutShort) ? AL.extract(pack.text) : { text: pack.text, letters: [] };
           pack.text = lp.text;
           const letters = lp.letters;
+          let textBubble = null;
           if (pack.text || (!pack.widgets.length && !letters.length)) {
             // Typewriter + voice ek saath (word-by-word sync). Sirf beech me ruka jawab chup-chap seedha dikhao.
             addBotMsg(cleanAndFormatText(pack.text || answerText), false, !!cutShort, !!cutShort);
-            attachAnswerActions(Array.from(chatWindow.querySelectorAll('.msg.bot:not(.typing-indicator)')).pop(), pack.text || answerText, () => {
+            textBubble = Array.from(chatWindow.querySelectorAll('.msg.bot:not(.typing-indicator)')).pop();
+            attachAnswerActions(textBubble, pack.text || answerText, () => {
               askMemory.pop(); if (window.AskHistory) window.AskHistory.undoLast(askMemory);
               askGroqAI(origQuery, memoryLabel);
             }, { q: histLabel });
           }
-          letters.forEach(l => AL.mount(l));               // formal / informal letter card
-          pack.widgets.forEach(w => AW.mount(w));          // quiz / flashcards / tool / mini app
+          // Card (diagram / quiz / letter...) tabhi aaye jab upar ka text poora likh aur bol liya ho,
+          // taaki user pehle samjhe ki AI kya keh raha hai, phir card dekhe.
+          const mountCards = () => {
+            let first = null;
+            letters.forEach(l => { const m = AL.mount(l); if (m && !first) first = m; });   // formal / informal letter card
+            pack.widgets.forEach(w => { const m = AW.mount(w); if (m && !first) first = m; });   // quiz / flashcards / tool / diagram
+            if (first) {
+              first.classList.add('card-enter');
+              // card ka upar wala hissa (title) dikhe, neeche ka khali hissa nahi
+              requestAnimationFrame(() => { try { chatWindow.scrollTop = Math.max(0, first.offsetTop - chatWindow.offsetTop - 10); } catch (e) {} });
+            }
+          };
+          if (textBubble && !textBubble.dataset.typed) {
+            let done = false;
+            const go = () => { if (done) return; done = true; clearTimeout(fallback); mountCards(); };
+            const fallback = setTimeout(go, 90000);   // safety: voice/typewriter atak jaye to bhi card aa jaye
+            textBubble.addEventListener('ask-typed', go, { once: true });
+          } else {
+            mountCards();
+          }
           if (AL) AL.note(letters.length > 0);
           const memTxt = pack.text
             + pack.widgets.map(w => ` [${w.kind} dikhaya: ${w.title || 'interactive'}]`).join('')

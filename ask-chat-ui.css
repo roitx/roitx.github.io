@@ -195,3 +195,8 @@ body.tools-open .toolsBtn{background:rgba(34,211,238,.18);border-color:rgba(34,2
 .sendBtn.is-stop{background:linear-gradient(135deg,#f87171,#ef4444);color:#fff;box-shadow:0 4px 14px rgba(239,68,68,.4);animation:askStopPulse 1.4s ease-in-out infinite}
 @keyframes askStopPulse{0%,100%{box-shadow:0 4px 14px rgba(239,68,68,.4)}50%{box-shadow:0 4px 22px rgba(239,68,68,.7)}}
 @media (prefers-reduced-motion:reduce){.sendBtn.is-stop{animation:none}}
+
+/* Text ke baad card (diagram / quiz / letter) halke se andar aata hai */
+.msg.bot.card-enter{animation:askCardIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes askCardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg.bot.card-enter{animation:none}}
