@@ -149,3 +149,8 @@ body.tools-open .toolsBtn{background:rgba(34,211,238,.18);border-color:rgba(34,2
 .msg.bot.ask-restored{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:100%;padding:8px 12px;font-size:12px;background:rgba(56,189,248,.08) !important;border:1px dashed rgba(56,189,248,.4) !important}
 .ask-restored-btn{flex-shrink:0;font:inherit;font-size:11px;font-weight:800;padding:5px 11px;border-radius:99px;border:1px solid rgba(125,211,252,.5);background:rgba(56,189,248,.14);color:inherit;cursor:pointer}
 .ask-restored-btn:active{transform:scale(.97)}
+
+/* Jawab aate waqt send button = Stop button */
+.sendBtn.is-stop{background:linear-gradient(135deg,#f87171,#ef4444);color:#fff;box-shadow:0 4px 14px rgba(239,68,68,.4);animation:askStopPulse 1.4s ease-in-out infinite}
+@keyframes askStopPulse{0%,100%{box-shadow:0 4px 14px rgba(239,68,68,.4)}50%{box-shadow:0 4px 22px rgba(239,68,68,.7)}}
+@media (prefers-reduced-motion:reduce){.sendBtn.is-stop{animation:none}}

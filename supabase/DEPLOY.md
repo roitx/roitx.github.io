@@ -20,9 +20,12 @@ Naye secret ki zarurat nahi: wahi `GROQ_API_KEY*` / `GEMINI_API_KEY*` use hote h
 ## 3. Website
 Repo me zip ki files upar se copy karke push karo (ask-chat.html, ask-chat.js, ask-chat-ui.css, sw.js, ask-*.js naye modules, tools/).
 
-## 4. Apna IP limit se bachao (admin generator ke liye zaruri)
-Admin pages (PYQ / flashcard generator) bahut calls karte hain. Supabase -> Edge Functions -> Secrets me:
-`RATE_LIMIT_ALLOW_IPS` = aapka public IP (google par "what is my ip"). Home IP badalta rahe to `RL_GEN_PER_MIN=40` jaisa bada number rakho.
+## 4. Rate limit kisko lagti hai (automatic)
+Koi secret nahi chahiye. Function login token se `profiles.role` dekhta hai (manage-team.html me jo role set hota hai):
+- `teammate`, `admin`, `superadmin`: **unlimited** (test / generate bina rok-tok), IP kuch bhi ho.
+- Login student (bina teammate permission): **fixed user limit** (jaise ask-chat 40/min, 800/din; `RL_*_USER_*` se badal sakte ho).
+- Bina login guest: fixed guest limit, IP ke hisaab se.
+Role badalte hi (max 60 second me) limit badal jaati hai. Admin pages (PYQ / flashcard generator / AI test) login token bhejte hain, isliye unhe login rakhna.
 
 ## Limits (default) — secrets se badal sakte ho
 | Scope | Guest (per IP) | Login user (per user) | Secret prefix |

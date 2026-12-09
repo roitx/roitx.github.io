@@ -606,6 +606,10 @@
   updateNotesCount();
   initUserGreeting();
 
+  // Jawab aate waqt send button = Stop button: click par jawab ruk jaye, naya message na jaye
+  sendBtn && sendBtn.addEventListener('click', (e) => {
+    if (sendBtn.dataset.mode === 'stop') { e.stopImmediatePropagation(); e.preventDefault(); if (typeof sendBtn._stop === 'function') sendBtn._stop(); }
+  }, true);
   sendBtn && sendBtn.addEventListener('click', onSend);
 
   // ---- Mic <-> Send: input khali ho to sirf mic dikhe, type karte hi send ----
@@ -613,6 +617,9 @@
   function syncInputButtons() {
     if (!input) return;
     const typing = input.value.trim().length > 0;
+    if (sendBtn && sendBtn.dataset.mode === 'stop') {   // jawab aa raha hai: send button hi Stop button hai
+      sendBtn.style.display = 'flex'; if (micBtn) micBtn.style.display = 'none'; return;
+    }
     if (micBtn) micBtn.style.display = (hasMicSupport && !typing) ? 'flex' : 'none';
     if (sendBtn) sendBtn.style.display = (typing || !hasMicSupport) ? 'flex' : 'none';   // mic na ho to send hamesha
   }
@@ -2041,8 +2048,8 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false) {  
             ${SVG.mail} Support Mail
           </div>
           <div style="font-size: 12px; color: #e0e7ff; margin: 6px 0;">Kisi bhi query ya help ke liye humein mail karein:</div>
-          <a href="mailto:legal@roitx.qd.je" style="color: #fff; background: #9333ea; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
-            ${SVG.mail} legal@roitx.qd.je
+          <a href="mailto:legal@roitx.dpdns.org" style="color: #fff; background: #9333ea; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+            ${SVG.mail} legal@roitx.dpdns.org
           </a>
         </div>
       `);
@@ -2114,7 +2121,7 @@ if (cmd.startsWith('open link') || cmd.startsWith('open ')) {
   if (/^https?:\/\//i.test(input)) {
     finalUrl = input;
     // Agar link khud ki website ka hai toh internal treat karein
-    if (finalUrl.includes('roitx.qd.je')) {
+    if (finalUrl.includes('roitx.dpdns.org') || finalUrl.includes('roitx.qd.je')) {
       isInternal = true;
     }
   } 
@@ -2124,7 +2131,7 @@ if (cmd.startsWith('open link') || cmd.startsWith('open ')) {
     if (!cleanName.endsWith('.html') && !cleanName.startsWith('http')) {
       cleanName += '.html';
     }
-    finalUrl = `https://roitx.qd.je/${cleanName}`;
+    finalUrl = `https://roitx.dpdns.org/${cleanName}`;
     isInternal = true;
   }
   // CASE 3: Agar normal domain jaisa hai - google.com, youtube.com
@@ -2134,7 +2141,7 @@ if (cmd.startsWith('open link') || cmd.startsWith('open ')) {
   // CASE 4: Baaki bache huye internal short names ke liye
   else {
     let cleanName = input.split(' ')[0].toLowerCase().replace(/[^a-z0-9-_.]/g, '');
-    finalUrl = `https://roitx.qd.je/${cleanName}.html`;
+    finalUrl = `https://roitx.dpdns.org/${cleanName}.html`;
     isInternal = true;
   }
 
@@ -2939,8 +2946,7 @@ ${userQuery}`;
       typing && typing.remove();
       if (live) live.drop();
       if (err && err.name === 'AbortError') {
-        if (ctl._why === 'user') addBotMsg('⏹ Jawab rok diya gaya.');
-        else if (ctl._why === 'timeout') addBotMsg('⏱ Jawab aane me bahut der lag rahi hai. Internet check karke dobara try karo.');
+        if (ctl._why === 'timeout') addBotMsg('⏱ Jawab aane me bahut der lag rahi hai. Internet check karke dobara try karo.');
         // 'superseded': naya sawal chal raha hai, kuch mat dikhao
       } else if (!navigator.onLine) {
         addBotMsg('📴 Internet band lag raha hai. Connect karke dobara try karo.');
@@ -2953,15 +2959,23 @@ ${userQuery}`;
     }
   }
 
-  // ---- STOP button (jawab aate waqt) ----
+  // ---- STOP button (jawab aate waqt): wahi send button pause/stop ban jata hai ----
+  const SEND_ICON_HTML = sendBtn ? sendBtn.innerHTML : '';
+  const STOP_ICON_HTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"></rect></svg>';
   function showStopBtn(on, handler) {
-    let b = document.getElementById('askStopBtn');
-    if (!b) {
-      const bar = document.querySelector('.inputBar'); if (!bar || !bar.parentNode) return;
-      b = document.createElement('button'); b.id = 'askStopBtn'; b.type = 'button'; b.className = 'ask-stop';
-      b.textContent = '⏹ Roko'; b.hidden = true; bar.parentNode.insertBefore(b, bar);
+    if (!sendBtn) return;
+    if (on) {
+      sendBtn.dataset.mode = 'stop'; sendBtn._stop = handler;
+      sendBtn.innerHTML = STOP_ICON_HTML;
+      sendBtn.setAttribute('aria-label', 'Jawab roko'); sendBtn.title = 'Jawab roko';
+      sendBtn.classList.add('is-stop');
+    } else {
+      delete sendBtn.dataset.mode; sendBtn._stop = null;
+      sendBtn.innerHTML = SEND_ICON_HTML;
+      sendBtn.setAttribute('aria-label', 'Send message'); sendBtn.title = '';
+      sendBtn.classList.remove('is-stop');
     }
-    b.hidden = !on; b.onclick = on ? handler : null;
+    syncInputButtons();
   }
 
   // ---- Har AI jawab ke neeche: Copy + Dobara banao ----

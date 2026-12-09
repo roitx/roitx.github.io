@@ -338,11 +338,11 @@ JSON Format Schema:
 
   const response = await fetch(window.SUPABASE_FUNCTION_URL, {
     method: "POST",
-    headers: {
+    headers: Object.assign({
       "Content-Type": "application/json",
       "apikey": window.SUPABASE_ANON_KEY,
       "Authorization": `Bearer ${window.SUPABASE_ANON_KEY}`
-    },
+    }, await (async () => { try { const r = await window.supabaseClient.auth.getSession(); const t = r && r.data && r.data.session && r.data.session.access_token; return t ? { "x-user-jwt": t } : {}; } catch (e) { return {}; } })()),
     body: JSON.stringify({
       prompt: systemInstruction
     })

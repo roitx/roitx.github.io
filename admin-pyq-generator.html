@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
+  <script>
+async function roitxJwtHeader(){ try{ const r=await window.supabaseClient.auth.getSession(); const t=r&&r.data&&r.data.session&&r.data.session.access_token; return t?{"x-user-jwt":t}:{}; }catch(e){ return {}; } }
+  </script>
   <script src="math-utils.js"></script>
 
   <!-- MathJax CDN for Math, Physics & Chemistry Formula Rendering -->
@@ -421,11 +424,11 @@ STRICT FORMATTING RULES (FOLLOW ABSOLUTELY):
 
     const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
       method: "POST",
-      headers: { 
+      headers: Object.assign({ 
         "Content-Type": "application/json",
         "apikey": SUPABASE_ANON_KEY,
         "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-      },
+      }, await roitxJwtHeader()),
       body: JSON.stringify({ prompt })
     });
 
@@ -460,11 +463,11 @@ STRICT JSON RULES:
 
     const res = await fetch("https://ktastwehnnqicriknewr.supabase.co/functions/v1/smart-task", {
       method: "POST",
-      headers: { 
+      headers: Object.assign({ 
         "Content-Type": "application/json",
         "apikey": SUPABASE_ANON_KEY,
         "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-      },
+      }, await roitxJwtHeader()),
       body: JSON.stringify({ prompt })
     });
 
