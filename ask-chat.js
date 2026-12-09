@@ -1258,6 +1258,9 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false) {  
   const speakerOnSvg = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const speakerOffSvg = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+  // typewriter / voice poora hote hi action bar (copy, feedback...) dikhane ka signal
+  const markTyped = () => { d.dataset.typed = '1'; d.dispatchEvent(new Event('ask-typed')); };
+
   const speakerBtn = document.createElement('button');
   speakerBtn.className = 'msg-speaker-btn';
   speakerBtn.title = 'Toggle Voice Output';
@@ -1285,6 +1288,7 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false) {  
     contentDiv.innerHTML = content;
     renderMathSafely(d);
     d.appendChild(speakerBtn);
+    markTyped();
     if (isSpeechEnabledGlobally && !silent) speakSynced(getPlain(), { btn: speakerBtn });
     return;
   }
@@ -1369,6 +1373,7 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false) {  
     revealChars(vis.length + 1);
     renderMathSafely(d);
     chatWindow.scrollTop = chatWindow.scrollHeight;
+    markTyped();
   }
 
   // Normal typewriter (voice off ho ya block ho jaye tab)
@@ -2851,7 +2856,7 @@ ${userQuery}`;
 
       // 1) STREAM: pehla shabd 1-2 second me. Function deploy na ho / fail ho to chupchap purana route.
       if (window.AskStream && window.AskStream.supported) {
-        live = makeLiveBubble();
+        live = { show() {}, update() {}, drop() {}, text() { return ''; } };   // text ab live nahi dikhta: poora aane par typewriter + voice ek saath
         try {
           const jwt = await getUserJwt();
           const r = await window.AskStream.run({
@@ -2859,7 +2864,7 @@ ${userQuery}`;
             signal: ctl.signal,
             headers: Object.assign({}, baseHeaders, jwt ? { "x-user-jwt": jwt } : {}),
             body: { prompt: fullPrompt, language: selectedLanguage, provider: 'groq' },
-            onFirst: () => { typing && typing.remove(); typing = null; armTimer(25000); live.show(); },
+            onFirst: () => { armTimer(25000); },   // thinking bubble tab tak rahega jab tak jawab typewriter ke sath na shuru ho
             onText: (t) => { armTimer(25000); live.update(t); }
           });
           answerText = r.text; streamed = true;
@@ -2888,7 +2893,7 @@ ${userQuery}`;
       if (!cutShort && answerText && hasTextRepetition(repChk(answerText))) {
         console.warn("⚠️ Repetition detected, retrying once with a different model.");
         if (live) { live.drop(); live = null; }
-        if (streamed) { streamed = false; typing = showTyping(); }
+        streamed = false; if (!typing) typing = showTyping();
         try {
           armTimer(45000);
           const d2 = await callOnce({ prefer: 'big', temperature: 0.8 });
@@ -2916,12 +2921,12 @@ ${userQuery}`;
           pack.text = lp.text;
           const letters = lp.letters;
           if (pack.text || (!pack.widgets.length && !letters.length)) {
-            // streamed: text pehle hi dikh chuka tha, ab seedha poora dikhao (typewriter dobara nahi)
-            addBotMsg(cleanAndFormatText(pack.text || answerText), false, false, streamed);
+            // Typewriter + voice ek saath (word-by-word sync). Sirf beech me ruka jawab chup-chap seedha dikhao.
+            addBotMsg(cleanAndFormatText(pack.text || answerText), false, !!cutShort, !!cutShort);
             attachAnswerActions(Array.from(chatWindow.querySelectorAll('.msg.bot:not(.typing-indicator)')).pop(), pack.text || answerText, () => {
               askMemory.pop(); if (window.AskHistory) window.AskHistory.undoLast(askMemory);
               askGroqAI(origQuery, memoryLabel);
-            });
+            }, { q: histLabel });
           }
           letters.forEach(l => AL.mount(l));               // formal / informal letter card
           pack.widgets.forEach(w => AW.mount(w));          // quiz / flashcards / tool / mini app
@@ -2978,23 +2983,174 @@ ${userQuery}`;
     syncInputButtons();
   }
 
-  // ---- Har AI jawab ke neeche: Copy + Dobara banao ----
-  function attachAnswerActions(botEl, plain, regen) {
+  // ---- Har AI jawab ke neeche: Copy / Dobara / 👍 / 👎 (SVG icons) ----
+  const ACT_SVG = (d, w) => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="${w || 1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ACT_ICONS = {
+    copy:  ACT_SVG('<rect x="9" y="9" width="13" height="13" rx="2.5"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>'),
+    check: ACT_SVG('<polyline points="20 6 9 17 4 12"></polyline>', 2.6),
+    regen: ACT_SVG('<polyline points="23 4 23 10 17 10"></polyline><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"></path>'),
+    up:    ACT_SVG('<path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>'),
+    down:  ACT_SVG('<path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path>')
+  };
+
+  const FB_T = {
+    hi: { title: 'Kya galat laga?', sub: 'Ek ya zyada option chunein',
+          opts: ['Galat answer / jaankari', 'Bahut zyada time laga', 'Formatting issue (formula / equation)', 'Voice ki problem', 'Sawaal samajh nahi aaya', 'Other'],
+          ph: 'Apna feedback yahan likhein...', range: 'Kam se kam 20 aur zyada se zyada 100 characters',
+          cancel: 'Cancel', send: 'Send', fail: 'Feedback nahi bhej paya, dobara try karein',
+          up: 'Shukriya! Feedback record ho gaya 👍', down: 'Feedback note kar liya, isme sudhar kiya jayega 👎', copied: 'Copy ho gaya ✅', copyFail: 'Copy nahi ho paya' },
+    en: { title: 'What went wrong?', sub: 'Select one or more options',
+          opts: ['Incorrect answer/information', 'Too much time', 'Formatting issue (formula/equation)', 'Voice issue', "Couldn't understand the question", 'Other'],
+          ph: 'Write your feedback here...', range: 'Minimum 20 and maximum 100 characters',
+          cancel: 'Cancel', send: 'Send', fail: 'Could not send feedback, please try again',
+          up: 'Thanks! Your feedback was recorded 👍', down: 'Feedback noted, we will work on improving this 👎', copied: 'Copied ✅', copyFail: 'Could not copy' }
+  };
+  const FB_EN = FB_T.en.opts;
+  const fbT = () => FB_T[selectedLanguage === 'en' ? 'en' : 'hi'];
+
+  function askToast(msg) {
+    let el = document.getElementById('askToast');
+    if (!el) { el = document.createElement('div'); el.id = 'askToast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(askToast._t);
+    askToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function askSessionId() {
+    let sid = null;
+    try { sid = localStorage.getItem('solver_sid'); } catch (e) {}
+    if (!sid) {
+      sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+      try { localStorage.setItem('solver_sid', sid); } catch (e) {}
+    }
+    return sid;
+  }
+
+  // 👎 -> solver.js jaisa hi: existing `doubts` queue me ek row
+  async function sendAskFeedback(meta, reasons, other) {
+    if (!window.supabaseClient) return false;
+    try {
+      let user = null;
+      try { user = ((await window.supabaseClient.auth.getSession()).data.session || {}).user || null; } catch (e) {}
+      const lines = [`👎 Feedback: ${reasons.join(', ')}`];
+      if (other) lines.push(`Details: ${other}`);
+      lines.push(`Sawaal: ${meta.q || '(unknown)'}`, `AI ka answer: ${String(meta.a || '').slice(0, 500)}`);
+      const { error } = await window.supabaseClient.from('doubts').insert([{
+        question: lines.join('\n'),
+        status: 'pending',
+        session_id: askSessionId(),
+        user_id: (user && user.id) || null,
+        user_email: (user && user.email) || null,
+        user_name: user && user.email ? user.email.split('@')[0] : 'Guest'
+      }]);
+      if (error) { console.warn('Feedback save error:', error.message); return false; }
+      return true;
+    } catch (e) { console.warn('Feedback save failed', e); return false; }
+  }
+
+  function openAskFeedbackSheet(meta, onSent) {
+    if (document.querySelector('.fb-overlay')) return;
+    const T = fbT();
+    const ov = document.createElement('div');
+    ov.className = 'fb-overlay';
+    ov.innerHTML = `
+      <div class="fb-sheet" role="dialog" aria-modal="true">
+        <div class="fb-title">${T.title}</div>
+        <div class="fb-sub">${T.sub}</div>
+        <div class="fb-list">
+          ${T.opts.map((x, i) => `<label class="fb-opt"><input type="checkbox" value="${i}"><span class="box"></span><span class="lbl">${x}</span></label>`).join('')}
+        </div>
+        <div class="fb-otherwrap" style="display:none">
+          <textarea maxlength="100" placeholder="${T.ph}"></textarea>
+          <div class="fb-count"><span class="fb-hint">${T.range}</span><span class="fb-n">0/100</span></div>
+        </div>
+        <div class="fb-actions">
+          <button type="button" class="fb-cancel">${T.cancel}</button>
+          <button type="button" class="fb-send" disabled>${T.send}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+
+    const boxes = Array.from(ov.querySelectorAll('input[type=checkbox]'));
+    const wrap = ov.querySelector('.fb-otherwrap'), ta = ov.querySelector('textarea');
+    const nEl = ov.querySelector('.fb-n'), hint = ov.querySelector('.fb-hint');
+    const send = ov.querySelector('.fb-send');
+    const OTHER = boxes.length - 1;
+    const lenOf = () => Array.from(ta.value.trim()).length;
+    function validate() {
+      const picked = boxes.filter(b => b.checked);
+      const other = boxes[OTHER].checked;
+      wrap.style.display = other ? 'block' : 'none';
+      const len = lenOf();
+      nEl.textContent = `${len}/100`;
+      hint.classList.toggle('bad', other && len > 0 && (len < 20 || len > 100));
+      send.disabled = !(picked.length > 0 && (!other || (len >= 20 && len <= 100)));
+    }
+    boxes.forEach(b => b.addEventListener('change', validate));
+    ta.addEventListener('input', validate);
+    const close = () => ov.remove();
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    ov.querySelector('.fb-cancel').onclick = close;
+    send.onclick = async () => {
+      send.disabled = true;
+      const label = send.textContent; send.textContent = '…';
+      const reasons = boxes.filter(b => b.checked).map(b => FB_EN[+b.value]);
+      const other = boxes[OTHER].checked ? ta.value.trim() : '';
+      const ok = await sendAskFeedback(meta, reasons, other);
+      if (ok) { close(); onSent && onSent(); askToast(T.down); }
+      else { send.textContent = label; send.disabled = false; askToast(T.fail); }
+    };
+  }
+
+  function attachAnswerActions(botEl, plain, regen, meta) {
     if (!botEl || botEl.querySelector('.msg-act')) return;
     chatWindow.querySelectorAll('.msg-act-regen').forEach(x => x.remove());   // sirf aakhri jawab par "dobara"
     const row = document.createElement('div'); row.className = 'msg-act';
-    const mk = (cls, label, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.title = title; b.setAttribute('aria-label', title); return b; };
-    const cp = mk('msg-act-copy', '⧉ Copy', 'Jawab copy karein');
+    row.setAttribute('role', 'group');
+    const mk = (cls, svg, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'msg-act-btn ' + cls; b.title = title; b.setAttribute('aria-label', title); b.innerHTML = svg; return b; };
+    const fbMeta = { q: (meta && meta.q) || '', a: String(plain || '') };
+
+    // Copy
+    const cp = mk('msg-act-copy', ACT_ICONS.copy, 'Copy');
     cp.onclick = async (e) => {
       e.stopPropagation();
       const txt = String(plain || '').replace(/\n{3,}/g, '\n\n').trim();
+      let ok = true;
       try { await navigator.clipboard.writeText(txt); }
-      catch (_) { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); }
-      cp.textContent = '✓ Copied'; setTimeout(() => { cp.textContent = '⧉ Copy'; }, 1500);
+      catch (_) {
+        try { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (__) { ok = false; }
+      }
+      if (!ok) return askToast(fbT().copyFail);
+      cp.innerHTML = ACT_ICONS.check; cp.classList.add('done');
+      askToast(fbT().copied);
+      setTimeout(() => { cp.innerHTML = ACT_ICONS.copy; cp.classList.remove('done'); }, 1800);
     };
-    const rg = mk('msg-act-regen', '↻ Dobara', 'Jawab dobara banwayein');
-    rg.onclick = (e) => { e.stopPropagation(); botEl.remove(); regen(); };
-    row.appendChild(cp); row.appendChild(rg); botEl.appendChild(row);
+
+    // Regenerate
+    const rg = mk('msg-act-regen', ACT_ICONS.regen, 'Regenerate');
+    rg.onclick = (e) => { e.stopPropagation(); stopCurrentSpeech(); botEl.remove(); regen(); };
+
+    // 👍 / 👎 (ek baar de diya to lock, solver.js jaisa)
+    const up = mk('msg-act-up', ACT_ICONS.up, 'Helpful');
+    const down = mk('msg-act-down', ACT_ICONS.down, 'Not helpful');
+    let fb = null;
+    const paint = () => {
+      up.classList.toggle('active', fb === 'up');
+      down.classList.toggle('active', fb === 'down');
+      if (fb) {
+        up.disabled = down.disabled = true;
+        (fb === 'up' ? down : up).classList.add('dim');
+      }
+    };
+    up.onclick = (e) => { e.stopPropagation(); if (fb) return; fb = 'up'; paint(); askToast(fbT().up); };
+    down.onclick = (e) => {
+      e.stopPropagation(); if (fb) return;
+      openAskFeedbackSheet(fbMeta, () => { fb = 'down'; paint(); });
+    };
+
+    [cp, rg, up, down].forEach(b => row.appendChild(b));
+    botEl.appendChild(row);
   }
 
   // ---- INTERACTIVE MINI CALENDAR POPUP ----
