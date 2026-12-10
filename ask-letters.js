@@ -248,7 +248,7 @@
   }
 
   function mount(L) {
-    var chat = document.getElementById('chatWindow');
+    var chat = document.getElementById('chatWindow') || document.getElementById('answerHistory');
     if (!chat || !L) return null;
     css();
     state.recent = true; state.last = L;

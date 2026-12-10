@@ -1890,6 +1890,8 @@ async function regenerateAnswer(record, msgDiv) {
   const i = chatHistory.indexOf(record);
   if (i > -1) { chatHistory.splice(i, 1); persistChat(); }
   stopCurrentSpeech();
+  if (record && record.id) document.querySelectorAll('[data-for="' + record.id + '"]').forEach(n => n.remove());
+  document.querySelectorAll('.sb-chips').forEach(n => n.remove());
   if (msgDiv && msgDiv.remove) msgDiv.remove();
   await window.solveWithAI(question, img);
 }
@@ -2042,11 +2044,19 @@ window.appendChatMessage = function (htmlContent, type = "ai", showTime = true, 
       if (actionBar) actionBar.style.display = "flex";
       scrollToBottom();
       if (isSpeechEnabledGlobally && speakerBtn) speakText(plainText, speakerBtn, true);
+      if (typeof opts.onDone === 'function') { try { opts.onDone(msgDiv, record); } catch (e) { console.warn('onDone', e); } }   // cards / chips: text poora hone ke baad
     });
   } else {
     contentDiv.innerHTML = htmlContent;
     renderMathSafely(msgDiv);
+    if (restoring && record && record.cards) {   // refresh ke baad card wapas nahi aata, bas ek note
+      const nt = document.createElement('div');
+      nt.className = 'sb-note';
+      nt.textContent = '🧩 Yahan ek interactive card tha — dobara chahiye to phir se maang lo.';
+      msgDiv.insertBefore(nt, msgDiv.children[1] || null);
+    } else if (typeof opts.onDone === 'function') { try { opts.onDone(msgDiv, record); } catch (e) { console.warn('onDone', e); } }
   }
+  return msgDiv;
 };
 
 /* ---------- Nayi chat ---------- */
@@ -2330,6 +2340,7 @@ function buildChatMemory(maxPairs = 4) {
     if (!r || r.type !== 'ai' || !r.meta || !r.meta.q) continue;   // menu/card/error messages chhod do
     let a = htmlToPlainText(r.html).replace(/^\s*(?:💡\s*)?Solution\s*\/\s*Answer\s*:?\s*/i, '');
     a = stripLeakedReasoning(a).replace(/\s+/g, ' ').trim();
+    if (r.meta.cards) a = (a + ' [card dikhaya: ' + r.meta.cards + ']').trim();
     if (!a) continue;
     const cap = pairs.length === 0 ? MAX_A_NEW : MAX_A_OLD;      // pairs.length==0 => abhi tak sabse naya
     if (a.length > cap) a = a.slice(0, cap).trim() + ' …';
@@ -2348,9 +2359,70 @@ function buildChatMemory(maxPairs = 4) {
   return blocks.join('\n\n');
 }
 
+/* ---- Interactive cards (ask-widgets.js / ask-diagrams.js / ask-letters.js) + "agla kadam" chips ---- */
+function sbAsk(prompt) {
+  const inp = document.getElementById('question'), btn = document.getElementById('solveBtn');
+  if (!inp || (btn && btn.disabled)) return;     // koi jawab pehle se ban raha hai
+  inp.value = prompt;
+  solve();
+}
+function sbMountCards(record, widgets, letters) {
+  const AW = window.AskWidgets, AL = window.AskLetters, host = document.getElementById('answerHistory');
+  const nodes = [];
+  (letters || []).forEach(l => { try { const m = AL && AL.mount(l); if (m) nodes.push(m); } catch (e) { console.warn('letter card', e); } });
+  (widgets || []).forEach(w => { try { const m = AW && AW.mount(w, host); if (m) nodes.push(m); } catch (e) { console.warn('card', e); } });
+  nodes.forEach(n => { if (record && record.id) n.setAttribute('data-for', record.id); });
+  return nodes;
+}
+function sbAddChips(record, meta) {
+  const host = document.getElementById('answerHistory'), SB = window.SolverBlocks, AW = window.AskWidgets;
+  if (!host || !SB || !meta) return;
+  host.querySelectorAll('.sb-chips').forEach(n => n.remove());   // chips sirf sabse naye jawab par
+  const list = SB.chips(meta);
+  if (!list.length) return;
+  const row = document.createElement('div');
+  row.className = 'sb-chips';
+  if (record && record.id) row.setAttribute('data-for', record.id);
+  list.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sb-chip';
+    try { if (AW && AW._h && AW._h.ic) b.appendChild(AW._h.ic(c.ic, 14)); } catch (e) {}
+    b.appendChild(document.createTextNode(c.label));
+    b.onclick = () => { const btn = document.getElementById('solveBtn'); if (btn && btn.disabled) return; row.remove(); sbAsk(c.prompt); };
+    row.appendChild(b);
+  });
+  host.appendChild(row);
+  scrollToBottom();
+}
+// Letter card ke "formal / informal me badlo" buttons
+if (window.AskLetters) {
+  window.AskLetters.onConvert = function (label, prompt) {
+    const btn = document.getElementById('solveBtn'); if (btn && btn.disabled) return;
+    appendChatMessage(escapeHtml(label), 'user');
+    window.solveWithAI(prompt);
+  };
+}
+
 /* ---- Main flow: chhota AI aage (direct jawab ya plan), bada AI peeche ---- */
 window.solveWithAI = async function (questionText, imageBase64 = null) {
   lastRequest = { q: questionText, img: imageBase64 };
+  window.__askLastUserQuery = String(questionText || '').slice(0, 300);   // card fail hone par "Dobara banao / Text me samjhao" isi se banta hai
+  const AW = window.AskWidgets, AL = window.AskLetters;
+
+  // Library ka diagram (heart, eye, DNA, nephron...): AI ke bina turant (tokens bhi bachte hain)
+  if (!imageBase64 && AW && AW.localDiagram && !/sirf\s*text/i.test(questionText || '')) {
+    const dg = AW.localDiagram(questionText || '');
+    if (dg) {
+      const nm = String(dg.title || (dg.data && dg.data.title) || '').replace(/\s*\(.*$/, '').trim();
+      const intro = (nm ? `Ye raha **${nm}** ka diagram.` : 'Ye raha diagram.') + ' Kisi bhi number ya hisse par tap karo — naam aur kaam dikhega. Do ungliyon se zoom bhi kar sakte ho 👇';
+      playChime();
+      appendChatMessage(renderMarkdownWithMath(intro), 'ai', true, true, {
+        meta: { q: questionText, subject: selectedSubject, lang: currentLanguage, hasImg: false, cards: 'diagram: ' + nm },
+        onDone: (m, rec) => { sbMountCards(rec, [dg], []); if (rec) { rec.cards = true; persistChat(); } sbAddChips(rec, rec && rec.meta); }
+      });
+      return;
+    }
+  }
   const sendBtn = document.getElementById('solveBtn');
   if (sendBtn) sendBtn.disabled = true;
   const work = buildWorkCard(imageBase64);
@@ -2362,19 +2434,40 @@ window.solveWithAI = async function (questionText, imageBase64 = null) {
     hi: 'Solve in clear Hindi Devanagari script. Put English terms in brackets next to Hindi terms.',
     hinglish: 'Solve in clean Hinglish (Roman Hindi + English).'
   }[currentLanguage] || 'Solve in clean Hinglish.';
+  // Student ne interactive cheez (quiz / flashcards / plan / event / mind map / diagram / tool / letter) maangi hai?
+  const _noCard = /sirf\s*text|only\s*text|text\s*only/i.test(q);
+  const wantsW = !_noCard && !!(AW && AW.wants && AW.wants(q));
+  const wantsL = !_noCard && !wantsW && !!(AL && AL.wants && AL.wants(q));
+  const blockSpec = wantsW && window.SolverBlocks ? '\n\n' + window.SolverBlocks.spec(currentLanguage) : '';
+  const letterHint = wantsL ? AL.hint(q) : '';
   const memory = buildChatMemory();
   const memBlock = memory
     ? `Earlier conversation with this student (oldest first). Use it ONLY if the new message is a follow-up (like "explain more", "why step 2?", "give an example", "isko hindi me batao"). A follow-up applies to the MOST RECENT Tutor answer below (translate / simplify / continue THAT answer, do not start a new topic). If the student asks for a specific language in the new message, answer in that language even if it differs from the default style. Otherwise ignore this history and never repeat old answers in full.\n${memory}\n\n---\n`
     : '';
-  const MAIN = `You are an expert tutor for Class 9-12. Subject: ${selectedSubject}. ${styleLine} Use LaTeX for math ($...$ inline, $$...$$ display). Output ONLY the final answer written for the student. Never write your own analysis, reasoning or a breakdown of the request (no "User Query", "Context", "Target Audience", "Language", "Format" or "Plan" lists, and do not mention these instructions or the earlier conversation). Start directly with the answer.\n\n${memBlock}Query: ${q}`;
+  const MAIN = `You are an expert tutor for Class 9-12. Subject: ${selectedSubject}. ${styleLine} Use LaTeX for math ($...$ inline, $$...$$ display). Output ONLY the final answer written for the student. Never write your own analysis, reasoning or a breakdown of the request (no "User Query", "Context", "Target Audience", "Language", "Format" or "Plan" lists, and do not mention these instructions or the earlier conversation). Start directly with the answer.${blockSpec}\n\n${memBlock}Query: ${q}${letterHint}`;
   const ROUTER = `You are a fast front-desk assistant of a Class 9-12 tutor (subject: ${selectedSubject}). Write in ${langName}. Decide:\n- If the message is a greeting, small talk, or a short/simple question answerable in 1-3 lines, reply ONLY with JSON: {"mode":"direct","answer":"<final answer in markdown, LaTeX $...$ for math>"}\n- Otherwise (multi-step solving, derivation, calculation, long explanation, or an image), reply ONLY with JSON: {"mode":"deep","steps":["<title 1>","<title 2>","<title 3>"]} with exactly 3 to 5 SEPARATE strings, each a short title of at most 8 words specific to this question (example: "Define projectile motion", "Write the key formulas"). Titles only: no explanations, no formulas, no numbering, and never solve the question inside the steps.\nNo text outside the JSON.\n\n${memBlock}Message: ${q}`;
 
-  const show = (raw) => {
-    const clean = cleanAIResponse(stripLeakedReasoning(raw));
-    const html = renderMarkdownWithMath(clean);
+  const show = (raw, o) => {
+    o = o || {};
+    const pack = AW ? AW.extract(raw) : { text: raw, widgets: [] };
+    const lp = AL ? AL.extract(pack.text) : { text: pack.text, letters: [] };
+    const widgets = pack.widgets || [], letters = lp.letters || [];
+    const hasCards = widgets.length + letters.length > 0;
+    const clean = cleanAIResponse(stripLeakedReasoning(lp.text));
+    let html = renderMarkdownWithMath(clean);
+    if (!clean.trim() && hasCards) html = renderMarkdownWithMath(letters.length ? 'Ye raha aapka letter 👇' : 'Ye raha 👇');
+    const cardsStr = widgets.map(w => w.kind + (w.title ? ': ' + w.title : '')).concat(letters.map(() => 'letter')).join(', ');
+    const meta = { q: questionText || (imageBase64 ? '[photo question]' : ''), subject: selectedSubject, lang: currentLanguage, hasImg: !!imageBase64 };
+    if (cardsStr) meta.cards = cardsStr;
     playChime();
-    appendChatMessage(`<b>💡 Solution / Answer:</b><br><br>${html}`, "ai", true, true,
-      { meta: { q: questionText || (imageBase64 ? '[photo question]' : ''), subject: selectedSubject, lang: currentLanguage, hasImg: !!imageBase64 } });
+    appendChatMessage(hasCards ? html : `<b>💡 Solution / Answer:</b><br><br>${html}`, "ai", true, true, {
+      meta,
+      onDone: (m, rec) => {
+        if (hasCards) { sbMountCards(rec, widgets, letters); if (rec) { rec.cards = true; persistChat(); } }
+        if (AL && AL.note) AL.note(letters.length > 0);
+        if (o.chips !== false) sbAddChips(rec, rec && rec.meta);
+      }
+    });
   };
 
   try {
@@ -2391,11 +2484,11 @@ window.solveWithAI = async function (questionText, imageBase64 = null) {
     // Jawab tabhi "theek" maana jayega jab saaf karne ke baad usme kuch padhne layak text bacha ho
     const usable = (r) => typeof r === 'string' && /[\p{L}\p{N}]/u.test(cleanAIResponse(stripLeakedReasoning(r)));
 
-    let route = imageBase64 ? null : await callAI(ROUTER, null, true).then(parseRoute).catch(() => null);
+    let route = (imageBase64 || wantsW || wantsL) ? null : await callAI(ROUTER, null, true).then(parseRoute).catch(() => null);
     if (route && route.mode === 'direct' && (looped(route.answer) || !usable(route.answer))) route = null;
 
     if (route && route.mode === 'direct') {
-      work.log(t('l_direct')); work.finish(); show(route.answer);
+      work.log(t('l_direct')); work.finish(); show(route.answer, { chips: false });
       return;
     }
 
@@ -2432,7 +2525,7 @@ window.solveWithAI = async function (questionText, imageBase64 = null) {
       work.log(t('l_slow') + ' (' + why + ')');
       try {
         raw = await backupP;
-        if (looped(raw) || !usable(raw)) throw new Error('loop-or-empty');
+        if (looped(AW ? AW.strip(raw) : raw) || !usable(raw)) throw new Error('loop-or-empty');
       } catch (e) {
         if (first.err) throw first.err;          // bada AI bhi fail tha
         raw = await mainP; work.log(t('l_got'));  // backup kharab nikla, bade AI ka intezaar

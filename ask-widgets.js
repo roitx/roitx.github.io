@@ -290,9 +290,10 @@
   function math(node) { try { if (window.renderMathSafely) window.renderMathSafely(node); } catch (e) {} }
   function react(kind, ms) { try { if (window.aiFaceReact) window.aiFaceReact(kind, ms); } catch (e) {} }
   function ask(prompt) {
-    var inp = document.getElementById('chatInput');
-    if (!inp || !window.askChatSend) return;
-    inp.value = prompt; window.askChatSend();
+    var inp = document.getElementById('chatInput') || document.getElementById('question');   // ask-chat / solver
+    var send = window.askChatSend || window.solve;
+    if (!inp || !send) return;
+    inp.value = prompt; send();
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function head(card, icon, title, pill) {
@@ -817,8 +818,8 @@
   }
 
   /* ----------------------------------------------------------------- mount */
-  function mount(w) {
-    var chat = document.getElementById('chatWindow'); if (!chat || !w) return null;
+  function mount(w, host) {
+    var chat = host || document.getElementById('chatWindow') || document.getElementById('answerHistory'); if (!chat || !w) return null;
     css();
     var m = el('div', 'msg bot aw-msg'); chat.appendChild(m);
     try {
@@ -869,5 +870,5 @@
   function routesToAI(q) { return wantsEvent(q) || planStep(q) || wantsDiagram(q); }
   function wants(q) { q = String(q || ''); return (WANT_OBJ.test(q) && WANT_VERB.test(q)) || wantsEvent(q) || planStep(q) || wantsDiagram(q); }
 
-  window.AskWidgets = { _h: { el: el, btn: btn, head: head, ic: ic, line: line, ask: ask, copyText: copyText, react: react, mount: function (w) { return mount(w); } }, extract: extract, strip: strip, mount: mount, wants: wants, wantsEvent: wantsEvent, routesToAI: routesToAI, localDiagram: localDiagram, _evalExpr: evalExpr };
+  window.AskWidgets = { _h: { el: el, btn: btn, head: head, ic: ic, line: line, ask: ask, copyText: copyText, react: react, mount: function (w, host) { return mount(w, host); } }, extract: extract, strip: strip, mount: mount, wants: wants, wantsEvent: wantsEvent, routesToAI: routesToAI, localDiagram: localDiagram, _evalExpr: evalExpr };
 })();
