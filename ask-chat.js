@@ -130,6 +130,7 @@
   let cachedVoices = [];
   let speechToken = 0;       // har naye speech par badhta hai (purani speech ko invalid karta hai)
   let activeSession = null;  // abhi chal rahi speech session
+  let activeTyper = null;    // abhi chal raha typewriter (green pause button isi ko roakta hai)
 
   function loadSystemVoices() {
     if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
@@ -632,6 +633,7 @@
   // ---- UI MESSAGING & MATH RENDERING HELPERS ----
   function addUserMsg(text) {
     if (!chatWindow) return;
+    if (activeTyper) activeTyper.abort();
     const d = document.createElement('div'); 
     d.className = 'msg user'; 
     d.textContent = text;
@@ -1163,7 +1165,11 @@ HOW TO ADDRESS THE USER (strict):
     try {
       return window.AskHistory.restore({
         addUser: (t) => addUserMsg(t),
-        addBot: (h) => addBotMsg(h, false, true, true),           // silent + instant: na bolta hai, na typewriter
+        addBot: (h) => {                                          // silent + instant: na bolta hai, na typewriter
+          addBotMsg(h, false, true, true);
+          const el = Array.from(chatWindow.querySelectorAll('.msg.bot:not(.typing-indicator)')).pop();
+          if (el && !el.querySelector('.aw-card, .al-card')) attachAnswerActions(el, el.innerText || el.textContent || '', null, { q: '' });
+        },
         addLetter: (l) => { if (window.AskLetters) window.AskLetters.mount(l); },
         setMemory: (m) => { askMemory = m; }                      // AI follow-up ("aur samjhao") bhi samjhe
       });
@@ -1259,7 +1265,11 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false) {  
   const speakerOffSvg = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   // typewriter / voice poora hote hi action bar (copy, feedback...) dikhane ka signal
-  const markTyped = () => { d.dataset.typed = '1'; d.dispatchEvent(new Event('ask-typed')); };
+  const markTyped = () => {
+    d.dataset.typed = '1';
+    if (activeTyper && activeTyper.el === d) { activeTyper = null; restoreSendBtn(); }
+    d.dispatchEvent(new Event('ask-typed'));
+  };
 
   const speakerBtn = document.createElement('button');
   speakerBtn.className = 'msg-speaker-btn';
@@ -1344,7 +1354,9 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false) {  
   }
 
   let revealedChars = 0;
+  let aborted = false;
   function revealChars(n) {
+    if (aborted) return;   // user ne pause dabaya: jitna likha tha utna hi rahe
     revealedChars = Math.max(revealedChars, n);
     for (const o of nodes) {
       if (o.kind === 'blk') {
@@ -1386,6 +1398,20 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false) {  
   }
 
   d.appendChild(speakerBtn);
+
+  // Green pause: typewriter + voice jahan hai wahin ruk jaye
+  function abortTyping() {
+    if (completed) return;
+    completed = true; aborted = true;
+    stopCurrentSpeech();
+    replayText = vis.slice(0, Math.max(0, revealedChars));   // speaker replay sirf dikhe hue hisse ko bole
+    markTyped();
+  }
+  if (!instant) {
+    if (activeTyper) activeTyper.abort();
+    activeTyper = { el: d, abort: abortTyping };
+    showStopBtn(true, abortTyping, 'typing');
+  }
 
   if (instant) {
     complete();
@@ -2944,7 +2970,7 @@ ${userQuery}`;
           };
           if (textBubble && !textBubble.dataset.typed) {
             let done = false;
-            const go = () => { if (done) return; done = true; clearTimeout(fallback); mountCards(); };
+            const go = () => { if (done) return; done = true; clearTimeout(fallback); if (textBubble.isConnected) mountCards(); };
             const fallback = setTimeout(go, 90000);   // safety: voice/typewriter atak jaye to bhi card aa jaye
             textBubble.addEventListener('ask-typed', go, { once: true });
           } else {
@@ -2980,27 +3006,39 @@ ${userQuery}`;
       }
     } finally {
       clearTimeout(tmo);
-      if (window.__askCtl === ctl) { window.__askCtl = null; showStopBtn(false); }
+      if (window.__askCtl === ctl) {
+        window.__askCtl = null; showStopBtn(false);
+        if (activeTyper) showStopBtn(true, activeTyper.abort, 'typing');   // jawab type ho raha hai -> green pause
+      }
     }
   }
 
   // ---- STOP button (jawab aate waqt): wahi send button pause/stop ban jata hai ----
   const SEND_ICON_HTML = sendBtn ? sendBtn.innerHTML : '';
   const STOP_ICON_HTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"></rect></svg>';
-  function showStopBtn(on, handler) {
+  const PAUSE_ICON_HTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"></rect><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"></rect></svg>';
+  function showStopBtn(on, handler, mode) {
     if (!sendBtn) return;
+    sendBtn.classList.remove('is-stop', 'is-pause');
     if (on) {
+      const typingMode = mode === 'typing';
       sendBtn.dataset.mode = 'stop'; sendBtn._stop = handler;
-      sendBtn.innerHTML = STOP_ICON_HTML;
-      sendBtn.setAttribute('aria-label', 'Jawab roko'); sendBtn.title = 'Jawab roko';
-      sendBtn.classList.add('is-stop');
+      sendBtn.innerHTML = typingMode ? PAUSE_ICON_HTML : STOP_ICON_HTML;
+      const lbl = typingMode ? 'Typing roko' : 'Jawab roko';
+      sendBtn.setAttribute('aria-label', lbl); sendBtn.title = lbl;
+      sendBtn.classList.add(typingMode ? 'is-pause' : 'is-stop');
     } else {
       delete sendBtn.dataset.mode; sendBtn._stop = null;
       sendBtn.innerHTML = SEND_ICON_HTML;
       sendBtn.setAttribute('aria-label', 'Send message'); sendBtn.title = '';
-      sendBtn.classList.remove('is-stop');
     }
     syncInputButtons();
+  }
+  // typewriter khatam: agar koi nayi request chal rahi hai to red stop wapas, warna normal send/mic
+  function restoreSendBtn() {
+    const c = window.__askCtl;
+    if (c) showStopBtn(true, () => { c._why = 'user'; c.abort(); });
+    else showStopBtn(false);
   }
 
   // ---- Har AI jawab ke neeche: Copy / Dobara / 👍 / 👎 (SVG icons) ----
@@ -3148,8 +3186,14 @@ ${userQuery}`;
     };
 
     // Regenerate
-    const rg = mk('msg-act-regen', ACT_ICONS.regen, 'Regenerate');
-    rg.onclick = (e) => { e.stopPropagation(); stopCurrentSpeech(); botEl.remove(); regen(); };
+    const rg = typeof regen === 'function' ? mk('msg-act-regen', ACT_ICONS.regen, 'Regenerate') : null;
+    if (rg) rg.onclick = (e) => {
+      e.stopPropagation(); stopCurrentSpeech();
+      if (activeTyper) activeTyper.abort();
+      let n = botEl.nextElementSibling;   // is jawab ke card (diagram / quiz / letter) bhi hata do
+      while (n && n.matches('.aw-msg, .al-msg')) { const x = n; n = n.nextElementSibling; x.remove(); }
+      botEl.remove(); regen();
+    };
 
     // 👍 / 👎 (ek baar de diya to lock, solver.js jaisa)
     const up = mk('msg-act-up', ACT_ICONS.up, 'Helpful');
@@ -3169,7 +3213,10 @@ ${userQuery}`;
       openAskFeedbackSheet(fbMeta, () => { fb = 'down'; paint(); });
     };
 
-    [cp, rg, up, down].forEach(b => row.appendChild(b));
+    [cp, rg, up, down].forEach(b => b && row.appendChild(b));
+    const sp = botEl.querySelector('.msg-speaker-btn');
+    if (sp) row.appendChild(sp);          // speaker bhi isi bar me (overlap nahi hoga)
+    botEl.dataset.act = '1';
     botEl.appendChild(row);
   }
 

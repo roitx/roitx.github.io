@@ -131,10 +131,11 @@ body.tools-open .toolsBtn{background:rgba(34,211,238,.18);border-color:rgba(34,2
 
 
 /* ---------- Jawab ke neeche: Copy / Regenerate / 👍 / 👎 (SVG icon bar) + Stop button ---------- */
-.msg.bot:has(.msg-act){padding-bottom:50px !important}
-.msg.bot .msg-act{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:2px;z-index:4;visibility:hidden;opacity:0;transition:opacity .25s ease}
-.msg.bot[data-typed] .msg-act{visibility:visible;opacity:1}   /* typewriter + voice poora hone ke baad hi */
-.msg.bot .msg-act-btn{width:34px;height:34px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:#8fa3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .1s,opacity .15s}
+.msg.bot[data-act]{min-width:min(218px,100%);padding-bottom:8px !important}
+.msg.bot .msg-act{position:static;display:flex;align-items:center;gap:2px;margin:8px -4px -2px;width:calc(100% + 8px)}
+.msg.bot:not([data-typed]) .msg-act-btn{visibility:hidden}   /* typewriter + voice poora hone ke baad hi */
+.msg.bot .msg-act .msg-speaker-btn{position:static !important;margin:0 0 0 auto !important;flex:none}
+.msg.bot .msg-act-btn{width:34px;height:34px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:#8fa3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .1s,opacity .15s;flex:none}
 .msg.bot .msg-act-btn svg{width:17px;height:17px;display:block;pointer-events:none}
 .msg.bot .msg-act-btn:hover{background:rgba(125,211,252,.12);color:#e2f3ff}
 .msg.bot .msg-act-btn:active{transform:scale(.88)}
@@ -146,9 +147,8 @@ body.tools-open .toolsBtn{background:rgba(34,211,238,.18);border-color:rgba(34,2
 .msg.bot .msg-act-btn:disabled{cursor:default}
 .msg.bot .msg-act-btn.dim{opacity:.3}
 .msg.bot .msg-act-btn:disabled:hover{background:transparent;color:inherit}
-.msg.bot .msg-act-btn.active:disabled:hover{background:rgba(52,211,153,.12)}
+.msg.bot .msg-act-up.active:disabled:hover{background:rgba(52,211,153,.12)}
 .msg.bot .msg-act-down.active:disabled:hover{background:rgba(248,113,113,.12)}
-@media (prefers-reduced-motion:reduce){.msg.bot .msg-act{transition:none}}
 
 /* Toast */
 #askToast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,12px);max-width:88vw;padding:10px 18px;border-radius:999px;background:#0f1b2d;color:#e8f4ff;border:1px solid rgba(125,211,252,.35);font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;z-index:100000;transition:opacity .25s,transform .25s;text-align:center}
@@ -200,3 +200,8 @@ body.tools-open .toolsBtn{background:rgba(34,211,238,.18);border-color:rgba(34,2
 .msg.bot.card-enter{animation:askCardIn .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes askCardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.msg.bot.card-enter{animation:none}}
+
+/* Typewriter chal raha ho to send button = green pause */
+.sendBtn.is-pause{background:linear-gradient(135deg,#34d399,#10b981);color:#04210f;box-shadow:0 4px 14px rgba(16,185,129,.45);animation:askPausePulse 1.4s ease-in-out infinite}
+@keyframes askPausePulse{0%,100%{box-shadow:0 4px 14px rgba(16,185,129,.4)}50%{box-shadow:0 4px 22px rgba(16,185,129,.75)}}
+@media (prefers-reduced-motion:reduce){.sendBtn.is-pause{animation:none}}
