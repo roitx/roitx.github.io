@@ -727,6 +727,91 @@
   LIB.engine.seq = { name: 'Power cycle', order: [2, 5, 1, 9, 3] };
   LIB.leaf.seq = { name: 'CO₂ ka raasta', order: [9, 4, 3] };
   LIB.lens.seq = { name: 'Kiran ka raasta', order: [5, 7, 2, 3, 6] };
+  /* ---- Naye diagrams: prism, solar_system, water_cycle ---- */
+  LIB.prism = {
+    title: 'Dispersion of Light by Prism (प्रिज़्म से प्रकाश का वर्ण-विक्षेपण)', vb: [320, 240],
+    svg: function () {
+      var cols = ['#ef4444', '#fb923c', '#facc15', '#22c55e', '#3b82f6', '#6366f1', '#a855f7'], i, rays = '';
+      for (i = 0; i < 7; i++) rays += '<line x1="184" y1="128" x2="300" y2="' + (158 + i * 8) + '" stroke="' + cols[i] + '" stroke-width="3" stroke-linecap="round"/>';
+      return g(1, '<polygon points="150,60 95,170 205,170" fill="rgba(125,211,252,.18)" stroke="#7dd3fc" stroke-width="2.5" stroke-linejoin="round"/>') +
+        g(2, '<line x1="20" y1="150" x2="118" y2="124" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>') +
+        g(3, '<line x1="118" y1="124" x2="184" y2="128" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>') +
+        g(4, rays) +
+        g(5, '<rect x="298" y="138" width="6" height="84" rx="2" fill="#e2e8f0" fill-opacity=".85"/>') +
+        g(6, '<line x1="184" y1="128" x2="300" y2="206" stroke="#a855f7" stroke-width="4.5" stroke-linecap="round"/>') +
+        g(7, '<line x1="184" y1="128" x2="300" y2="158" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>');
+    },
+    parts: [
+      { n: 1, name: 'Glass prism (काँच का प्रिज़्म)', desc: 'Teen-kone wala transparent glass ka tukda. Iske do refracting faces hote hain jinke beech ka kone ko angle of prism kehte hain.', x: 150, y: 208, tx: 150, ty: 172 },
+      { n: 2, name: 'Incident ray — white light (आपतित किरण)', desc: 'Suraj ya bulb ki safed roshni jo prism ke pehle face par girti hai. Safed light asal me 7 rangon ka mixture hoti hai.', x: 50, y: 110, tx: 60, ty: 139 },
+      { n: 3, name: 'Refracted ray inside prism (प्रिज़्म ke andar ki kiran)', desc: 'Hawa se glass me jaate hi kiran normal ki taraf mud jaati hai (refraction), kyunki glass optically denser hai.', x: 150, y: 96, tx: 150, ty: 126 },
+      { n: 4, name: 'Dispersed rays (वर्ण-विक्षेपित किरणें)', desc: 'Doosre face se nikalte waqt alag-alag rang alag-alag angle par mudte hain, isliye safed light 7 rangon me bant jaati hai. Isse DISPERSION kehte hain.', x: 250, y: 112, tx: 250, ty: 158 },
+      { n: 5, name: 'Screen / Spectrum (पर्दा / वर्णक्रम)', desc: 'Screen par rangon ki patti banti hai jise spectrum kehte hain. Kram upar se neeche: VIBGYOR ka ulta, yaani Red se Violet.', x: 300, y: 118, tx: 300, ty: 140 },
+      { n: 6, name: 'Violet (बैंगनी) — sabse zyada mudta hai', desc: 'Violet ki wavelength sabse kam aur refractive index sabse zyada hota hai, isliye ye prism ke base ki taraf sabse zyada jhukta hai.', x: 270, y: 228, tx: 296, ty: 208 },
+      { n: 7, name: 'Red (लाल) — sabse kam mudta hai', desc: 'Red ki wavelength sabse zyada aur refractive index sabse kam hota hai, isliye ye sabse kam jhukta hai. Glass me speed bhi sabse zyada.', x: 280, y: 132, tx: 296, ty: 157 }
+    ],
+    key: ['VIBGYOR: Violet, Indigo, Blue, Green, Yellow, Orange, Red.', 'Violet sabse zyada mudta hai, Red sabse kam.', 'Dispersion ka karan: alag rang ke liye glass ka refractive index alag hota hai.', 'Newton ne doosra ulta prism lagakar rangon ko wapas safed light bana diya tha.']
+  };
+  LIB.prism.seq = { name: 'Kiran ka raasta', order: [2, 3, 4, 5] };
+
+  LIB.solar_system = {
+    title: 'Solar System (सौर मंडल)', vb: [350, 220],
+    svg: function () {
+      var R = [56, 82, 110, 136, 178, 226, 264, 290], orb = '', i;
+      for (i = 0; i < R.length; i++) orb += '<circle cx="36" cy="110" r="' + R[i] + '" fill="none" stroke="#94a3b8" stroke-opacity=".22" stroke-width="1" stroke-dasharray="3 4"/>';
+      return '<g pointer-events="none">' + orb + '</g>' +
+        g(1, '<circle cx="36" cy="110" r="42" fill="rgba(251,191,36,.16)"/><circle cx="36" cy="110" r="32" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>') +
+        g(2, '<circle cx="92" cy="110" r="5" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5"/>') +
+        g(3, '<circle cx="118" cy="110" r="8" fill="#fcd34d" stroke="#f59e0b" stroke-width="1.5"/>') +
+        g(4, '<circle cx="146" cy="110" r="9" fill="#38bdf8" stroke="#0ea5e9" stroke-width="1.5"/><path d="M141 108 q3 -5 6 -1 q-1 5 -5 4 z M148 114 q3 -2 3 1 q-2 3 -3 -1 z" fill="#4ade80"/>') +
+        g(5, '<circle cx="172" cy="110" r="6.5" fill="#f87171" stroke="#dc2626" stroke-width="1.5"/>') +
+        g(6, '<circle cx="214" cy="110" r="19" fill="#fb923c" stroke="#ea580c" stroke-width="1.8"/><path d="M196 104 h36 M195 112 h38 M198 119 h32" stroke="#fed7aa" stroke-width="2" stroke-opacity=".65" fill="none"/>') +
+        g(7, '<ellipse cx="262" cy="110" rx="25" ry="7" fill="none" stroke="#fde68a" stroke-width="3" transform="rotate(-18 262 110)"/><circle cx="262" cy="110" r="14" fill="#fde68a" stroke="#eab308" stroke-width="1.8"/>') +
+        g(8, '<circle cx="306" cy="110" r="9" fill="#67e8f9" stroke="#06b6d4" stroke-width="1.6"/>') +
+        g(9, '<circle cx="334" cy="110" r="8.5" fill="#6366f1" stroke="#4338ca" stroke-width="1.6"/>');
+    },
+    parts: [
+      { n: 1, name: 'Sun (सूर्य)', desc: 'Hamare solar system ka taara. Hydrogen se helium banne (nuclear fusion) se energy aur roshni deta hai. Saare grah isi ke chakkar lagate hain.', x: 36, y: 40, tx: 36, ty: 78 },
+      { n: 2, name: 'Mercury (बुध)', desc: 'Sabse chhota aur sooraj ke sabse paas ka grah. Sabse tez ghoomta hai: ek chakkar lagbhag 88 din me. Iska koi chaand nahi.', x: 92, y: 182, tx: 92, ty: 115 },
+      { n: 3, name: 'Venus (शुक्र)', desc: 'Sabse garam grah (mote CO₂ ke badal se greenhouse effect). Ulti disha me ghoomta hai aur subah/shaam ka taara kehlata hai.', x: 118, y: 40, tx: 118, ty: 102 },
+      { n: 4, name: 'Earth (पृथ्वी)', desc: 'Ek hi grah jahan jeevan hai. Paani, hawa aur sahi temperature. Ek chakkar 365¼ din me, ek chaand hai.', x: 146, y: 182, tx: 146, ty: 119 },
+      { n: 5, name: 'Mars (मंगल)', desc: 'Laal grah (iron oxide ki wajah se). Do chhote chaand: Phobos aur Deimos. Sabse unchha pahaad Olympus Mons yahin hai.', x: 172, y: 40, tx: 172, ty: 104 },
+      { n: 6, name: 'Jupiter (बृहस्पति)', desc: 'Sabse bada grah, saare grahon ke mile hue dravyaman se bhi zyada. Gas giant hai, Great Red Spot ek vishal toofan hai.', x: 214, y: 182, tx: 214, ty: 129 },
+      { n: 7, name: 'Saturn (शनि)', desc: 'Apne khoobsurat ringon (barf aur patthar ke tukde) ke liye mashhoor. Gas giant hai; iski density paani se kam hai.', x: 262, y: 40, tx: 262, ty: 97 },
+      { n: 8, name: 'Uranus (अरुण)', desc: 'Ice giant. Ye lagbhag "lete hue" (side par) ghoomta hai. Ek chakkar lagbhag 84 saal me.', x: 306, y: 182, tx: 306, ty: 119 },
+      { n: 9, name: 'Neptune (वरुण)', desc: 'Sabse door ka grah, gehra neela ice giant. Sooraj ka ek chakkar lagbhag 165 saal me pura karta hai.', x: 330, y: 40, tx: 332, ty: 102 }
+    ],
+    key: ['Kram (sooraj se): Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune (8 grah).', 'Andar ke 4 grah rocky (terrestrial), baahar ke 4 gas / ice giants.', 'Mars aur Jupiter ke beech asteroid belt hai.', 'Pluto ab dwarf planet hai (2006 se).']
+  };
+
+  LIB.water_cycle = {
+    title: 'Water Cycle (जल चक्र)', vb: [320, 240],
+    svg: function () {
+      var up = '', rain = '', i;
+      for (i = 0; i < 3; i++) up += '<line x1="' + (150 + i * 20) + '" y1="184" x2="' + (150 + i * 20) + '" y2="122" stroke="#7dd3fc" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/><polygon points="' + (150 + i * 20) + ',112 ' + (144 + i * 20) + ',126 ' + (156 + i * 20) + ',126" fill="#7dd3fc"/>';
+      for (i = 0; i < 4; i++) rain += '<line x1="' + (218 + i * 11) + '" y1="84" x2="' + (212 + i * 11) + '" y2="' + (140 + (i % 2) * 14) + '" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/>';
+      return g(1, '<g stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"><line x1="36" y1="14" x2="36" y2="20"/><line x1="36" y1="60" x2="36" y2="66"/><line x1="10" y1="40" x2="16" y2="40"/><line x1="56" y1="40" x2="62" y2="40"/><line x1="18" y1="22" x2="22" y2="26"/><line x1="50" y1="54" x2="54" y2="58"/><line x1="18" y1="58" x2="22" y2="54"/><line x1="50" y1="26" x2="54" y2="22"/></g><circle cx="36" cy="40" r="15" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>') +
+        g(7, '<rect x="0" y="190" width="320" height="50" fill="rgba(14,165,233,.35)"/><path d="M0 192 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#38bdf8" stroke-width="2.4"/>') +
+        '<polygon points="8,190 66,104 124,190" fill="#65a30d" fill-opacity=".55" stroke="#84cc16" stroke-width="2.4" stroke-linejoin="round" pointer-events="none"/><polygon points="50,128 66,104 82,128 74,124 66,132 58,124" fill="#f1f5f9" pointer-events="none"/>' +
+        g(2, up) +
+        g(3, '<ellipse cx="196" cy="70" rx="16" ry="9" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3 4"/><ellipse cx="178" cy="92" rx="14" ry="8" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3 4"/>') +
+        g(4, '<g fill="rgba(226,232,240,.92)" stroke="#94a3b8" stroke-width="2"><circle cx="218" cy="62" r="14"/><circle cx="238" cy="52" r="18"/><circle cx="260" cy="62" r="14"/><rect x="218" y="60" width="42" height="16" rx="8" stroke="none"/></g>') +
+        g(5, rain) +
+        g(6, '<path d="M82 130 L110 172" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="6 5"/><polygon points="114,180 102,171 114,167" fill="#38bdf8" transform="rotate(-8 112 174)"/>');
+    },
+    parts: [
+      { n: 1, name: 'Sun (सूर्य)', desc: 'Pure water cycle ka energy source. Surya ki garmi se samudra, nadi aur talab ka paani bhaap banta hai.', x: 82, y: 28, tx: 54, ty: 38 },
+      { n: 2, name: 'Evaporation (वाष्पीकरण)', desc: 'Garmi se paani gas (water vapour) ban kar upar uthta hai. Paudhon se hone wali vaashpotsarjan (transpiration) bhi isme judti hai.', x: 200, y: 150, tx: 172, ty: 150 },
+      { n: 3, name: 'Condensation (संघनन)', desc: 'Upar thandi hawa me water vapour thandi hokar chhoti-chhoti boondon me badal jaati hai, jo dhool ke kano par jam kar baadal banati hain.', x: 160, y: 62, tx: 190, ty: 70 },
+      { n: 4, name: 'Cloud (बादल)', desc: 'Pani ki bahut saari chhoti boondon ya barf ke kano ka jhund. Boondein badi aur bhaari ho jaane par neeche girti hain.', x: 290, y: 24, tx: 266, ty: 46 },
+      { n: 5, name: 'Precipitation (वर्षण)', desc: 'Baadal se paani ka neeche girna: baarish, ole, barf (snow) ya sleet ke roop me.', x: 288, y: 112, tx: 240, ty: 112 },
+      { n: 6, name: 'Runoff (अपवाह)', desc: 'Baarish ka paani dhalaan se behta hua nadiyon me aur phir samudra me wapas pahunchta hai. Kuch paani zameen me ris kar bhoomigat jal (groundwater) bhi banata hai.', x: 134, y: 128, tx: 98, ty: 152 },
+      { n: 7, name: 'Ocean / Sea (समुद्र)', desc: 'Dharti ka lagbhag 97% paani yahin hai. Water cycle ka sabse bada bhandar; evaporation yahin se sabse zyada hota hai.', x: 276, y: 216, tx: 276, ty: 197 }
+    ],
+    key: ['Chakra: Evaporation → Condensation → Precipitation → Runoff / Collection.', 'Energy ka source: Sun. Paani khatam nahi hota, sirf roop badalta hai.', 'Transpiration = paudhon ke patton se paani ka bhaap banna.', 'Dharti ka ~97% paani khara (samudra) hai.']
+  };
+  LIB.water_cycle.seq = { name: 'Paani ka safar', order: [2, 3, 4, 5, 6, 7] };
+
 
   function normDiag(d) {
     if (!d) return null;
@@ -743,7 +828,10 @@
     digestive: /digestive|digestion\s*system|alimentary|pachan\s*tantra|पाचन/i,
     ear: /\bear\b|\bkaan\b|कान|कर्ण/i,
     atom: /\batom\b|\batomic\s*structure|bohr|paramanu|परमाणु/i,
-    circuit: /circuit|\bckt\b|paripath|परिपथ/i
+    circuit: /circuit|\bckt\b|paripath|परिपथ/i,
+    prism: /\bprism\b|dispersion\s*of\s*light|vibgyor|प्रिज़्म|प्रिज्म/i,
+    solar_system: /solar\s*system|\bplanets?\b|surya\s*mandal|saur\s*mandal|सौर\s*मंडल|सौरमंडल/i,
+    water_cycle: /water\s*cycle|hydrolog\w*\s*cycle|jal\s*chakra|जल\s*चक्र/i
   };
   // Ye phrases diagram nahi, normal sawal hote hain (search engine, heart attack...) -> AI ko jaane do
   var NOT_DIAG = /search\s*engine|engine\s*optimi[sz]|heart\s*(attack|rate|beat|disease|of\b)|circuit\s*breaker|learn\w*\s*(the\s*)?engine/i;
