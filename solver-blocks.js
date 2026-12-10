@@ -16,6 +16,8 @@
   function topic(q) {
     var s = String(q || '').replace(/\s+/g, ' ').replace(/[\"“”]/g, '').trim();
     if (!s || s === '[photo question]') return '';
+    var c = s.replace(/\b(samjhao|samjha\s*do|samjhaiye|batao|bata\s*do|explain|kya\s*hai|kaise|banao|bana\s*do|dikhao|dikha\s*do|please|plz|zara|jara)\b/gi, ' ').replace(/\s+(ki|ka|ke)\s*$/i, '').replace(/\s+/g, ' ').trim();
+    if (c.length >= 3) s = c;
     return s.length > 90 ? s.slice(0, 90).replace(/\s+\S*$/, '') + '…' : s;
   }
 
@@ -51,8 +53,9 @@
   }
 
   // ---- Har jawab ke neeche "agla kadam" chips ----
-  function chips(meta) {
-    var q = meta && meta.q, tp = topic(q);
+  function chips(meta, extra) {
+    extra = extra || {};
+    var q = meta && meta.q, tp = extra.topic || topic(q);
     var list = [];
     if (tp) {
       list.push({ ic: 'quiz',  label: 'Quiz',        prompt: '"' + tp + '" topic par 5 sawal ka quiz bana do' });
@@ -61,8 +64,8 @@
       list.push({ ic: 'plan',  label: 'Study plan',  prompt: '"' + tp + '" ko samajhne aur revise karne ka study plan bana do' });
       var AW = window.AskWidgets, dg = null;
       try { dg = AW && AW.localDiagram ? AW.localDiagram('diagram dikhao ' + q) : null; } catch (e) {}
-      if (dg) list.unshift({ ic: 'bio', label: 'Diagram', prompt: 'diagram dikhao ' + q, local: true });
-      if (/^(Physics|Chemistry|Mathematics)$/i.test(String(meta.subject || ''))) {
+      if (dg && !extra.noDiag) list.unshift({ ic: 'bio', label: 'Diagram', prompt: 'diagram dikhao ' + q, local: true });
+      if (extra.math && /^(Physics|Chemistry|Mathematics)$/i.test(String(meta.subject || ''))) {
         list.push({ ic: 'calc', label: 'Calculator', prompt: '"' + tp + '" ke formula ka live calculator bana do' });
       }
     }

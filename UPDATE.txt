@@ -1,0 +1,14 @@
+ROITX update (10 Dec) - in 9 files ko apni site par replace karo (ek hi folder me, jahan solver.html / ask-chat.html hain):
+
+SOLVER (naya): solver.html, solver.js, solver.css, solver-blocks.js (nayi file)
+ASK-CHAT: ask-chat.html, ask-chat.js
+DONO ke liye (shared): ask-widgets.js, ask-diagrams.js, ask-letters.js
+
+Kya badla
+- solver: ask-chat ke cards (diagram, quiz, flashcards, study plan, event, mind map, flowchart, calculator, mini app, letter) + har jawab ke neeche "agla kadam" chips
+- light theme me cards safed par safed dikhte the -> ab solid dark card
+- mind map / diagram / app fullscreen kat jata tha -> ab poori screen + X button
+- ask-chat me table / sarni ab asli table banti hai
+
+Baad me: phone me hard refresh (ya site data clear). ask-chat.html aur solver.html me ?v= pehle se badal diye hain.
+Nayi file solver-blocks.js bhi upload karna na bhulein.

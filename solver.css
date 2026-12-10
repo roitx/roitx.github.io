@@ -352,3 +352,14 @@ body.cm-lock{overflow:hidden}
 .sb-chip:hover,.sb-chip:active{border-color:var(--accent);background:var(--accent-soft)}
 .sb-chip .aw-ic{display:inline-flex;color:var(--accent)}
 .sb-note{font:italic 13px var(--sans);color:var(--muted);margin:6px 0}
+
+/* Cards dark theme ke liye bane hain: light theme me bhi solid dark surface + light text, warna safed par safed dikhta hai */
+.chat-container .aw-card,.chat-container .al-card,.aw-card.aw-full{background:#0f1b2d !important;color:#e6eef6;border:1px solid rgba(80,170,230,.35);box-shadow:0 6px 22px rgba(3,12,24,.25)}
+.chat-container .aw-card *,.chat-container .al-card .al-head{color:inherit}
+.chat-container .aw-card .aw-head,.chat-container .aw-card .aw-title{color:#e6f4ff}
+.chat-container .aw-card .aw-btn.ghost{background:rgba(255,255,255,.08);color:#e6eef6;border-color:rgba(255,255,255,.14)}
+.chat-container .aw-card .aw-note,.chat-container .aw-card .aw-sub{color:#9fb3c8}
+
+.chat-container > .msg.bot.aw-msg,.chat-container > .msg.bot.al-msg{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important}
+.aw-card.aw-full>:first-child{padding-right:48px}
+.aw-card.aw-full .ad-map{display:flex}.aw-card.aw-full .ad-map .ad-svg{margin:auto}

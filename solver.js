@@ -2374,11 +2374,11 @@ function sbMountCards(record, widgets, letters) {
   nodes.forEach(n => { if (record && record.id) n.setAttribute('data-for', record.id); });
   return nodes;
 }
-function sbAddChips(record, meta) {
+function sbAddChips(record, meta, extra) {
   const host = document.getElementById('answerHistory'), SB = window.SolverBlocks, AW = window.AskWidgets;
   if (!host || !SB || !meta) return;
   host.querySelectorAll('.sb-chips').forEach(n => n.remove());   // chips sirf sabse naye jawab par
-  const list = SB.chips(meta);
+  const list = SB.chips(meta, extra);
   if (!list.length) return;
   const row = document.createElement('div');
   row.className = 'sb-chips';
@@ -2418,7 +2418,7 @@ window.solveWithAI = async function (questionText, imageBase64 = null) {
       playChime();
       appendChatMessage(renderMarkdownWithMath(intro), 'ai', true, true, {
         meta: { q: questionText, subject: selectedSubject, lang: currentLanguage, hasImg: false, cards: 'diagram: ' + nm },
-        onDone: (m, rec) => { sbMountCards(rec, [dg], []); if (rec) { rec.cards = true; persistChat(); } sbAddChips(rec, rec && rec.meta); }
+        onDone: (m, rec) => { sbMountCards(rec, [dg], []); if (rec) { rec.cards = true; persistChat(); } sbAddChips(rec, rec && rec.meta, { noDiag: true, topic: nm }); }
       });
       return;
     }
@@ -2465,7 +2465,7 @@ window.solveWithAI = async function (questionText, imageBase64 = null) {
       onDone: (m, rec) => {
         if (hasCards) { sbMountCards(rec, widgets, letters); if (rec) { rec.cards = true; persistChat(); } }
         if (AL && AL.note) AL.note(letters.length > 0);
-        if (o.chips !== false) sbAddChips(rec, rec && rec.meta);
+        if (o.chips !== false && !letters.length) sbAddChips(rec, rec && rec.meta, { math: /\$|\\\(|[=∝√]/.test(clean) });
       }
     });
   };
