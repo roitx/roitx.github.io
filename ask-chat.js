@@ -279,7 +279,7 @@
 
     const hasDevanagari = /[\u0900-\u097F]/.test(visText);
     const lang = (hasDevanagari || selectedLanguage === 'hi') ? 'hi-IN' : 'en-IN';
-    const RATE = 0.95; // thodi dheemi = zyada saaf
+    const RATE = (function () { try { const v = parseFloat(localStorage.getItem('roitx_tts_rate')); if (v >= 0.6 && v <= 1.6) return v; } catch (e) {} return 0.95; })(); // default thodi dheemi = zyada saaf; sidebar se badal sakte ho
 
     let revealed = -1;
     function revealTo(i) {
@@ -1873,7 +1873,13 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false, opt
     // 0a. Library ka diagram (heart, eye, DNA, nephron...): AI ke bina turant
     if (window.AskWidgets && window.AskWidgets.localDiagram) {
       const dg = window.AskWidgets.localDiagram(raw);
-      if (dg) { addBotMsg('Ye lo, har number par tap karke hissa samjho 👇'); window.AskWidgets.mount(dg); return; }
+      if (dg) {
+        const dgName = String(dg.title || (dg.data && dg.data.title) || '').replace(/\s*\(.*$/, '').trim();
+        addBotMsg((dgName ? `Ye raha ${dgName} ka diagram. ` : 'Ye raha diagram. ') + 'Kisi bhi number ya hisse par tap karo, uska naam aur kaam dikh jayega. Do ungliyon se zoom bhi kar sakte ho 👇');
+        const tb = Array.from(chatWindow.querySelectorAll('.msg.bot:not(.typing-indicator)')).pop();
+        whenTyped(tb, () => { const m = window.AskWidgets.mount(dg); decorateCard(m, { q: raw, a: '[diagram card] ' + dgName }); });
+        return;
+      }
     }
     // 0a'. LETTER / APPLICATION (formal / informal): local shortcut nahi, seedha AI -> letter card
     if (window.AskLetters) {
@@ -2705,7 +2711,7 @@ Jab student quiz, test, MCQ, practice sawal, flashcards, calculator / converter 
 9) DIAG (taiyar labelled diagram, student har hisse par tap karke naam + kaam dekhta hai). Sirf in id me se: animal_cell, plant_cell, neuron, dna, heart, flower, engine, eye (human eye), nephron, leaf (leaf cross-section / stomata), mitochondria, lens (convex lens ray diagram), lungs (respiratory system), digestive (digestive system), ear (human ear), atom (Bohr model), circuit (simple electric circuit). Optional "mode":"test" agar student us diagram ke parts ka test / revision maange (jaise {"id":"eye","mode":"test"}). Optional "focus":<part number> agar student kisi ek hisse ke baare me puchhe (jaise heart me left ventricle ke liye "focus":8):
 [[DIAG]]{"id":"animal_cell"}[[/DIAG]]
    - Agar student ka diagram in 17 me nahi hai (jaise chloroplast, food chain, water cycle, skeleton, ecosystem), to us topic ke liye MAP ya FLOW do aur ek line me kaho ki asli picture wala diagram book/notes me dekhein. Kabhi khud se ASCII art ya alag SVG diagram mat banao.
-   - MAP / FLOW / DIAG ke saath block ke bahar 2-4 chhote bullet me sabse zaroori baatein samjhao (exam ke hisaab se), lambi explanation nahi.
+   - MAP / FLOW / DIAG ke saath block ke bahar PEHLE 2-3 line ka chhota intro likho (ye diagram kya dikhata hai + ek line ki kaise padhna hai, jaise "kisi number par tap karo"), phir 2-4 chhote bullet me sabse zaroori baatein (exam ke hisaab se). Sirf ek shabd ya sirf bullet mat likho; lambi explanation nahi.
 10) "Samjhao" / "sirf text me" jaise follow-up par koi block mat do, sirf saaf text explanation do.
 Kaun sa block: formula wala hisaab -> TOOL; sawal-jawab -> QUIZ; yaad karna -> FLASH; plan / checklist / to-do -> PLAN; event / deadline / reminder -> EVENT; mind map -> MAP; flowchart / process / cycle -> FLOW; cell / neuron / DNA / heart / flower / engine / eye / nephron / leaf / mitochondria / convex lens / lungs / digestive system / ear / atom / electric circuit ka diagram -> DIAG; baaki sab interactive -> APP. Ek jawab me ek hi block (jab tak student ne alag se na kaha ho). Quiz ke sawal sirf student ke maange topic par aur factual sahi hone chahiye.
 
@@ -2961,28 +2967,17 @@ ${userQuery}`;
             attachAnswerActions(textBubble, pack.text || answerText, () => {
               askMemory.pop(); if (window.AskHistory) window.AskHistory.undoLast(askMemory);
               askGroqAI(origQuery, memoryLabel);
-            }, { q: histLabel });
+            }, { q: histLabel, skip: (pack.widgets.length || letters.length) ? ['copy', 'up', 'down'] : [] });
           }
           // Card (diagram / quiz / letter...) tabhi aaye jab upar ka text poora likh aur bol liya ho,
           // taaki user pehle samjhe ki AI kya keh raha hai, phir card dekhe.
           const mountCards = () => {
-            let first = null;
-            letters.forEach(l => { const m = AL.mount(l); if (m && !first) first = m; });   // formal / informal letter card
-            pack.widgets.forEach(w => { const m = AW.mount(w); if (m && !first) first = m; });   // quiz / flashcards / tool / diagram
-            if (first) {
-              first.classList.add('card-enter');
-              // card ka upar wala hissa (title) dikhe, neeche ka khali hissa nahi
-              requestAnimationFrame(() => { try { chatWindow.scrollTop = Math.max(0, first.offsetTop - chatWindow.offsetTop - 10); } catch (e) {} });
-            }
+            let last = null, lastInfo = null;
+            letters.forEach(l => { const m = AL.mount(l); if (m) { last = m; lastInfo = { plain: (AL.toText ? AL.toText(l) : ''), q: histLabel, a: '[letter card]' }; } });   // formal / informal letter card
+            pack.widgets.forEach(w => { const m = AW.mount(w); if (m) { last = m; lastInfo = { plain: '', q: histLabel, a: '[' + (w.kind || 'card') + ' card] ' + (w.title || '') }; } });   // quiz / flashcards / tool / diagram
+            if (last) decorateCard(last, lastInfo);
           };
-          if (textBubble && !textBubble.dataset.typed) {
-            let done = false;
-            const go = () => { if (done) return; done = true; clearTimeout(fallback); if (textBubble.isConnected) mountCards(); };
-            const fallback = setTimeout(go, 90000);   // safety: voice/typewriter atak jaye to bhi card aa jaye
-            textBubble.addEventListener('ask-typed', go, { once: true });
-          } else {
-            mountCards();
-          }
+          whenTyped(textBubble, mountCards);
           if (AL) AL.note(letters.length > 0);
           const memTxt = pack.text
             + pack.widgets.map(w => ` [${w.kind} dikhaya: ${w.title || 'interactive'}]`).join('')
@@ -3046,6 +3041,23 @@ ${userQuery}`;
     const c = window.__askCtl;
     if (c) showStopBtn(true, () => { c._why = 'user'; c.abort(); });
     else showStopBtn(false);
+  }
+
+  // text bubble ka typewriter + voice poora hone par hi fn chalao (card text ke baad aaye)
+  function whenTyped(el, fn) {
+    if (!el || el.dataset.typed) { fn(); return; }
+    let done = false;
+    const go = () => { if (done) return; done = true; clearTimeout(t); if (el.isConnected) fn(); };
+    const t = setTimeout(go, 90000);   // safety: voice / typewriter atak jaye to bhi card aa jaye
+    el.addEventListener('ask-typed', go, { once: true });
+  }
+  // card (diagram / quiz / letter) ke neeche chhota 👍/👎 (+ letter me Copy) bar
+  function decorateCard(cardEl, info) {
+    if (!cardEl) return;
+    cardEl.classList.add('card-enter');
+    cardEl.dataset.typed = '1';
+    attachAnswerActions(cardEl, info.plain || '', null, { q: info.q || '', a: info.a || '' });
+    if (!window.__askDetached) requestAnimationFrame(() => { try { chatWindow.scrollTop = Math.max(0, cardEl.offsetTop - chatWindow.offsetTop - 10); } catch (e) {} });
   }
 
   // ---- Har AI jawab ke neeche: Copy / Dobara / 👍 / 👎 (SVG icons) ----
@@ -3170,11 +3182,13 @@ ${userQuery}`;
 
   function attachAnswerActions(botEl, plain, regen, meta) {
     if (!botEl || botEl.querySelector('.msg-act')) return;
-    chatWindow.querySelectorAll('.msg-act-regen').forEach(x => x.remove());   // sirf aakhri jawab par "dobara"
+    if (typeof regen === 'function') chatWindow.querySelectorAll('.msg-act-regen').forEach(x => x.remove());   // sirf aakhri jawab par "dobara"
     const row = document.createElement('div'); row.className = 'msg-act';
     row.setAttribute('role', 'group');
     const mk = (cls, svg, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'msg-act-btn ' + cls; b.title = title; b.setAttribute('aria-label', title); b.innerHTML = svg; return b; };
-    const fbMeta = { q: (meta && meta.q) || '', a: String(plain || '') };
+    const sk = new Set((meta && meta.skip) || []);
+    if (!plain) sk.add('copy');
+    const fbMeta = { q: (meta && meta.q) || '', a: String((meta && meta.a) || plain || '') };
 
     // Copy
     const cp = mk('msg-act-copy', ACT_ICONS.copy, 'Copy');
@@ -3220,7 +3234,7 @@ ${userQuery}`;
       openAskFeedbackSheet(fbMeta, () => { fb = 'down'; paint(); });
     };
 
-    [cp, rg, up, down].forEach(b => b && row.appendChild(b));
+    [!sk.has('copy') && cp, rg, !sk.has('up') && up, !sk.has('down') && down].forEach(b => b && row.appendChild(b));
     const sp = botEl.querySelector('.msg-speaker-btn');
     if (sp) row.appendChild(sp);          // speaker bhi isi bar me (overlap nahi hoga)
     botEl.dataset.act = '1';
@@ -3500,17 +3514,68 @@ ${userQuery}`;
   window.askChatSend = onSend;
 })();
 
-// ---- Scroll-to-latest button: upar scroll karne par "Latest" dikhe ----
+// ---- Smart auto-scroll: user upar scroll kare to typewriter use neeche na kheenche + "Latest" button ----
 (function () {
   const cw = document.getElementById('chatWindow');
   if (!cw || !cw.parentElement) return;
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+  let detached = false, touching = false, tmr = null;
+  const dist = () => cw.scrollHeight - desc.get.call(cw) - cw.clientHeight;
+  // baaki code `chatWindow.scrollTop = scrollHeight` karta rehta hai: detached ho to neeche wali jumps rok do
+  if (desc && desc.get && desc.set) {
+    Object.defineProperty(cw, 'scrollTop', {
+      configurable: true,
+      get() { return desc.get.call(cw); },
+      set(v) { if (detached && v > desc.get.call(cw)) return; desc.set.call(cw, v); }
+    });
+  }
+  Object.defineProperty(window, '__askDetached', { configurable: true, get: () => detached });
+
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'scroll-down-btn'; b.setAttribute('aria-label', 'Latest message par jao');
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M19 12l-7 7-7-7"></path></svg>Latest';
   cw.parentElement.appendChild(b);
-  const update = () => { b.classList.toggle('show', cw.scrollHeight - cw.scrollTop - cw.clientHeight > 180); };
-  cw.addEventListener('scroll', update, { passive: true });
-  new MutationObserver(update).observe(cw, { childList: true, subtree: true });
-  b.addEventListener('click', () => cw.scrollTo({ top: cw.scrollHeight, behavior: 'smooth' }));
+  const update = () => { b.classList.toggle('show', dist() > 120); };
+
+  const hold = (ms) => { touching = true; clearTimeout(tmr); tmr = setTimeout(() => { touching = false; }, ms); };
+  cw.addEventListener('touchstart', () => { touching = true; clearTimeout(tmr); }, { passive: true });
+  cw.addEventListener('touchend', () => hold(700), { passive: true });
+  cw.addEventListener('touchcancel', () => hold(700), { passive: true });
+  cw.addEventListener('wheel', () => hold(300), { passive: true });
+  cw.addEventListener('pointerdown', () => { touching = true; clearTimeout(tmr); }, { passive: true });
+  cw.addEventListener('pointerup', () => hold(500), { passive: true });
+  cw.addEventListener('keydown', () => hold(400));
+  cw.addEventListener('scroll', () => {
+    const d = dist();
+    if (d <= 40) detached = false;          // user neeche pahunch gaya -> auto-scroll wapas
+    else if (touching && d > 60) detached = true;   // user ne khud upar scroll kiya
+    update();
+  }, { passive: true });
+
+  // naya user message -> hamesha neeche
+  new MutationObserver((muts) => {
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n.nodeType === 1 && n.classList && n.classList.contains('user')) { detached = false; desc.set.call(cw, cw.scrollHeight); }
+    }
+    update();
+  }).observe(cw, { childList: true, subtree: true });
+
+  b.addEventListener('click', () => { detached = false; cw.scrollTo({ top: cw.scrollHeight, behavior: 'smooth' }); });
   update();
+})();
+
+// ---- Voice speed (sidebar): Dheemi / Normal / Tez ----
+(function () {
+  const seg = document.getElementById('rateSeg');
+  if (!seg) return;
+  let cur = 0.95;
+  try { const v = parseFloat(localStorage.getItem('roitx_tts_rate')); if (v >= 0.6 && v <= 1.6) cur = v; } catch (e) {}
+  const btns = Array.from(seg.querySelectorAll('button[data-rate]'));
+  const paint = () => btns.forEach(x => { const on = Math.abs(parseFloat(x.dataset.rate) - cur) < 0.01; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  btns.forEach(x => x.addEventListener('click', () => {
+    cur = parseFloat(x.dataset.rate);
+    try { localStorage.setItem('roitx_tts_rate', String(cur)); } catch (e) {}
+    paint();
+  }));
+  paint();
 })();

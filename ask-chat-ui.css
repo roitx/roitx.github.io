@@ -239,7 +239,7 @@ button,[role="button"],a,input,textarea{-webkit-tap-highlight-color:transparent}
   .left{height:72vh;min-height:520px}
 }
 .chatWindow{
-  gap:14px;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.32) transparent;
+  gap:14px;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.32) transparent;
   background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.012)),var(--card,#0b1220);
   border:1px solid var(--rx-line);
 }
@@ -325,3 +325,9 @@ button,[role="button"],a,input,textarea{-webkit-tap-highlight-color:transparent}
   .chatWindow .msg{animation:none}
   .scroll-down-btn{transition:none}
 }
+
+/* Voice speed segmented control */
+.rate-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--rx-line)}
+.rate-seg button{flex:1;height:34px;border:0;border-radius:9px;background:transparent;color:var(--rx-muted);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s,color .15s}
+.rate-seg button.on{background:rgba(34,211,238,.18);color:#e6faff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.45)}
+.rate-seg button:not(.on):hover{color:#e6f2ff}

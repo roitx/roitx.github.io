@@ -53,6 +53,9 @@
       '.ad-opts{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}.ad-opt{padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e6eef6;font:inherit;font-size:14px;text-align:left;cursor:pointer}' +
       '.ad-opt.ok{background:rgba(52,211,153,.22);border-color:#34d399}.ad-opt.bad{background:rgba(248,113,113,.22);border-color:#f87171}.ad-opt:disabled{cursor:default}' +
       '.ad-exp{margin-top:8px;font-size:13.5px;line-height:1.45}.ad-wrong{margin-top:6px;font-size:13px;opacity:.85}' +
+      '.ad-main{flex-wrap:nowrap}.ad-main .aw-btn{flex:1 1 0;min-width:0;padding:9px 6px;white-space:nowrap}.ad-main .ad-morebtn{flex:0 0 auto;padding:9px 12px}' +
+      '.ad-panel{margin-top:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:10px}.ad-panel[hidden]{display:none}' +
+      '.ad-glabel{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8da2b8;margin-bottom:5px;font-weight:700}.ad-grp .aw-row{margin-top:0}' +
       '.ad-more{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.ad-more .ad-chip{flex:0 0 auto;white-space:nowrap}' +
       '.aw-card.aw-full{overflow-y:auto}.aw-card.aw-full .ad-wrap{flex:0 0 auto}.aw-card.aw-full .ad-svg{max-height:60vh}' +
       '.ad-chip.weak{border-color:#fb923c;background:rgba(251,146,60,.14)}.ad-chip.weak b{background:#fb923c}' +
@@ -998,29 +1001,37 @@
     function setFull(f) { full = !!f; card.classList.toggle('aw-full', full); document.documentElement.style.overflow = full ? 'hidden' : ''; }
 
     /* ---------- buttons ---------- */
-    var row = h.el('div', 'aw-row');
+    // Sirf 3 zaroori button + "Aur" (baaki sab chhupe panel me) — screen bhari na lage
+    var row = h.el('div', 'aw-row ad-main');
     row.appendChild(h.btn('aw-btn', 'bulb', 'Samjhao', function () { h.ask('"' + partShort(lib.title) + '" ke saare parts aur unka kaam step by step samjhao, sirf text me.'); }));
     bTest = h.btn('aw-btn ghost', 'help', 'Test mode', function () { if (test) exitTest(); else startTest(); });
     row.appendChild(bTest);
-    bWeak = h.btn('aw-btn ghost', 'flip', 'Kamzor', function () { var w = weakList(); if (!w.length) { toast('Abhi koi kamzor part nahi — pehle Test mode do'); return; } startTest(w); });
-    row.appendChild(bWeak); refreshWeakBtn();
-    row.appendChild(h.btn('aw-btn ghost', 'quiz', 'AI Quiz', function () { h.ask('"' + partShort(lib.title) + '" ke parts par 5 sawal ka quiz banao'); }));
-    card.appendChild(row);
-
-    var rowP = h.el('div', 'aw-row');
-    bTour = h.btn('aw-btn ghost sm', 'next', 'Tour', function () { play('tour'); }); rowP.appendChild(bTour);
-    if (lib.seq) { bSeq = h.btn('aw-btn ghost sm', 'zap', lib.seq.name, function () { play('seq'); }); rowP.appendChild(bSeq); }
+    bTour = h.btn('aw-btn ghost', 'next', 'Tour', function () { play('tour'); }); row.appendChild(bTour);
+    var panel = h.el('div', 'ad-panel'); panel.hidden = true;
+    var bMore = h.btn('aw-btn ghost ad-morebtn', null, 'Aur ▾', function () {
+      var open = panel.hidden; panel.hidden = !open;
+      bMore.setAttribute('aria-expanded', open ? 'true' : 'false');
+      bMore.lastChild.textContent = open ? 'Kam ▴' : 'Aur ▾';
+    });
+    bMore.setAttribute('aria-expanded', 'false'); bMore.setAttribute('aria-label', 'Aur options');
+    row.appendChild(bMore); card.appendChild(row); card.appendChild(panel);
+    function grp(title) { var g = h.el('div', 'ad-grp'); g.appendChild(h.el('div', 'ad-glabel', title)); var r = h.el('div', 'aw-row'); g.appendChild(r); panel.appendChild(g); return r; }
+    var gP = grp('Practice'), gD = grp('Dekho'), gS = grp('Save');
+    bWeak = h.btn('aw-btn ghost sm', 'flip', 'Kamzor', function () { var w = weakList(); if (!w.length) { toast('Abhi koi kamzor part nahi — pehle Test mode do'); return; } startTest(w); });
+    gP.appendChild(bWeak); refreshWeakBtn();
+    gP.appendChild(h.btn('aw-btn ghost sm', 'quiz', 'AI Quiz', function () { h.ask('"' + partShort(lib.title) + '" ke parts par 5 sawal ka quiz banao'); }));
+    if (lib.seq) { bSeq = h.btn('aw-btn ghost sm', 'zap', lib.seq.name, function () { play('seq'); }); gD.appendChild(bSeq); }
     var bTim = h.btn('aw-btn ghost sm', 'zap', 'Timed', function () { timed = !timed; bTim.style.opacity = timed ? '' : '.55'; bTim.lastChild.textContent = timed ? 'Timed ON' : 'Timed'; toast(timed ? 'Test me har sawal ke 15 second' : 'Timer band'); });
-    bTim.style.opacity = '.55'; rowP.appendChild(bTim);
+    bTim.style.opacity = '.55'; gP.appendChild(bTim);
     var bLab = h.btn('aw-btn ghost sm', 'half', 'Labels', function () { labels = !labels; svg.classList.toggle('ad-nolab', !labels); bLab.style.opacity = labels ? '' : '.55'; });
-    rowP.appendChild(bLab); card.appendChild(rowP);
+    gD.appendChild(bLab);
 
-    var row2 = h.el('div', 'aw-row');
+    var row2 = gD;
     row2.appendChild(h.btn('aw-btn ghost sm', 'plus', 'Zoom', function () { zoomBy(1.6); }));
     row2.appendChild(h.btn('aw-btn ghost sm', null, 'Zoom −', function () { zoomBy(1 / 1.6); }));
     row2.appendChild(h.btn('aw-btn ghost sm', 'refresh', 'Reset', function () { resetView(); }));
     row2.appendChild(h.btn('aw-btn ghost sm', 'full', 'Fullscreen', function () { setFull(!full); }));
-    row2.appendChild(h.btn('aw-btn ghost sm', 'down', 'Image', function () {
+    gS.appendChild(h.btn('aw-btn ghost sm', 'down', 'Image', function () {
       var rows = lib.parts.length, LH = 17, top = 30, H2 = top + Ht + 12 + rows * LH + 12;
       var legend = lib.parts.map(function (p, i) { return '<text x="14" y="' + (top + Ht + 22 + i * LH) + '" fill="#e6eef6" font-size="12" font-family="Roboto,Arial,sans-serif"><tspan fill="#22d3ee" font-weight="700">' + p.n + '.</tspan> ' + esc(partShort(p.name)) + '</text>'; }).join('');
       var str = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H2 + '" viewBox="0 0 ' + W + ' ' + H2 + '"><rect width="100%" height="100%" fill="#0b1220"/>' +
@@ -1030,19 +1041,18 @@
     var bN = h.btn('aw-btn ghost sm', 'copy', 'Notes', function () {
       h.copyText(d.title + '\n\n' + lib.parts.map(function (p) { return p.n + '. ' + p.name + ' — ' + p.desc; }).join('\n') + '\n\nYaad rakho:\n' + lib.key.map(function (k) { return '• ' + k; }).join('\n'), bN);
     });
-    row2.appendChild(bN); card.appendChild(row2);
+    gS.appendChild(bN);
 
     /* ---------- aur diagrams ---------- */
     var more = Object.keys(LIB).filter(function (k) { return k !== d.id; });
-    card.appendChild(h.el('div', 'aw-note', 'Aur diagrams (turant khulte hain, ⭐ = test me 100%):'));
-    var mw = h.el('div', 'ad-more');
+    var mwG = h.el('div', 'ad-grp'); mwG.appendChild(h.el('div', 'ad-glabel', 'Aur diagrams  ·  ⭐ = test me 100%'));
+    var mw = h.el('div', 'ad-more'); mwG.appendChild(mw); panel.appendChild(mwG);
     more.forEach(function (k) {
       var star = getBest(k) >= LIB[k].parts.length ? ' ⭐' : '';
       var c = h.el('button', 'ad-chip', partShort(LIB[k].title) + star); c.type = 'button';
       c.onclick = function () { stopPlay(); h.mount({ kind: 'diag', data: { id: k, title: LIB[k].title, focus: 0 }, title: LIB[k].title }); };
       mw.appendChild(c);
     });
-    card.appendChild(mw);
 
     /* ---------- keyboard ---------- */
     card.addEventListener('keydown', function (e) {
