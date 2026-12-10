@@ -832,9 +832,12 @@
       else buildApp(w.data, m, w.title);
     } catch (e) {
       m.innerHTML = '';
-      var c = el('div', 'aw-card'); c.appendChild(line('alert', 'Interface ka format theek nahi aaya.'));
+      var c = el('div', 'aw-card'); c.appendChild(line('alert', 'Ye card nahi ban paya.'));
       var row = el('div', 'aw-row');
       row.appendChild(btn('aw-btn', 'refresh', 'Dobara banao', function () { ask((window.__askLastUserQuery || 'Quiz banao') + ' (dobara, sahi format me)'); }));
+      // Fallback: card na bane to bhi student ko text me jawab mil sake ("sirf text me" -> AI koi block nahi deta)
+      var tq = String(window.__askLastUserQuery || '').replace(/\s*\(dobara, sahi format me\)\s*$/i, '').replace(/"/g, '').trim();
+      if (tq) row.appendChild(btn('aw-btn ghost', 'bulb', 'Text me samjhao', function () { ask('"' + tq + '" ko aasan bhasha me samjhao, sirf text me.'); }));
       c.appendChild(row); m.appendChild(c);
     }
     chat.scrollTop = chat.scrollHeight;
