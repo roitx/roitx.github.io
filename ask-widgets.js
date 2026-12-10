@@ -283,7 +283,7 @@
       '.aw-evform input,.aw-evform select{width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:7px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:inherit;font:inherit}.aw-row2{display:flex;gap:7px}.aw-row2>*{flex:1;min-width:0}' +
       '.aw-sum{font-size:12.5px;opacity:.8;margin:-4px 0 6px}.aw-fb{color:#22d3ee}.aw-calbox{margin-top:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}.aw-calbox input{width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:8px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:inherit;font:inherit}' +
       '.aw-frame{width:100%;height:340px;border:0;border-radius:10px;background:#0b1220;display:block}' +
-      '.aw-card.aw-full{position:fixed;inset:0;z-index:99999;border-radius:0;display:flex;flex-direction:column;background:#0b1220}.aw-card.aw-full .aw-frame{flex:1;height:auto !important;max-height:none}';
+      '.aw-card.aw-full{position:fixed;inset:0;z-index:99999;border-radius:0;display:flex;flex-direction:column;background:#0b1220;margin:0;width:auto;max-width:none;box-sizing:border-box;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}.aw-card.aw-full .aw-frame{flex:1;height:auto !important;max-height:none}';
     document.head.appendChild(st);
   }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -804,7 +804,7 @@
     };
     function toggleFull(on) {
       var f = on == null ? !card.classList.contains('aw-full') : on;
-      card.classList.toggle('aw-full', f);
+      fsPlace(card, f); card.classList.toggle('aw-full', f);
       bF.innerHTML = ''; bF.appendChild(ic(f ? 'x' : 'full', 15));
       if (!f) fr.style.height = '340px';
     }
@@ -818,6 +818,16 @@
   }
 
   /* ----------------------------------------------------------------- mount */
+  // Fullscreen: card ko <body> me le jao (chat ke andar position:fixed kat jata hai), band hone par wapas usi jagah
+  function fsPlace(card, on) {
+    if (on) {
+      if (!card._fsPh && card.parentNode) { var ph = document.createComment('aw-fs'); card.parentNode.insertBefore(ph, card); card._fsPh = ph; document.body.appendChild(card); }
+    } else if (card._fsPh) {
+      var p = card._fsPh; card._fsPh = null;
+      if (p.parentNode) { p.parentNode.insertBefore(card, p); p.remove(); } else card.remove();
+    }
+  }
+
   function mount(w, host) {
     var chat = host || document.getElementById('chatWindow') || document.getElementById('answerHistory'); if (!chat || !w) return null;
     css();
@@ -870,5 +880,5 @@
   function routesToAI(q) { return wantsEvent(q) || planStep(q) || wantsDiagram(q); }
   function wants(q) { q = String(q || ''); return (WANT_OBJ.test(q) && WANT_VERB.test(q)) || wantsEvent(q) || planStep(q) || wantsDiagram(q); }
 
-  window.AskWidgets = { _h: { el: el, btn: btn, head: head, ic: ic, line: line, ask: ask, copyText: copyText, react: react, mount: function (w, host) { return mount(w, host); } }, extract: extract, strip: strip, mount: mount, wants: wants, wantsEvent: wantsEvent, routesToAI: routesToAI, localDiagram: localDiagram, _evalExpr: evalExpr };
+  window.AskWidgets = { _h: { el: el, btn: btn, head: head, ic: ic, line: line, ask: ask, copyText: copyText, react: react, mount: function (w, host) { return mount(w, host); }, fs: fsPlace }, extract: extract, strip: strip, mount: mount, wants: wants, wantsEvent: wantsEvent, routesToAI: routesToAI, localDiagram: localDiagram, _evalExpr: evalExpr };
 })();

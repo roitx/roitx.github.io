@@ -342,3 +342,13 @@ body.cm-lock{overflow:hidden}
 .cm-pick-btn.primary:hover{background:var(--accent-hover)}
 .cm-pick-btn:active{transform:scale(.98)}
 .cm-pick-cancel{height:42px;border:0;background:transparent;color:var(--muted);font:500 14px var(--sans);cursor:pointer}
+
+
+/* ===== ask-chat ke cards (quiz / diagram / plan / letter) + "agla kadam" chips ===== */
+.chat-container > .msg.bot.aw-msg,
+.chat-container > .msg.bot.al-msg{align-self:stretch;width:100%;max-width:100%;box-sizing:border-box;margin:0;flex-shrink:0}
+.sb-chips{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch;margin-top:-10px;flex-shrink:0}
+.sb-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 13px var(--sans);cursor:pointer;transition:border-color .15s,background .15s}
+.sb-chip:hover,.sb-chip:active{border-color:var(--accent);background:var(--accent-soft)}
+.sb-chip .aw-ic{display:inline-flex;color:var(--accent)}
+.sb-note{font:italic 13px var(--sans);color:var(--muted);margin:6px 0}

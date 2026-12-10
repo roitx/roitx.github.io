@@ -57,7 +57,7 @@
       '.ad-panel{margin-top:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:10px}.ad-panel[hidden]{display:none}' +
       '.ad-glabel{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8da2b8;margin-bottom:5px;font-weight:700}.ad-grp .aw-row{margin-top:0}' +
       '.ad-more{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.ad-more .ad-chip{flex:0 0 auto;white-space:nowrap}' +
-      '.aw-card.aw-full{overflow-y:auto}.aw-card.aw-full .ad-wrap{flex:0 0 auto}.aw-card.aw-full .ad-svg{max-height:60vh}' +
+      '.aw-card.aw-full{overflow-y:auto}.aw-card.aw-full .ad-wrap{flex:0 0 auto}.aw-card.aw-full .ad-svg{max-height:60vh}.aw-card.aw-full .ad-map{flex:1 1 auto;max-height:none;overflow:auto}.aw-card.aw-full .ad-map .ad-svg{max-height:none}' +
       '.ad-chip.weak{border-color:#fb923c;background:rgba(251,146,60,.14)}.ad-chip.weak b{background:#fb923c}' +
       '.ad-timer{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin:0 0 8px}.ad-timer i{display:block;height:100%;width:100%;background:#34d399;transition:width .25s linear,background .3s}.ad-timer.low i{background:#f87171}' +
       '.ad-opt.gone{opacity:.25;text-decoration:line-through;pointer-events:none}' +
@@ -145,9 +145,14 @@
     if (!compact) setTimeout(function () { try { wrapEl.scrollLeft = Math.max(0, (m.w - wrapEl.clientWidth) / 2); } catch (e) {} }, 60);
     var row = h.el('div', 'aw-row');
     var bFit = h.btn('aw-btn ghost sm', 'half', 'Zoom / Fit', function () { fit = !fit; applyFit(); });
-    var bFull = h.btn('aw-btn ghost sm', 'full', 'Fullscreen', function () {
-      full = !full; card.classList.toggle('aw-full', full); wrapEl.style.maxHeight = full ? 'none' : '';
-    });
+    function setMapFull(f) {
+      full = !!f; h.fs(card, full); card.classList.toggle('aw-full', full);
+      document.documentElement.style.overflow = full ? 'hidden' : '';
+      wrapEl.style.maxHeight = full ? 'none' : '';
+      if (full) { fit = true; applyFit(); }   // fullscreen me poora map screen me fit
+    }
+    var bFull = h.btn('aw-btn ghost sm', 'full', 'Fullscreen', function () { setMapFull(!full); });
+    var mapClose = h.el('button', 'ad-fsclose', '✕'); mapClose.type = 'button'; mapClose.setAttribute('aria-label', 'Fullscreen band karein'); mapClose.onclick = function () { setMapFull(false); }; card.appendChild(mapClose);
     var bSave = h.btn('aw-btn ghost sm', 'down', 'Image save', function () { savePng(m.svg, m.w, m.h, d.title); });
     row.appendChild(bFit); row.appendChild(bFull); row.appendChild(bSave); card.appendChild(row);
     var row2 = h.el('div', 'aw-row');
@@ -156,7 +161,7 @@
     card.appendChild(row2);
     document.addEventListener('keydown', function esc(e) {
       if (!document.body.contains(card)) return document.removeEventListener('keydown', esc);
-      if (e.key === 'Escape' && full) { full = false; card.classList.remove('aw-full'); wrapEl.style.maxHeight = ''; }
+      if (e.key === 'Escape' && full) setMapFull(false);
     });
   }
 
@@ -1086,7 +1091,7 @@
 
     /* ---------- fullscreen ---------- */
     var fsClose = h.el('button', 'ad-fsclose', '✕'); fsClose.type = 'button'; fsClose.setAttribute('aria-label', 'Fullscreen band karein'); fsClose.onclick = function () { setFull(false); }; card.appendChild(fsClose);
-    function setFull(f) { full = !!f; card.classList.toggle('aw-full', full); document.documentElement.style.overflow = full ? 'hidden' : ''; }
+    function setFull(f) { full = !!f; h.fs(card, full); card.classList.toggle('aw-full', full); document.documentElement.style.overflow = full ? 'hidden' : ''; }
 
     /* ---------- buttons ---------- */
     // Sirf 3 zaroori button + "Aur" (baaki sab chhupe panel me) — screen bhari na lage

@@ -706,6 +706,8 @@
   function cleanAndFormatText(text) {
     if (!text) return "";
 
+    // AI kabhi kabhi table ko ``` ke andar daal deta hai: fence hata do taaki table ban sake
+    text = text.replace(/```[a-z]*\n([\s\S]*?)\n?```/g, (m, inner) => /\|[ \t]*:?-{2,}/.test(inner) ? inner : m);
     // 0. Tables pehle (warna '---' hr ban kar table tod deta hai)
     const tableStash = [];
     text = mdTablesToHtml(text, tableStash);
@@ -2680,8 +2682,8 @@ When you suggest the Doubt Solver for a student's doubt/concept (long solving, s
 - Always add data-prompt on the solver.html link. When the student taps it, the Doubt Solver opens and sends that message automatically.
 
 ### 🔊 VOICE-FRIENDLY OUTPUT RULES (jawab bolkar sunaya jata hai)
-- Math hamesha \\( ... \\) (inline) ya \\[ ... \\] (alag line) me likho. Plain text me x^2 ya raw HTML/markdown tables kabhi mat likho.
-- Sirf upar diye <a> links ke alawa koi HTML tag mat likho. Code blocks aur lambi tables avoid karo.
+- Math hamesha \\( ... \\) (inline) ya \\[ ... \\] (alag line) me likho. Plain text me x^2 ya raw HTML kabhi mat likho. Table sirf tab do jab student table / sarni / chart of values maange: tab ek saaf markdown table likho (pehli row header, doosri row |---|---|, har row | se shuru aur | par khatam, koi code fence lagaye bina, max 6 columns aur 15 rows) aur table ke baad sirf 1 chhoti line.
+- Sirf upar diye <a> links ke alawa koi HTML tag mat likho. Code blocks avoid karo.
 - Kisi bhi page ya file ka link sirf <a href="...">chhota naam</a> format me do. Raw URL (https://...) ya file name (jaise subjects-9.html, notes.pdf, photo.jpg) kabhi seedha text me mat likho.
 - Simple greeting ("Hi", "Hello") ya aasan sawal par sirf 1-2 chhote vakya me jawab do.
 
@@ -2833,6 +2835,7 @@ Kaun sa block: formula wala hisaab -> TOOL; sawal-jawab -> QUIZ; yaad karna -> F
       const _t = new Date(), _k = _t.getFullYear() + '-' + String(_t.getMonth() + 1).padStart(2, '0') + '-' + String(_t.getDate()).padStart(2, '0');
       userQuery += `\n\n[SYSTEM HINT: Student event / deadline / reminder set karna chahta hai -> [[EVENT]] block do. Aaj ki date ${_k} (${_t.toLocaleDateString('en-IN', { weekday: 'long' })}); "kal", "parso", "agle somvar" jaise shabd isi se YYYY-MM-DD me badlo. Agar date bilkul pata nahi, block mat do, sirf date poochho.]`;
     }
+    if (/(\btables?\b|\bsarn[ie]\b|\bsaarni\b|सारणी|\btabular\b)/i.test(memoryLabel || origQuery) && !wantsWidget) userQuery += '\n\n[SYSTEM HINT: Student table / sarni maang raha hai -> ek saaf markdown table do: pehli row header, doosri row |---|---|---|, har row | se shuru aur | par khatam; ``` code fence ya + ke dashes bilkul nahi. Max 6 columns aur 15 rows (zyada ho to sabse zaroori rows). Math / symbols seedhe likho (√3/2, 1/√3, ∞). Table ke baad sirf 1 chhoti line.]';
     if (AL && AL.wants(memoryLabel || origQuery)) userQuery += AL.hint(memoryLabel || origQuery);   // formal / informal letter ke format ke niyam
     if (window.__askCtl) { window.__askCtl._why = 'superseded'; try { window.__askCtl.abort(); } catch (e) {} }   // naya sawal aaya: purani request band
     const ctl = new AbortController(); window.__askCtl = ctl;
