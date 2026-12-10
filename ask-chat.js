@@ -1244,12 +1244,13 @@ HOW TO ADDRESS THE USER (strict):
       `;
 
       // Ab greeting message bhi typewriter animation ke sath render hoga (`isHTML = false` pass kiya gaya hai taki HTML text par typewriter chal sake)
-      addBotMsg(greetingHTML, false); 
+      addBotMsg(greetingHTML, false, false, false, { finishOnPause: true }); 
       setTimeout(showSuggestionChips, 1200);   // greeting ke baad personalised suggestion chips
   }
 
 // ---- UNIFIED BOT MESSAGE: typing + voice ek saath (word-by-word sync) ----
-function addBotMsg(content, isHTML = false, silent = false, instant = false) {   // instant: typewriter nahi, poora text turant (streaming / history restore)
+function addBotMsg(content, isHTML = false, silent = false, instant = false, opts = {}) {   // opts.finishOnPause: pause par voice band + baaki text poora (greeting)
+    // instant: typewriter nahi, poora text turant (streaming / history restore)
   if (!chatWindow) return;
   const d = document.createElement('div');
   d.className = 'msg bot';
@@ -1402,9 +1403,15 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false) {  
   // Green pause: typewriter + voice jahan hai wahin ruk jaye
   function abortTyping() {
     if (completed) return;
+    if (opts && opts.finishOnPause) {   // greeting: awaaz band, baaki text bina bole poora
+      stopCurrentSpeech();
+      complete();
+      return;
+    }
+    // AI jawab: jahan tak likha tha wahin ruk jao
     completed = true; aborted = true;
     stopCurrentSpeech();
-    replayText = vis.slice(0, Math.max(0, revealedChars));   // speaker replay sirf dikhe hue hisse ko bole
+    replayText = vis.slice(0, Math.max(0, revealedChars));
     markTyped();
   }
   if (!instant) {
@@ -3014,22 +3021,22 @@ ${userQuery}`;
   }
 
   // ---- STOP button (jawab aate waqt): wahi send button pause/stop ban jata hai ----
-  const SEND_ICON_HTML = sendBtn ? sendBtn.innerHTML : '';
-  const STOP_ICON_HTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"></rect></svg>';
-  const PAUSE_ICON_HTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"></rect><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"></rect></svg>';
+  function stopIconHtml() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"></rect></svg>'; }
+  function pauseIconHtml() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"></rect><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"></rect></svg>'; }
   function showStopBtn(on, handler, mode) {
     if (!sendBtn) return;
+    if (sendBtn._sendHTML === undefined) sendBtn._sendHTML = sendBtn.dataset.mode ? '' : sendBtn.innerHTML;   // asli send icon pehli baar yaad rakho
     sendBtn.classList.remove('is-stop', 'is-pause');
     if (on) {
       const typingMode = mode === 'typing';
       sendBtn.dataset.mode = 'stop'; sendBtn._stop = handler;
-      sendBtn.innerHTML = typingMode ? PAUSE_ICON_HTML : STOP_ICON_HTML;
+      sendBtn.innerHTML = typingMode ? pauseIconHtml() : stopIconHtml();
       const lbl = typingMode ? 'Typing roko' : 'Jawab roko';
       sendBtn.setAttribute('aria-label', lbl); sendBtn.title = lbl;
       sendBtn.classList.add(typingMode ? 'is-pause' : 'is-stop');
     } else {
       delete sendBtn.dataset.mode; sendBtn._stop = null;
-      sendBtn.innerHTML = SEND_ICON_HTML;
+      sendBtn.innerHTML = sendBtn._sendHTML;
       sendBtn.setAttribute('aria-label', 'Send message'); sendBtn.title = '';
     }
     syncInputButtons();
@@ -3491,4 +3498,19 @@ ${userQuery}`;
     }
   };
   window.askChatSend = onSend;
+})();
+
+// ---- Scroll-to-latest button: upar scroll karne par "Latest" dikhe ----
+(function () {
+  const cw = document.getElementById('chatWindow');
+  if (!cw || !cw.parentElement) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'scroll-down-btn'; b.setAttribute('aria-label', 'Latest message par jao');
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M19 12l-7 7-7-7"></path></svg>Latest';
+  cw.parentElement.appendChild(b);
+  const update = () => { b.classList.toggle('show', cw.scrollHeight - cw.scrollTop - cw.clientHeight > 180); };
+  cw.addEventListener('scroll', update, { passive: true });
+  new MutationObserver(update).observe(cw, { childList: true, subtree: true });
+  b.addEventListener('click', () => cw.scrollTo({ top: cw.scrollHeight, behavior: 'smooth' }));
+  update();
 })();
