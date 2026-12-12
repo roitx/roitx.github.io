@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.8.2.2';
+const CACHE_NAME = 'roitx-study-cache-v3.8.2.4';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:

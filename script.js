@@ -2188,6 +2188,7 @@ function updateUIStreak(streak) {
 
   // Original class name 'pm-top-streak-btn' ko barkarar rakhein taaki design na bigde
   badgeEl.className = "pm-top-streak-btn";
+  if (streak === 1) badgeEl.classList.add('day-one');
 
   if (streak <= 7) {
     badgeEl.classList.add('week-1');
