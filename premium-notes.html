@@ -1045,7 +1045,7 @@
     try {
         let finalReceiptData = "";
         if (attachedReceiptBase64) {
-            finalReceiptData = `<img src="${attachedReceiptBase64}" style="max-width:100%; max-height:350px; border-radius:8px;">`;
+            finalReceiptData = `<img alt="Payment receipt screenshot" src="${attachedReceiptBase64}" style="max-width:100%; max-height:350px; border-radius:8px;">`;
         }
 
         const orderPayload = {

@@ -28,12 +28,12 @@
                 <div class="input-group">
                     <label>Payment QR Code</label>
                     <input type="file" accept="image/*" onchange="previewImg(this, 'qrPreview')">
-                    <img id="qrPreview" class="preview-box">
+                    <img alt="Payment QR code preview" id="qrPreview" class="preview-box">
                 </div>
                 <div class="input-group">
                     <label>Owner Signature (PNG)</label>
                     <input type="file" accept="image/png" onchange="previewImg(this, 'sigPreview')">
-                    <img id="sigPreview" class="preview-box signature">
+                    <img alt="Owner signature preview" id="sigPreview" class="preview-box signature">
                 </div>
             </div>
             <button class="btn btn-primary" onclick="saveSettings()">Save Branding Settings</button>
@@ -50,7 +50,7 @@
                 <input type="number" id="sTotal" placeholder="Total Fees (₹)">
                 <input type="file" id="sPhoto" accept="image/*" onchange="previewImg(this, 'sPreview')">
             </div>
-            <img id="sPreview" class="std-preview-circle">
+            <img alt="Student photo preview" id="sPreview" class="std-preview-circle">
             <button class="btn btn-primary" onclick="registerStudent()">Add Student to Database</button>
         </section>
 
@@ -89,7 +89,7 @@
                         <p><strong>Name:</strong> <span id="rStdName"></span></p>
                         <p><strong>Class:</strong> <span id="rStdClass"></span></p>
                     </div>
-                    <img id="rStdPhoto" class="receipt-std-img">
+                    <img alt="Student photo" id="rStdPhoto" class="receipt-std-img">
                 </div>
                 <hr>
                 <div class="fee-info">
@@ -98,8 +98,8 @@
                 </div>
             </div>
             <div class="receipt-footer">
-                <div class="qr-sec"><img id="rQR"><span>Scan to Pay</span></div>
-                <div class="sig-sec"><img id="rSig"><span>Auth. Sign</span></div>
+                <div class="qr-sec"><img alt="Payment QR code" id="rQR"><span>Scan to Pay</span></div>
+                <div class="sig-sec"><img alt="Authorized signature" id="rSig"><span>Auth. Sign</span></div>
             </div>
             <div class="modal-btns">
                 <button class="btn btn-primary no-print" onclick="window.print()">Print Receipt</button>

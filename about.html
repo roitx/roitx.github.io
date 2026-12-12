@@ -650,7 +650,7 @@ async function handleFeedback(event) {
             alert('❌ Sirf PNG / JPG / WEBP / GIF image allowed hai!');
             return;
         }
-        fullMessage = `<div style="margin-bottom:8px;"><img src="${attachedBase64Image}" style="max-width:200px; max-height:150px; border-radius:8px; border:1px solid #334155;"></div>` + fullMessage;
+        fullMessage = `<div style="margin-bottom:8px;"><img alt="Feedback ke saath bheja gaya screenshot" src="${attachedBase64Image}" style="max-width:200px; max-height:150px; border-radius:8px; border:1px solid #334155;"></div>` + fullMessage;
     }
 
     try {
