@@ -62,7 +62,7 @@ const GLOBAL_FALLBACK_QUOTES = [
   "Work Hard in Silence Let Success Make Noise",
   "Believe You Can And You Are Halfway There",
   "Push Yourself Because No One Else Is Going To Do It For You",
-  "Power ∝ Work • PM Roitx Study Hub",
+  "Smart Study • PM Roitx Study Hub",
   "Your Only Limit Is You • Stay Focused"
 ];
 
