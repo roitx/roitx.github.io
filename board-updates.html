@@ -180,6 +180,13 @@
   @media (prefers-reduced-motion:reduce){.bu-dot,.bu-skel,.bu-card{animation:none}.bu-toast{transition:none}}
   @media (max-width:340px){.bu-fbtn span{display:none}.bu-act{width:34px}.bu-open{font-size:12px}}
 </style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PM Roitx">
+<meta property="og:title" content="BSEB & CBSE Latest Updates – PM Roitx">
+<meta property="og:description" content="BSEB aur CBSE ke date sheet, admit card, result aur syllabus updates ek jagah. Official links ke saath, PM Roitx Study Hub.">
+<meta property="og:url" content="https://roitx.dpdns.org/board-updates.html">
+<meta property="og:image" content="https://roitx.dpdns.org/board.png">
+<meta name="twitter:card" content="summary">
 </head>
 
 <body>
@@ -203,6 +210,21 @@
   </header>
 
   <main class="bu-wrap">
+    <section id="examCd" aria-label="Board exam countdown" style="margin:12px 0 16px;padding:14px;border:1px solid var(--bu-line);border-radius:16px;background:var(--bu-surface)">
+      <strong>Board Exam 2027 Countdown</strong>
+      <div id="examCdList" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0"></div>
+      <a href="pyq-list.html" style="display:block;text-align:center;padding:10px;border-radius:12px;background:#2563eb;color:#fff;font-weight:700;text-decoration:none">PYQ practice karo</a>
+      <small style="display:block;margin-top:8px;color:var(--bu-muted)">Theory exam ki pehli tareekh. Apne subject ki date official date sheet me dekho.</small>
+    </section>
+    <script>
+    (function(){
+      var now=new Date(), today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+      document.getElementById('examCdList').innerHTML=[['BSEB 12th',1,'1 Feb'],['CBSE 10-12',16,'16 Feb'],['BSEB 10th',17,'17 Feb']].map(function(e){
+        var d=Math.round((Date.UTC(2027,1,e[1])-today)/864e5);
+        return '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+(d>0?d:d===0?'Aaj':'✓')+'</div><div style="font-size:12px">'+(d>0?'din baaki':d===0?'exam':'shuru ho chuka')+'</div><div style="font-size:12px;color:var(--bu-muted)">'+e[0]+' · '+e[2]+'</div></div>';
+      }).join('');
+    })();
+    </script>
     <div class="bu-next" id="buNext" hidden></div>
     <div class="bu-demo" id="buDemo" hidden>Abhi koi asli update nahi aaya, isliye ye <b>demo</b> cards hain. Pehli asli update aate hi ye hat jaayenge.</div>
 
