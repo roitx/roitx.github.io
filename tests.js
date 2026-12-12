@@ -1234,7 +1234,7 @@ async function loadLeaderboardData() {
         test_id,
         created_at,
         tests!inner ( title, subject, class_level ),
-        profiles!inner ( id, full_name, pincode, avatar_url, city, current_streak )
+        profiles:public_profiles!inner ( id, full_name, pincode, avatar_url, city, current_streak )
     `)
     .eq('profiles.pincode', currentPincode)
     .order('score', { ascending: false });
