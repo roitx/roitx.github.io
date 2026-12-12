@@ -162,12 +162,9 @@ async function autoSubscribeUserAfterAuth(user) {
 
     if (subscription) {
       await window.supabaseClient
-        .from('push_subscriptions')
-        .upsert({
-          user_id: user.id,
-          subscription: JSON.parse(JSON.stringify(subscription)),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'subscription' });
+        .rpc('save_push_subscription', {
+          sub: JSON.parse(JSON.stringify(subscription))
+        });
       
       console.log("Push subscription linked with user_id:", user.id);
     }

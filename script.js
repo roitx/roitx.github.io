@@ -1959,12 +1959,9 @@ async function subscribeUserToPushSilently() {
 
       // Database ki push_subscriptions table me token save karna
       await window.supabaseClient
-        .from('push_subscriptions')
-        .upsert({
-          user_id: userId,
-          subscription: JSON.parse(JSON.stringify(subscription)),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'subscription' });
+        .rpc('save_push_subscription', {
+          sub: JSON.parse(JSON.stringify(subscription))
+        });
     }
   } catch (err) {
     console.warn('Push silent subscription error:', err);
