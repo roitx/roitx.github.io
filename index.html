@@ -571,22 +571,38 @@ html body .topbar-actions .switch .theme-icon{line-height:30px!important;font-si
 /* menu button */
 html body #menuBtn{width:40px!important;height:40px!important;padding:0!important;margin:0;display:block!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #menuBtn>span{display:none!important}
-#menuBtn svg{width:40px;height:40px;display:block;overflow:visible;transition:transform .15s}
+:is(#menuBtn,#menuFx button) svg{width:40px;height:40px;display:block;overflow:visible;transition:transform .15s}
 #menuBtn:active svg{transform:scale(.88)}
-#menuBtn .ring{fill:transparent;stroke:#6366f1;stroke-width:2.2;stroke-dasharray:114;transform-origin:20px 20px;transform:rotate(-90deg);animation:mRing .9s ease 1.6s both;transition:fill .3s,transform .5s}
-#menuBtn .d,#menuBtn .l{fill:#6366f1;transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.5,1.6,.4,1),opacity .2s,fill .3s}
-#menuBtn .l{animation:mLine .45s ease 2.3s backwards}
-#menuBtn .d{animation:mDot .6s cubic-bezier(.5,1.6,.4,1) 2s backwards}
-#menuBtn .d1{--x:1px;--y:6px}#menuBtn .d2{--x:8px;--y:0px}#menuBtn .d3{--x:15px;--y:-6px}
-#menuBtn.is-open .ring{fill:#6366f1;transform:rotate(270deg)}
-#menuBtn.is-open .d,#menuBtn.is-open .l2{opacity:0;transform:scale(0)}
-#menuBtn.is-open .l{fill:#fff}
-#menuBtn.is-open .l1{transform:translate(-3px,6px) rotate(45deg) scaleX(1.3)}
-#menuBtn.is-open .l3{transform:translate(-3px,-6px) rotate(-45deg) scaleX(1.3)}
+:is(#menuBtn,#menuFx button) .ring{fill:transparent;stroke:url(#mg);stroke-width:2.2;stroke-dasharray:114;transform-origin:20px 20px;transform:rotate(-90deg);animation:mRing .9s ease 1.6s both;transition:fill .3s,transform .5s}
+:is(#menuBtn,#menuFx button) .d,:is(#menuBtn,#menuFx button) .l{fill:url(#mg);transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.5,1.6,.4,1),opacity .2s,fill .3s}
+:is(#menuBtn,#menuFx button) .l{animation:mLine .45s ease 2.3s backwards}
+:is(#menuBtn,#menuFx button) .d{animation:mDot .6s cubic-bezier(.5,1.6,.4,1) 2s backwards}
+:is(#menuBtn,#menuFx button) .d1{--x:1px;--y:6px}:is(#menuBtn,#menuFx button) .d2{--x:8px;--y:0px}:is(#menuBtn,#menuFx button) .d3{--x:15px;--y:-6px}
+:is(#menuBtn,#menuFx button).is-open .ring{fill:url(#mg);transform:rotate(270deg)}
+:is(#menuBtn,#menuFx button).is-open .d,:is(#menuBtn,#menuFx button).is-open .l2{opacity:0;transform:scale(0)}
+:is(#menuBtn,#menuFx button).is-open .l{fill:#fff}
+:is(#menuBtn,#menuFx button).is-open .l1{transform:translate(-3px,6px) rotate(45deg) scaleX(1.3)}
+:is(#menuBtn,#menuFx button).is-open .l3{transform:translate(-3px,-6px) rotate(-45deg) scaleX(1.3)}
 @keyframes mRing{from{stroke-dashoffset:114}to{stroke-dashoffset:0}}
 @keyframes mDot{from{transform:translate(var(--x),var(--y))}}
 @keyframes mLine{from{opacity:0;transform:translateX(-4px) scaleX(0)}}
 @media (prefers-reduced-motion:reduce){#menuBtn *{animation:none!important;transition:none!important}}
+/* right side animation while menu is open */
+#menuFx{position:fixed;top:0;bottom:0;left:270px;width:calc(100vw - 270px);max-width:120px;z-index:3001;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top,0px) + 20px);pointer-events:none;visibility:hidden}
+#menuFx.on{visibility:visible}
+#menuFx button{width:40px;height:40px;flex:none;padding:0;border:0;border-radius:50%;background:#fff;pointer-events:auto;cursor:pointer;transform-origin:0 0;box-shadow:0 0 0 rgba(79,70,229,0)}
+#menuFx.move button{transition:transform .6s cubic-bezier(.65,0,.25,1),box-shadow .6s}
+#menuFx.go button{box-shadow:0 8px 20px rgba(79,70,229,.55)}
+#menuFx svg{width:40px;height:40px;display:block}
+#menuFx svg *{animation:none!important}
+#menuFx i{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);width:40px;height:40px;box-sizing:border-box;border-radius:50%;border:2px solid #a5b4fc;opacity:0}
+#menuFx.go i{animation:fxWave 2s ease-out .6s infinite}
+#menuFx.go i+i{animation-delay:1.6s}
+#menuFx p{margin:24px 0 0;writing-mode:vertical-rl;font:800 16px/1.2 system-ui,sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 2px 10px rgba(30,27,75,.8);white-space:nowrap;opacity:0;transition:opacity .2s}
+#menuFx.go p{opacity:1;animation:fxText 1s ease .45s both}
+@keyframes fxWave{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
+@keyframes fxText{from{clip-path:inset(0 0 100% 0);transform:translateY(-12px)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){#menuFx *{animation:none!important;transition:none!important}}
 .pm-logs{display:none;width:24px;height:24px}
 .pm-top-streak-btn.day-one .pm-logs{display:block}
 .pm-top-streak-btn.day-one .fire-normal,.pm-top-streak-btn.day-one .fire-flipped{display:none!important}
@@ -624,7 +640,7 @@ html body #menuBtn{width:40px!important;height:40px!important;padding:0!importan
 <header class="topbar">
   <div class="brand">
     <div class="menu-icon" id="menuBtn" role="button" tabindex="0" aria-label="Menu" aria-controls="sideMenu" aria-expanded="false">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ring" cx="20" cy="20" r="18"/>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="36" y2="36"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><circle class="ring" cx="20" cy="20" r="18"/>
       <circle class="d d1" cx="12.5" cy="14" r="1.8"/><circle class="d d2" cx="12.5" cy="20" r="1.8"/><circle class="d d3" cx="12.5" cy="26" r="1.8"/>
       <rect class="l l1" x="17" y="12.7" width="12" height="2.6" rx="1.3"/><rect class="l l2" x="17" y="18.7" width="9" height="2.6" rx="1.3"/><rect class="l l3" x="17" y="24.7" width="12" height="2.6" rx="1.3"/></svg>
     </div>
@@ -2412,7 +2428,25 @@ document.addEventListener("DOMContentLoaded", () => {
 (function(){
   var b=document.getElementById('menuBtn'),m=document.getElementById('sideMenu');
   if(!b||!m)return;
-  new MutationObserver(function(){var o=m.classList.contains('open');b.classList.toggle('is-open',o);b.setAttribute('aria-expanded',o);}).observe(m,{attributes:true,attributeFilter:['class']});
+  var fx=document.createElement('div'),timer;fx.id='menuFx';
+  fx.innerHTML='<i></i><i></i><button type="button" aria-label="Menu band karo"></button><p aria-hidden="true">Smart padho, aage badho</p>';
+  var x=fx.querySelector('button'),icon=b.querySelector('svg').cloneNode(true);
+  icon.querySelector('defs').remove();x.appendChild(icon);document.body.appendChild(fx);
+  x.addEventListener('click',function(){m.classList.remove('open');var v=document.getElementById('overlay');if(v)v.classList.remove('show');});
+  function home(){var r=b.getBoundingClientRect();return 'translate('+(r.left-fx.offsetLeft-x.offsetLeft)+'px,'+(r.top-x.offsetTop)+'px)';}
+  var was=false;
+  new MutationObserver(function(){
+    var o=m.classList.contains('open');if(o===was)return;was=o;clearTimeout(timer);
+    b.setAttribute('aria-expanded',o);
+    if(o){
+      if(!fx.classList.contains('on')){fx.classList.remove('move');x.style.transform=home();}
+      fx.classList.add('on');b.style.visibility='hidden';x.getBoundingClientRect();
+      fx.classList.add('move','go');x.classList.add('is-open');x.style.transform='none';
+    }else{
+      fx.classList.remove('go');x.classList.remove('is-open');x.style.transform=home();
+      timer=setTimeout(function(){fx.classList.remove('on','move');b.style.visibility='';},600);
+    }
+  }).observe(m,{attributes:true,attributeFilter:['class']});
   b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}});
 })();
 </script>
