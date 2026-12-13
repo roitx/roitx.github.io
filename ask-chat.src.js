@@ -1016,7 +1016,9 @@ function unlockAudioEngine() {
     const n = classNumber(), ex = examKind();
     const mo = new Date().getMonth() + 1;   // 1-12
     if (n === 10 || n === 12) {
-      if (mo === 12) return 'Board exams me lagbhag 2-3 mahine bache hain: revision + PYQ + sample paper ka best time';
+      if (mo === 12) { const d = new Date(), day = /cbse/i.test(String(ex)) ? 16 : (n === 12 ? 1 : 17);
+        const left = Math.round((Date.UTC(d.getFullYear() + 1, 1, day) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+        return `Board exam me lagbhag ${left} din bache hain: revision + PYQ + sample paper ka best time`; }
       if (mo === 1)  return 'Pre-board / final revision phase: PYQ aur time-bound practice par focus';
       if (mo === 2 || mo === 3) return 'Board exams ka samay: sirf revision, important formulas aur light practice, tension nahi';
       if (mo >= 4 && mo <= 6)   return 'Exams ke baad ka samay: results aur agle step (stream / entrance) ki planning';
@@ -2947,7 +2949,8 @@ ${userQuery}`;
       if (live) { live.drop(); live = null; }   // neeche final (poora formatted) jawab isi jagah aayega
 
       if (!answerText && data && data.error) {
-        addBotMsg(`⚠️ Error: ${typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error))}`);
+        addBotMsg(data.error === 'forbidden_origin' ? '⚠️ AI sirf asli website par chalta hai, is address par nahi.' : '⚠️ AI se jawab nahi aa paya. Thodi der me dobara try karo.');
+        console.warn('ai error', data.error);
         return;
       }
 

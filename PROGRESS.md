@@ -6,7 +6,16 @@
 - Database: role protection, write rules, notification permission, public_profiles view
   (view ki "Security Definer" warning jaan-boojh kar hai)
 - Is update me: push subscription ab save_push_subscription function se save hoti hai
-- Cache version: 3.8.2.8
+- Cache version: 3.8.3.5
+- tools me SVG icons; naye: stopwatch, unit converter, aaj kya padhu, aankh aaram
+- chat ke suggestions command sheet me alag hisse me
+- ask-chat tools ka naya UI: icon grid, neeche se khulne wali sheet, progress bar, timer ring
+- ask-chat: saare study tools command button wali sheet me; naye: focus timer, percentage, exam countdown, chat download
+- ask-chat: aaj ke kaam, jawab aur quiz score share, saved me search, bada text
+- ask-chat: 5 sawaal, mera progress, jawab ke baad follow-up buttons, alag icons
+- bug fix: exam countdown, AI error message, saved jawab har account ka alag
+- ask-tutor: upar wali bar hatayi; star sirf AI jawab ki action row me; revise aur saved ab suggestions me
+- ask-chat: naya ask-tutor.js (test results se revise button, ⭐ save jawab, device par). Real login/AI se test baaki
 - menu button final: do lines (style A)
 - menu button ab simple teen lines; refbook.html par books.png
 - 5 pages ke title/share (og) tags theek, board-updates sitemap me
