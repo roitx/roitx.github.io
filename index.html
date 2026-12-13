@@ -568,6 +568,25 @@ html body #notifBtn{display:flex;align-items:center;justify-content:center}
 html body #notifBtn,html body .topbar-actions .switch .slider{background:rgba(99,102,241,.12)!important;border:1px solid rgba(99,102,241,.35)!important;box-shadow:none!important;box-sizing:border-box}
 html body #notifBtn svg{width:16px;height:16px}
 html body .topbar-actions .switch .theme-icon{line-height:30px!important;font-size:15px!important}
+/* menu button */
+html body #menuBtn{width:40px!important;height:40px!important;padding:0!important;margin:0;display:block!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#menuBtn>span{display:none!important}
+#menuBtn svg{width:40px;height:40px;display:block;overflow:visible;transition:transform .15s}
+#menuBtn:active svg{transform:scale(.88)}
+#menuBtn .ring{fill:transparent;stroke:#6366f1;stroke-width:2.2;stroke-dasharray:114;transform-origin:20px 20px;transform:rotate(-90deg);animation:mRing .9s ease 1.6s both;transition:fill .3s,transform .5s}
+#menuBtn .d,#menuBtn .l{fill:#6366f1;transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.5,1.6,.4,1),opacity .2s,fill .3s}
+#menuBtn .l{animation:mLine .45s ease 2.3s backwards}
+#menuBtn .d{animation:mDot .6s cubic-bezier(.5,1.6,.4,1) 2s backwards}
+#menuBtn .d1{--x:1px;--y:6px}#menuBtn .d2{--x:8px;--y:0px}#menuBtn .d3{--x:15px;--y:-6px}
+#menuBtn.is-open .ring{fill:#6366f1;transform:rotate(270deg)}
+#menuBtn.is-open .d,#menuBtn.is-open .l2{opacity:0;transform:scale(0)}
+#menuBtn.is-open .l{fill:#fff}
+#menuBtn.is-open .l1{transform:translate(-3px,6px) rotate(45deg) scaleX(1.3)}
+#menuBtn.is-open .l3{transform:translate(-3px,-6px) rotate(-45deg) scaleX(1.3)}
+@keyframes mRing{from{stroke-dashoffset:114}to{stroke-dashoffset:0}}
+@keyframes mDot{from{transform:translate(var(--x),var(--y))}}
+@keyframes mLine{from{opacity:0;transform:translateX(-4px) scaleX(0)}}
+@media (prefers-reduced-motion:reduce){#menuBtn *{animation:none!important;transition:none!important}}
 .pm-logs{display:none;width:24px;height:24px}
 .pm-top-streak-btn.day-one .pm-logs{display:block}
 .pm-top-streak-btn.day-one .fire-normal,.pm-top-streak-btn.day-one .fire-flipped{display:none!important}
@@ -604,10 +623,10 @@ html body .topbar-actions .switch .theme-icon{line-height:30px!important;font-si
 
 <header class="topbar">
   <div class="brand">
-    <div class="menu-icon" id="menuBtn">
-      <span></span>
-      <span></span>
-      <span></span>
+    <div class="menu-icon" id="menuBtn" role="button" tabindex="0" aria-label="Menu" aria-controls="sideMenu" aria-expanded="false">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ring" cx="20" cy="20" r="18"/>
+      <circle class="d d1" cx="12.5" cy="14" r="1.8"/><circle class="d d2" cx="12.5" cy="20" r="1.8"/><circle class="d d3" cx="12.5" cy="26" r="1.8"/>
+      <rect class="l l1" x="17" y="12.7" width="12" height="2.6" rx="1.3"/><rect class="l l2" x="17" y="18.7" width="9" height="2.6" rx="1.3"/><rect class="l l3" x="17" y="24.7" width="12" height="2.6" rx="1.3"/></svg>
     </div>
     <img src="1profile.webp" alt="PM Roitx Logo" class="logo" decoding="async" />
     <div>
@@ -2387,6 +2406,14 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
   } catch (e) {}
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('menuBtn'),m=document.getElementById('sideMenu');
+  if(!b||!m)return;
+  new MutationObserver(function(){var o=m.classList.contains('open');b.classList.toggle('is-open',o);b.setAttribute('aria-expanded',o);}).observe(m,{attributes:true,attributeFilter:['class']});
+  b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}});
 })();
 </script>
 </body>
