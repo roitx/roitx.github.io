@@ -144,7 +144,6 @@
       s.onclick = (e) => { e.stopPropagation(); share(body.innerText.trim()); };
       b.after(s);
     });
-    followUps();
     moveSuggestions();
   }
 
@@ -155,24 +154,6 @@
     input.value = text;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     send.click();
-  }
-
-  // aakhri AI jawab ke neeche agle kadam
-  function followUps() {
-    const acts = win.querySelectorAll('.msg-act');
-    const last = acts.length && acts[acts.length - 1].closest('.msg');
-    if (!last || last.querySelector('.tt-next')) return;
-    win.querySelectorAll('.tt-next').forEach((n) => n.remove());
-    const body = last.querySelector('.msg-content-body');
-    if (!body) return;
-    const wrap = el('div', '', 'suggest-chips tt-next');
-    [['Aur aasaan', 'Ise aur aasaan bhasha me samjhao'], ['Example do', 'Iska ek real life example do'], ['3 sawaal poochho', 'Is par 3 MCQ poochho']].forEach(([label, q]) => {
-      const b = el('button', label, 'suggest-chip');
-      b.type = 'button';
-      b.onclick = () => ask(`${q}: ${body.innerText.trim().slice(0, 600)}`);
-      wrap.appendChild(b);
-    });
-    last.appendChild(wrap);
   }
 
   const bar = (pct) => { const w = el('div', '', 'tt-bar'), f = el('b'); f.style.width = `${Math.max(0, Math.min(100, pct || 0))}%`; w.append(f); return w; };

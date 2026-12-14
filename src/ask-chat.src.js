@@ -140,6 +140,32 @@
     window.speechSynthesis.onvoiceschanged = loadSystemVoices;
   }
 
+  // ---- Awaaz ka type (Female / Male / Auto) ----
+  // Browser voice ka gender nahi batata (Android par to naam me bhi nahi hota). Isliye: naam se andaza lagate hain
+  // (Female/Male/Heera/Ravi...), aur jab andaza na lage ya galat gender ki voice ho to pitch badal dete hain.
+  const VOICE_F_RE = /\bfemale\b|\bwoman\b|\bgirl\b|\b(zira|heera|hazel|susan|linda|catherine|jenny|aria|natasha|neerja|swara|kalpana|veena|samantha|karen|moira|tessa|fiona|libby|sonia|clara|emma|ava|michelle|salli|joanna|kendra|kimberly|ivy|amy|nicole|olivia|serena|kate|martha|victoria|shruti|lekha|priya)\b/i;
+  const VOICE_M_RE = /\bmale\b|\bman\b|\bboy\b|\b(ravi|hemant|george|david|mark|james|ryan|guy|prabhat|madhur|rishi|daniel|alex|fred|thomas|oliver|william|liam|matthew|joey|justin|kevin|brian|russell|arthur|aaron)\b/i;
+  function voiceGuess(v) {            // 'f' | 'm' | '' (pata nahi)
+    const n = String((v && v.name) || '');
+    if (VOICE_F_RE.test(n)) return 'f';
+    if (VOICE_M_RE.test(n)) return 'm';
+    return '';
+  }
+  function getVoiceGender() {         // 'female' | 'male' | 'auto'
+    try { const g = localStorage.getItem('roitx_voice_gender'); if (g === 'female' || g === 'male') return g; } catch (e) {}
+    return 'auto';
+  }
+  function wantedGender() { const g = getVoiceGender(); return g === 'female' ? 'f' : g === 'male' ? 'm' : ''; }
+  // Chuni hui voice agar wanted gender se mel na khaye to pitch se gender banao (naam se pata na chale to female maanta hai:
+  // Google/Android ki default voices aksar female hoti hain)
+  function voicePitch(voice) {
+    const want = wantedGender();
+    if (!want) return 1.0;
+    const have = voiceGuess(voice) || 'f';
+    if (have === want) return 1.0;
+    return want === 'm' ? 0.72 : 1.25;
+  }
+
   // Sabse realistic (Natural / Neural / Google) voice chunna
   function pickBestVoice(langCode) {
     if (!cachedVoices.length) loadSystemVoices();
@@ -149,6 +175,7 @@
     let saved = '';
     try { saved = localStorage.getItem('roitx_voice_name') || ''; } catch (e) {}
     if (saved) { const sv = cachedVoices.find(v => v.name === saved); if (sv) return sv; }
+    const want = wantedGender();
     const rank = v => {
       const n = (v.name + ' ' + (v.voiceURI || '')).toLowerCase();
       let s = 0;
@@ -161,6 +188,10 @@
       if (n.includes('google')) s += 30;
       if (norm(v.lang) === norm(langCode)) s += 20;
       if (/swara|neerja|heera|kalpana|female/.test(n)) s += 5;
+      if (want) {                                       // chuna hua gender sabse upar
+        const g = voiceGuess(v);
+        if (g === want) s += 300; else if (g) s -= 300;
+      }
       return s;
     };
     list.sort((a, b) => rank(b) - rank(a));
@@ -194,7 +225,7 @@
       gestureHandled = true;
       const p = pendingSpeech;
       pendingSpeech = null;
-      if (p && isSpeechEnabledGlobally) speakSynced(p.text, { btn: p.btn, webspeech: true });
+      if (p && isSpeechEnabledGlobally) speakSynced(p.text, { btn: p.btn });
     }, { capture: true, passive: true });
   });
 
@@ -219,7 +250,6 @@
    */
   function speakSynced(visText, opts) {
     opts = opts || {};
-    let revealedNV = -1;
     const reveal = opts.onReveal || function () {};
     const userDone = opts.onDone || function () {};
     const userFail = opts.onFail || function () {};
@@ -278,18 +308,6 @@
     });
     startW[words.length] = acc;
 
-    // ---- NATURAL VOICE (js/ask-voice.js): pehle Edge neural awaaz, fail ho to neeche wali browser (Web Speech) awaaz.
-    // opts.webspeech = true  => seedha browser wali (greeting ke liye)
-    if (!opts.webspeech && userGestureSeen && window.RoitxVoice && window.RoitxVoice.ok()) {
-      const rv = window.RoitxVoice.speak({
-        words: words, weights: startW, btn: btn,
-        reveal: function (i) { if (i > revealedNV) { revealedNV = i; reveal(words[i].vEnd); } },
-        done: function () { if (activeSession === rv) activeSession = null; onDone(); },
-        fail: function () { if (activeSession === rv) activeSession = null; speakSynced(visText, Object.assign({}, opts, { webspeech: true })); }
-      });
-      if (rv) { activeSession = rv; return; }
-    }
-
     const hasDevanagari = /[\u0900-\u097F]/.test(visText);
     const lang = (hasDevanagari || selectedLanguage === 'hi') ? 'hi-IN' : 'en-IN';
     const RATE = (function () { try { const v = parseFloat(localStorage.getItem('roitx_tts_rate')); if (v >= 0.6 && v <= 1.6) return v; } catch (e) {} return 0.95; })(); // default thodi dheemi = zyada saaf; sidebar se badal sakte ho
@@ -335,7 +353,8 @@
 
       const voice = pickBestVoice(lang);
       try { if (window.aiFaceSetVoice && voice) window.aiFaceSetVoice(voice); } catch (e) {}   // jo awaaz sach me bolegi, chehra wahi
-      const cpsKey = 'roitx_tts_cps_' + (voice ? voice.name : 'default') + '_' + RATE;
+      const vPitch = voicePitch(voice);
+      const cpsKey = 'roitx_tts_cps_' + (voice ? voice.name : 'default') + '_' + RATE + '_' + vPitch;
       let cps = parseFloat(localStorage.getItem(cpsKey)) || 15;
 
       function playChunk(ci) {
@@ -343,7 +362,7 @@
         const ch = chunks[ci];
         const u = new SpeechSynthesisUtterance(ch.text);
         u.rate = RATE;
-        u.pitch = 1.0;
+        u.pitch = vPitch;
         u.lang = lang;
         if (voice) { u.voice = voice; u.lang = voice.lang; }
 
@@ -433,22 +452,75 @@
   }
 
   // ---- VOICE PICKER: chat me "voice" likho ya Quick Commands > Voice ----
+  const VP_SAMPLE = 'Namaste! Yeh meri awaaz hai. Kya yeh aapko saaf sunai de rahi hai?';
+  function voiceSaved() { try { return localStorage.getItem('roitx_voice_name') || ''; } catch (e) { return ''; } }
+
   function showVoicePicker() {
     loadSystemVoices();
-    const list = cachedVoices.filter(v => /^(hi|en)/i.test(v.lang || ''));
+    const list = cachedVoices.filter(v => /^(hi|en)/i.test(v.lang || ''))
+      .sort((a, b) => String(a.lang).localeCompare(String(b.lang)) || String(a.name).localeCompare(String(b.name)));
     window.__askVoiceList = list;
     if (!list.length) {
       addBotMsg('Is device/browser me koi voice nahi mili. Chrome ya Edge me try karein.', false, true);
       return;
     }
-    const saved = (function () { try { return localStorage.getItem('roitx_voice_name') || ''; } catch (e) { return ''; } })();
-    const btnCss = 'display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.35);background:rgba(255,255,255,.05);color:#e6eef6;font-size:12px;cursor:pointer;';
-    const rows = list.slice(0, 16).map((v, i) =>
-      '<button style="' + btnCss + (v.name === saved ? 'border-color:#22c55e;' : '') + '" onclick="setAskChatVoice(' + i + ')">' +
-      (v.name === saved ? '✅ ' : '🔊 ') + escapeHtml(v.name) + ' <span style="opacity:.6">(' + escapeHtml(v.lang) + (v.localService === false ? ', HD' : '') + ')</span></button>'
-    ).join('');
-    addBotMsg('<div><b>🎙️ Awaaz chunein</b> (HD/Natural voices zyada saaf hoti hain)' + rows +
-      '<button style="' + btnCss + '" onclick="setAskChatVoice(\'auto\')">♻️ Auto (best voice khud chune)</button></div>', true, true);
+    const rows = list.slice(0, 40).map((v, i) => {
+      const g = voiceGuess(v);
+      const tag = (g === 'f' ? '👩 ' : g === 'm' ? '👨 ' : '');
+      return '<button type="button" class="vp-row" data-vi="' + i + '" onclick="setAskChatVoice(' + i + ')">' +
+        '<span class="vp-tick"></span>' +
+        '<span class="vp-name">' + tag + escapeHtml(v.name) + '</span>' +
+        '<span class="vp-meta">' + escapeHtml(String(v.lang).replace('_', '-')) + (v.localService === false ? ' · HD' : '') + '</span>' +
+        '<span class="vp-play" aria-hidden="true">▶</span></button>';
+    }).join('');
+    addBotMsg(
+      '<div class="vp">' +
+        '<div class="vp-title">🎙️ Awaaz chunein</div>' +
+        '<div class="vp-label">Awaaz ka type</div>' +
+        '<div class="vp-seg" role="group" aria-label="Awaaz ka type">' +
+          '<button type="button" class="vp-g" data-g="auto" onclick="setAskChatGender(\'auto\')">♻️ Auto</button>' +
+          '<button type="button" class="vp-g" data-g="female" onclick="setAskChatGender(\'female\')">👩 Female</button>' +
+          '<button type="button" class="vp-g" data-g="male" onclick="setAskChatGender(\'male\')">👨 Male</button>' +
+        '</div>' +
+        '<div class="vp-hint" data-vp-hint></div>' +
+        '<div class="vp-label">Voice chunein <span>(tap karte hi suno)</span></div>' +
+        '<div class="vp-list">' + rows + '</div>' +
+        '<button type="button" class="vp-auto" data-vi="auto" onclick="setAskChatVoice(\'auto\')">♻️ Auto — best voice khud chune</button>' +
+        '<button type="button" class="vp-test" onclick="testAskChatVoice()">🔊 Abhi ki awaaz sunao</button>' +
+      '</div>', true, true);
+    refreshVoiceCards();
+  }
+
+  // Khuli hui saari picker cards me selection (✔, active gender) ek saath update
+  function refreshVoiceCards() {
+    const g = getVoiceGender(), saved = voiceSaved();
+    document.querySelectorAll('.vp').forEach(card => {
+      card.querySelectorAll('.vp-g').forEach(b => b.classList.toggle('on', b.dataset.g === g));
+      card.querySelectorAll('.vp-row').forEach(b => {
+        const v = (window.__askVoiceList || [])[+b.dataset.vi];
+        const on = !!v && v.name === saved;
+        b.classList.toggle('on', on);
+        b.querySelector('.vp-tick').textContent = on ? '✔' : '';
+      });
+      const auto = card.querySelector('.vp-auto');
+      if (auto) auto.classList.toggle('on', !saved);
+      const hint = card.querySelector('[data-vp-hint]');
+      if (hint) {
+        const v = pickBestVoice(selectedLanguage === 'hi' ? 'hi-IN' : 'en-IN');
+        hint.textContent = g === 'auto' ? ''
+          : (v && voiceGuess(v) && voiceGuess(v) !== (g === 'female' ? 'f' : 'm')
+              ? 'Is device par ' + (g === 'female' ? 'female' : 'male') + ' naam ki voice nahi mili, isliye awaaz ka pitch badal diya hai.'
+              : (v && !voiceGuess(v) && g === 'male' ? 'Is device ki voices ka gender pata nahi chalta, isliye male ke liye pitch gehra kiya hai.' : ''));
+      }
+    });
+  }
+
+  function faceForVoice(v, g) {          // chehra bhi chuni awaaz ke gender ka dikhe
+    try {
+      if (!window.aiFaceSetVoice) return;
+      if (!v || g === 'auto') return window.aiFaceSetVoice(v || null);
+      window.aiFaceSetVoice({ lang: v.lang, name: v.name + (g === 'female' ? ' Female' : ' Male') });
+    } catch (e) {}
   }
 
   window.setAskChatVoice = function (i) {
@@ -458,11 +530,39 @@
         const v = (window.__askVoiceList || [])[i];
         if (!v) return;
         localStorage.setItem('roitx_voice_name', v.name);
+        // Gender wali voice chuni to type bhi usi ke hisab se; nahi to jo chuna tha wahi rahe
+        const guess = voiceGuess(v);
+        if (guess && getVoiceGender() !== 'auto') localStorage.setItem('roitx_voice_gender', guess === 'f' ? 'female' : 'male');
       }
     } catch (e) {}
     userGestureSeen = true;
-    speakSynced('Namaste! Yeh meri awaaz hai. Kya yeh aapko saaf sunai de rahi hai?', {});
+    refreshVoiceCards();
+    speakSynced(VP_SAMPLE, {});
   };
+
+  window.setAskChatGender = function (g) {
+    if (g !== 'female' && g !== 'male') g = 'auto';
+    const want = g === 'female' ? 'f' : g === 'male' ? 'm' : '';
+    try {
+      if (g === 'auto') localStorage.removeItem('roitx_voice_gender');
+      else localStorage.setItem('roitx_voice_gender', g);
+      // Pehle se chuni voice ulte gender ki ho to usi language ki sahi gender wali voice chun lo
+      const sn = localStorage.getItem('roitx_voice_name');
+      const sv = sn && cachedVoices.find(v => v.name === sn);
+      if (sv && want && voiceGuess(sv) && voiceGuess(sv) !== want) {
+        const base = s => String(s || '').toLowerCase().replace('_', '-').split('-')[0];
+        const alt = cachedVoices.find(v => base(v.lang) === base(sv.lang) && voiceGuess(v) === want);
+        if (alt) localStorage.setItem('roitx_voice_name', alt.name);
+        else localStorage.removeItem('roitx_voice_name');
+      }
+    } catch (e) {}
+    userGestureSeen = true;
+    refreshVoiceCards();
+    faceForVoice(pickBestVoice(selectedLanguage === 'hi' ? 'hi-IN' : 'en-IN'), g);
+    speakSynced(VP_SAMPLE, {});
+  };
+
+  window.testAskChatVoice = function () { userGestureSeen = true; speakSynced(VP_SAMPLE, {}); };
 
   // Purana function bhi kaam karta rahe (sirf bolne ke liye, typing sync ke bina)
   function speakText(rawText, btnElement, forcePlay = false) {
@@ -1446,7 +1546,6 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false, opt
   if (isSpeechEnabledGlobally && 'speechSynthesis' in window) {
     speakSynced(vis, {
       btn: speakerBtn,
-      webspeech: !!(opts && opts.finishOnPause),   // greeting hamesha browser wali awaaz
       onReveal: revealChars,
       onDone: complete,
       onFail: plainTyper

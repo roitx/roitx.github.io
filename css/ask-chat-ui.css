@@ -331,3 +331,26 @@ button,[role="button"],a,input,textarea{-webkit-tap-highlight-color:transparent}
 .rate-seg button{flex:1;height:34px;border:0;border-radius:9px;background:transparent;color:var(--rx-muted);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s,color .15s}
 .rate-seg button.on{background:rgba(34,211,238,.18);color:#e6faff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.45)}
 .rate-seg button:not(.on):hover{color:#e6f2ff}
+
+/* ---- Voice picker (chat me "voice" likhne par) ---- */
+.vp{min-width:0}
+.vp-title{font-weight:700;font-size:15px;margin-bottom:10px}
+.vp-label{font-size:12px;font-weight:600;color:#8fa3b8;margin:12px 0 6px;letter-spacing:.2px}
+.vp-label span{font-weight:400;opacity:.8}
+.vp-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(56,189,248,.22)}
+.vp-g{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:#cbd8e6;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .1s}
+.vp-g:active{transform:scale(.96)}
+.vp-g.on{background:linear-gradient(135deg,#22d3ee,#0ea5e9);color:#04263a;box-shadow:0 2px 10px rgba(14,165,233,.35)}
+.vp-hint{font-size:11.5px;line-height:1.4;color:#fbbf24;margin-top:6px}
+.vp-hint:empty{display:none}
+.vp-list{max-height:260px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.vp-row,.vp-auto,.vp-test{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0;padding:8px 10px;border-radius:10px;border:1px solid rgba(56,189,248,.3);background:rgba(255,255,255,.05);color:#e6eef6;font-family:inherit;font-size:13px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,transform .1s}
+.vp-row:active,.vp-auto:active,.vp-test:active{transform:scale(.985)}
+.vp-row:hover,.vp-auto:hover{background:rgba(125,211,252,.1)}
+.vp-row.on,.vp-auto.on{border-color:#22c55e;background:rgba(34,197,94,.12)}
+.vp-tick{flex:none;width:18px;text-align:center;color:#22c55e;font-weight:700}
+.vp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vp-meta{flex:none;font-size:11px;opacity:.6}
+.vp-play{flex:none;font-size:11px;color:#38bdf8;opacity:.8}
+.vp-auto{margin-top:8px;justify-content:flex-start}
+.vp-test{margin-top:8px;justify-content:center;font-weight:600;border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.1)}

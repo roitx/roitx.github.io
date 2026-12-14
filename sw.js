@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.9.2.1';
+const CACHE_NAME = 'roitx-study-cache-v3.9.2.2';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
@@ -25,6 +25,7 @@ const CACHE_NAME = 'roitx-study-cache-v3.9.2.1';
      icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download | refresh | message | info
      note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
 const WHATS_NEW = [
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Voice picker naya: Female / Male / Auto chuno, voice list me tap karte hi sunao, aur jawab ke neeche ke teen chips hata diye' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Ab jawab natural, insaan jaisi awaaz me bolta hai (Hindi + English), aur mic wapas sahi jagah dikhta hai' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Chat me jode task ab Study Timer me bhi dikhte hain, aur "aaj kitna padha" Study Timer ke hisaab se batata hai' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Ab photo se sawaal poochho: photo jodo, likho aur step-by-step jawab pao' },
