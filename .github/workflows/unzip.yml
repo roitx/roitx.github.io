@@ -4,8 +4,6 @@ on:
   push:
     paths:
       - '*.zip'
-      - '_delete.txt'
-      - '.github/workflows/unzip.yml'
   workflow_dispatch:
 
 permissions:
@@ -38,21 +36,6 @@ jobs:
             rm -f "$z"
             rm -rf "$X"
           done
-
-      - name: Clean old files (_delete.txt)
-        run: |
-          # _delete.txt ki har line:  purani_file <TAB> nayi_jagah
-          # purani file tabhi hatti hai jab nayi jagah par file sach me maujood ho (data safe rahta hai)
-          if [ -f _delete.txt ]; then
-            while IFS=$'\t' read -r old new; do
-              case "$old" in ''|'#'*) continue;; esac
-              case "$old" in /*|*..*|.git*|.github*|CNAME) echo "skip (protected): $old"; continue;; esac
-              if [ -n "$new" ] && [ -e "$new" ] && [ -e "$old" ]; then
-                rm -rf -- "$old" && echo "deleted: $old"
-              fi
-            done < _delete.txt
-            rm -f _delete.txt
-          fi
 
       - name: Commit
         run: |
