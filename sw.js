@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.8.3.5';
+const CACHE_NAME = 'roitx-study-cache-v3.9.0.1';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
@@ -25,6 +25,8 @@ const CACHE_NAME = 'roitx-study-cache-v3.8.3.5';
      icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download | refresh | message | info
      note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
 const WHATS_NEW = [
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Chat me jode task ab Study Timer me bhi dikhte hain, aur "aaj kitna padha" Study Timer ke hisaab se batata hai' },
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Ab photo se sawaal poochho: photo jodo, likho aur step-by-step jawab pao' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Jawab ab turant dikhne lagta hai, chat refresh par bhi bachi rehti hai, aur formal / informal letter sahi format me' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Mind map, flowchart, biology/engine ke labelled diagrams, Focus Mode aur event/deadline calendar me jodna' },
   { page: 'Study Timer', path: '/study-timer.html', icon: 'timer', note: 'AI plan ke tasks aur Focus Mode seedha timer me khulte hain' }

@@ -1,12 +1,16 @@
-# PM Roitx: kaam ki progress (12 Dec 2026)
+# PM Roitx: kaam ki progress (14 Dec 2026)
 
 ## Ho chuka
+- ask-vision.js (naya): ask-chat me photo se sawaal. Photo Gemini (smart-task-solver) ko jati hai, text Groq par hi rehta hai. Photo wale sawaal-jawab ask-history me bhi save hote hain, aur photo ke baad 15 min tak text follow-up me photo ka sawaal + jawab prompt me judta hai. Cache version: 3.9.0.1. Asli phone par test BAAKI
+- supabase/functions/roitx-brain (naya): agent ka 'matlab samjho' function, ab repo me hai. Output ek whitelist se guzarta hai (agent ke detect() se test kiya). DEPLOY BAAKI
+- roitx-agent.js: chat ke task ab study-timer ke 'studio_tasks' me (ek hi list), focus poora hone par 'study_stats' me jodta hai, 'aaj/hafte kitna padha' aur streak study_stats se, AI context me calendar events + pichhle test results (Supabase, 5 min cache). Purane 'roitx_agent_tasks' ek baar migrate hote hain
+- roitx-agent.js bug fix: agent ka context ab smart-task-stream par bhi jata hai (pehle sirf smart-task / -fast par jata tha)
 - Homepage: heading "PM Roitx", tagline "Smart padho, aage badho, Roitx ke saath", SEO text
 - Admin/upload pages par noindex, favicon fix, image alt text, kuch images chhoti
 - Database: role protection, write rules, notification permission, public_profiles view
   (view ki "Security Definer" warning jaan-boojh kar hai)
 - Is update me: push subscription ab save_push_subscription function se save hoti hai
-- Cache version: 3.8.3.5
+- Cache version pehle 3.8.3.5 tha, ab 3.9.0.1
 - tools me SVG icons; naye: stopwatch, unit converter, aaj kya padhu, aankh aaram
 - chat ke suggestions command sheet me alag hisse me
 - ask-chat tools ka naya UI: icon grid, neeche se khulne wali sheet, progress bar, timer ring
@@ -29,6 +33,8 @@
 - ask-chat.js minify ho gayi. BADLAV ask-chat.src.js me karo, phir dobara minify (esbuild --minify --charset=utf8)
 
 ## Baaki
+- Asli phone par test: ask-vision.js (camera / gallery) aur agent ke naye data (events, test results). Code level par fake DOM se test ho chuka hai
+- roitx-brain deploy karna: supabase functions deploy roitx-brain (Dashboard me naya function bhi chalega). Pehle se deploy ho to ye naya index.ts usse replace karega, pehle purana dekh lo
 - push.sql ka doosra hissa chalana aur check karna
 - Test scoring server par le jaana
 - Minified ask-chat.js ko browser me check karna
