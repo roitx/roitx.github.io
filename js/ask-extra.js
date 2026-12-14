@@ -18,6 +18,7 @@
   document.head.appendChild(css);
 
   const pill = btn('', () => review(), 'ax-due');
+  pill.dataset.fab = 'revise';
   document.body.appendChild(pill);
   const refresh = () => { const n = due().length; pill.hidden = !n; pill.textContent = 'Revise karo (' + n + ')'; };
 

@@ -53,6 +53,7 @@
     panel.appendChild(t);
   }
   fab.type = 'button';
+  fab.dataset.fab = 'voice';
   fab.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) build(); };
   document.body.append(fab, panel);
 

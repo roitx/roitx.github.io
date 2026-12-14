@@ -24,7 +24,7 @@
       box.append(d);
     });
   }
-  document.body.append((() => { const b = btn('📁', () => folders(NAMES[0])); b.style.cssText += ';position:fixed;right:10px;top:40%;z-index:900'; b.setAttribute('aria-label', 'Folders'); return b; })());
+  document.body.append((() => { const b = btn('📁', () => folders(NAMES[0])); b.style.cssText += ';position:fixed;right:10px;top:40%;z-index:900'; b.setAttribute('aria-label', 'Folders'); b.dataset.fab = 'folders'; return b; })());
 
   async function report(q, a, b) {
     const why = prompt('Kya galat hai?');

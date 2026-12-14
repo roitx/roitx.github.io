@@ -51,8 +51,10 @@
       });
     }),
     btn('Band karo', () => { panel.hidden = true; }));
-  document.body.append(panel, btn('✨ Tools', () => { panel.hidden = !panel.hidden; },
-    'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:900;margin:0'));
+  const fab = btn('✨ Tools', () => { panel.hidden = !panel.hidden; },
+    'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:900;margin:0');
+  fab.dataset.fab = 'study';
+  document.body.append(panel, fab);
 
   // Streak + badge, light theme, roz ka reminder, 10 min test timer
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -107,11 +109,7 @@
       const q = p.innerText.trim().slice(0, 300), small = 'padding:3px 9px;font-size:12px;margin:0';
       const ref = btn('NCERT ref', () => ask('"' + q + '" NCERT ki kis class aur chapter me hai? Pakka na ho to saaf bolo.'), small);
       ref.className = 'am-ref';
-      row.append(ref, btn('Galat hai?', () => {
-        const why = 'Galat jawab report\nSawaal: ' + q + '\nJawab: ' + body.innerText.trim().slice(0, 600) + '\nKya galat hai: ';
-        if (navigator.share) navigator.share({ text: why }).catch(() => {});
-        else window.open('https://wa.me/?text=' + encodeURIComponent(why), '_blank', 'noopener');
-      }, small));
+      row.append(ref);
     });
   }
   new MutationObserver(decorate).observe(win, { childList: true, subtree: true });
