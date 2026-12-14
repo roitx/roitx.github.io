@@ -194,7 +194,7 @@
       gestureHandled = true;
       const p = pendingSpeech;
       pendingSpeech = null;
-      if (p && isSpeechEnabledGlobally) speakSynced(p.text, { btn: p.btn });
+      if (p && isSpeechEnabledGlobally) speakSynced(p.text, { btn: p.btn, webspeech: true });
     }, { capture: true, passive: true });
   });
 
@@ -219,6 +219,7 @@
    */
   function speakSynced(visText, opts) {
     opts = opts || {};
+    let revealedNV = -1;
     const reveal = opts.onReveal || function () {};
     const userDone = opts.onDone || function () {};
     const userFail = opts.onFail || function () {};
@@ -276,6 +277,18 @@
       acc += w.sp.length + 1 + (/[,;:]$/.test(w.sp) ? 3 : 0) + (/[.!?।…]$/.test(w.sp) ? 7 : 0);
     });
     startW[words.length] = acc;
+
+    // ---- NATURAL VOICE (js/ask-voice.js): pehle Edge neural awaaz, fail ho to neeche wali browser (Web Speech) awaaz.
+    // opts.webspeech = true  => seedha browser wali (greeting ke liye)
+    if (!opts.webspeech && userGestureSeen && window.RoitxVoice && window.RoitxVoice.ok()) {
+      const rv = window.RoitxVoice.speak({
+        words: words, weights: startW, btn: btn,
+        reveal: function (i) { if (i > revealedNV) { revealedNV = i; reveal(words[i].vEnd); } },
+        done: function () { if (activeSession === rv) activeSession = null; onDone(); },
+        fail: function () { if (activeSession === rv) activeSession = null; speakSynced(visText, Object.assign({}, opts, { webspeech: true })); }
+      });
+      if (rv) { activeSession = rv; return; }
+    }
 
     const hasDevanagari = /[\u0900-\u097F]/.test(visText);
     const lang = (hasDevanagari || selectedLanguage === 'hi') ? 'hi-IN' : 'en-IN';
@@ -1433,6 +1446,7 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false, opt
   if (isSpeechEnabledGlobally && 'speechSynthesis' in window) {
     speakSynced(vis, {
       btn: speakerBtn,
+      webspeech: !!(opts && opts.finishOnPause),   // greeting hamesha browser wali awaaz
       onReveal: revealChars,
       onDone: complete,
       onFail: plainTyper

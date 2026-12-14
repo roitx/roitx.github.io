@@ -40,3 +40,17 @@ Dhyan: Jio / Airtel par kai students ek IP share karte hain, isliye guest limit 
 ask-chat.html me sawal poochho: jawab tukdon me aana chahiye (blinking cursor). Phir refresh karo: chat wapas aani chahiye.
 Supabase -> Edge Functions -> `smart-task-stream` -> Logs me `[stream] ok ...` dikhna chahiye.
 Agar `smart-task-stream` deploy nahi hai to bhi chat chalegi (purane route par, bina streaming).
+
+
+---
+
+# Natural awaaz (tts-edge) — ek baar deploy
+
+1. Supabase Dashboard -> Edge Functions -> **New function** -> naam bilkul `tts-edge`.
+2. `supabase/functions/tts-edge/index.ts` poora paste karo -> Deploy. (CLI: `supabase functions deploy tts-edge --no-verify-jwt`)
+   Naya secret ya SQL nahi chahiye (rate limit wahi `check_rate_limit` use karta hai).
+3. Test: ask-chat me sawal poochho -> jawab insaan jaisi awaaz me bolna chahiye. Logs me `[tts-edge] fail` aaye to function ki dikkat hai,
+   tab site khud browser wali awaaz par chali jati hai (kuch toot'ta nahi).
+- Greeting hamesha browser (Web Speech) awaaz se bolti hai.
+- Awaaz badalni ho: console me `localStorage.roitx_neural_voice='male'` (ya `'female'`). Sirf browser wali awaaz: `'off'`.
+- Limit (default): guest 30/min, 500/din; login 60/min, 1500/din. Badalne ke liye secrets `RL_TTS_PER_MIN`, `RL_TTS_PER_DAY`, `RL_TTS_USER_PER_MIN`, `RL_TTS_USER_PER_DAY`.
