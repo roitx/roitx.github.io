@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.9.2.2';
+const CACHE_NAME = 'roitx-study-cache-v3.9.2.6';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
@@ -25,7 +25,7 @@ const CACHE_NAME = 'roitx-study-cache-v3.9.2.2';
      icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download | refresh | message | info
      note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
 const WHATS_NEW = [
-  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Voice picker naya: Female / Male / Auto chuno, voice list me tap karte hi sunao, aur jawab ke neeche ke teen chips hata diye' },
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Naya Tools button (chapter test, focus + quiz, chat search), awaaz ki speed aur voice chuno, Baat mode, aur jawab se flashcard banao (1, 3, 7 din me revision), aur ek tap me Hindi, English, 2 marks ya 5 marks jawab' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Ab jawab natural, insaan jaisi awaaz me bolta hai (Hindi + English), aur mic wapas sahi jagah dikhta hai' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Chat me jode task ab Study Timer me bhi dikhte hain, aur "aaj kitna padha" Study Timer ke hisaab se batata hai' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Ab photo se sawaal poochho: photo jodo, likho aur step-by-step jawab pao' },
@@ -70,10 +70,12 @@ const ASSETS = [
 // Quick Tools offline khulein isliye: Calculator + Calendar (HTML ke saath unki CSS/JS bhi).
 // Inme se koi file na mile to install fail nahi hoga (alag-alag cache hoti hain).
 const OPTIONAL_ASSETS = [
+  './js/ask-last.js?v=a36ecf47',
   './calculator.html', './css/calculator.css', './css/calc-tools.css', './js/calculator.js', './js/calc-ext.js', './js/calc-graph.js',
   './js/calc-more.js', './js/calc-plus.js', './js/calc-polish.js', './js/calc-tools.js', './js/calc-wow.js',
   './calendar.html', './css/calendar.css', './js/calendar.js', './js/mini-state.js', './calendar.png',
-  './js/auth.js', './js/supabase.js'
+  './js/auth.js', './js/supabase.js',
+  './ask-chat.html', './css/ai-face.css?v=74aa95e5', './css/ask-chat-ui.css?v=9e64fb38', './js/activity-log.js', './js/roitx-agent.js?v=fdc9f4f8', './js/calendar.js', './js/ask-sanitize.js?v=9e669e7b', './js/ask-stream.js?v=dd00f8b3', './js/ask-history.js?v=9e2788dc', './js/ask-letters.js?v=7cca8035', './js/ask-widgets.js?v=44a982a8', './js/ask-diagrams.js?v=046b6753', './js/ask-chat.js?v=6e76bd24', './js/ask-tutor.js?v=9c9814e0', './js/ask-extra.js?v=cead4cb6', './js/ask-voice-extra.js?v=3cf9eaef', './js/ask-more.js?v=09080730', './js/ask-vision.js?v=ea18e56e', './js/ask-chat-ui.js?v=2e6a12a1', './js/ai-face-anim.js?v=75ac984e', './js/ai-face.js?v=9998f9f7'
 ];
 
 // 1. Install Event: Assets ko cache mein save karna

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Reports aur Usage</title>
+<style>body{font:15px system-ui;background:#0f172a;color:#e2e8f0;margin:0;padding:16px}div{border:1px solid #475569;border-radius:12px;padding:10px;margin:8px 0;white-space:pre-wrap}</style></head>
+<body><h2>Usage (2 din)</h2><section id="use"></section><h2>Galat jawab reports</h2><section id="rep"></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script>
+(async function () {
+  await requireAdminAuth();
+  const add = (id, text) => { const d = document.createElement('div'); d.textContent = text; document.getElementById(id).appendChild(d); };
+  const u = await supabaseClient.rpc('admin_usage');
+  if (u.error) add('use', 'Load nahi hua: ' + u.error.message);
+  else if (!u.data.length) add('use', 'Abhi koi data nahi');
+  else u.data.forEach((x) => add('use', x.day + ' · ' + x.scope + ' · ' + x.requests + ' requests'));
+  const r = await supabaseClient.from('answer_reports').select('*').order('created_at', { ascending: false }).limit(50);
+  if (r.error) add('rep', 'Load nahi hua: ' + r.error.message);
+  else if (!r.data.length) add('rep', 'Koi report nahi');
+  else r.data.forEach((x) => add('rep', 'Sawaal: ' + x.question + '\n\nJawab: ' + x.answer + '\n\nGalti: ' + x.reason));
+})();
+</script></body></html>
