@@ -6,7 +6,8 @@
  * PROGRESS NOTE (agle AI ke liye):
  *  - Ho gaya: site map, page kholo/kahan hai, context injection (smart-task, smart-task-fast),
  *    focus timer, task list, exam countdown, aaj/hafte ki padhai (sab localStorage me),
- *    AI ke [[do: ...]] tag se action button.
+ *    AI ke [[do: ...]] tag se action button,
+ *    roitx-brain (alag edge function) se matlab samajhna, suggestion chips jawab ke baad.
  *  - Banate waqt sirf ask-chat.html padha gaya tha. ask-chat.js, calendar.js aur
  *    localStorage keys ka asli format nahi dekha; student data keys ke naam se pehchana jata hai.
  *  - Baaki: asli keys ke hisaab se snapshot pakka karna, calendar.html aur study-timer.html se data jodna.
@@ -201,12 +202,46 @@
     return lastTyped || shown;
   }
 
+  // Suggestion button jawab poora hone ke baad hi dikhen.
+  var CHIP = /^(aur aasaan|example do|3 sawaal poochho)$/i;
+  var netBusy = 0, quiet;
+
+  function settle() {
+    clearTimeout(quiet);
+    quiet = setTimeout(function () {
+      if (netBusy) return;
+      document.querySelectorAll('.ra-hide').forEach(function (b) { b.classList.remove('ra-hide'); });
+    }, 1200);
+  }
+  function holdChips(win) {
+    var style = document.createElement('style');
+    style.textContent = '.ra-hide{display:none!important}';
+    document.head.appendChild(style);
+    new MutationObserver(function (changes) {
+      var writing = changes.some(function (c) { return c.target !== win || c.addedNodes.length; });
+      var bots = win.querySelectorAll('.msg.bot:not(.suggest-row)'), last = bots[bots.length - 1];
+      if (writing && last) {
+        last.querySelectorAll('button').forEach(function (b) {
+          if (CHIP.test(b.textContent.trim())) b.classList.add('ra-hide');
+        });
+      }
+      settle();
+    }).observe(win, { childList: true, subtree: true, characterData: true });
+  }
+
   var realFetch = root.fetch;
   if (realFetch) {
     root.fetch = function (url, init) {
       var self = this, args = arguments;
+      var u = String(url && url.url ? url.url : url);
+      function track(p) {
+        if (!/\/functions\/v1\/smart-task/.test(u)) return p;
+        netBusy++;
+        function done() { netBusy--; settle(); }
+        p.then(function (r) { return r.clone().text(); }).then(done, done);
+        return p;
+      }
       try {
-        var u = String(url && url.url ? url.url : url);
         if (/\/functions\/v1\/smart-task(-fast)?(\?|$)/.test(u) && init && typeof init.body === 'string') {
           var q = currentQuestion();
           var extra = q ? context(q, root.localStorage) : '';
@@ -214,13 +249,13 @@
           if (body) {
             var next = Object.assign({}, init, { body: body });
             // Server bada message mana kare to purana request bhej do.
-            return realFetch.call(self, url, next).then(function (r) {
+            return track(realFetch.call(self, url, next).then(function (r) {
               return (r.status === 400 || r.status === 413) ? realFetch.apply(self, args) : r;
-            });
+            }));
           }
         }
       } catch (e) { console.warn('roitx-agent:', e); }
-      return realFetch.apply(self, args);
+      return track(realFetch.apply(self, args));
     };
   }
 
@@ -419,29 +454,74 @@
     upgrade(win);
   }
 
+  // AI dimaag: pehle matlab samjho, phir sahi kaam chalao. Na chale to purana chat jaisa ka waisa.
+  var bypass = false, thinking = false, brainOff = false;
+  var DIRECT = /^(open |formula |create note|play |voice|\/)/i;
+
+  // Purane ask-chat ko message do; screen par user ke apne shabd rehne do.
+  function forward(send, shown) {
+    var input = document.getElementById('chatInput');
+    input.value = send;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    lastTyped = send;
+    bypass = true;
+    document.getElementById('sendBtn').click();
+    bypass = false;
+    if (send !== shown) setTimeout(function () {
+      var m = document.querySelectorAll('#chatWindow .msg.user');
+      if (m.length) m[m.length - 1].textContent = shown;
+    }, 0);
+  }
+
+  function think(text) {
+    thinking = true;
+    var history = [].slice.call(document.querySelectorAll('#chatWindow .msg'), -4).map(function (m) {
+      return (m.classList.contains('user') ? 'User: ' : 'Bot: ') + m.textContent.trim().slice(0, 150);
+    }).join('\n');
+    var wait = bubble('bot');
+    wait.textContent = 'Samajh raha hu…';
+    var timeout = new Promise(function (ok) { setTimeout(ok, 5000, null); });
+    var call = root.supabaseClient.functions.invoke('roitx-brain', {
+      body: { text: text, history: history, today: dayKey(new Date()) }
+    });
+    Promise.race([call, timeout]).catch(function () { return null; }).then(function (r) {
+      thinking = false;
+      wait.remove();
+      if (r && r.error) brainOff = true;
+      var command = String((r && r.data && r.data.command) || 'chat');
+      if (/^(open pdf \d+ [a-z]+ ch\d+|formula class \d+( [a-z]+)?)$/i.test(command)) return forward(command, text);
+      var hit = detect(command);
+      if (hit) return act(hit, text);
+      forward(text, text);
+    });
+  }
+
   // Script <head> me hai, isliye ye listener ask-chat.js se pehle chalte hain.
   function handle(e) {
     var input = document.getElementById('chatInput');
-    if (!input) return;
+    if (!input || bypass) return;
     var isKey = e.type === 'keydown' && e.target === input && e.key === 'Enter' && !e.isComposing;
     var isClick = e.type === 'click' && e.target.closest && e.target.closest('#sendBtn');
     if (!isKey && !isClick) return;
     var text = input.value.trim();
     if (!text) return; // khali: yani Stop button, chhedo mat
     var hit = detect(text);
-    if (!hit) { lastTyped = text; return; }
+    var smart = !hit && !thinking && !brainOff && !DIRECT.test(text) && text.length <= 300 &&
+      root.supabaseClient && root.supabaseClient.functions;
+    if (!hit && !smart) { lastTyped = text; return; }
     e.preventDefault();
     e.stopImmediatePropagation();
     lastTyped = '';
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    act(hit, text);
+    if (hit) act(hit, text); else think(text);
   }
   root.addEventListener('keydown', handle, true);
   root.addEventListener('click', handle, true);
 
   root.addEventListener('load', function () {
     watch();
+    if (document.getElementById('chatWindow')) holdChips(document.getElementById('chatWindow'));
     // Page dobara khulne par chalta hua focus wapas dikhao.
     if (load(FOCUS, null) && document.getElementById('chatWindow')) runTimer(bubble('bot'));
 
