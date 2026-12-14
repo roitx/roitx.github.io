@@ -1,7 +1,7 @@
 /* =====================================================================
    VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.5.0.1)
 
-   Koi bhi file badlo (index.html, calendar.js, calendar.css, ...) to
+   Koi bhi file badlo (index.html, js/calendar.js, css/calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
    ko purani cached files hi dikhti rahengi.
 
@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.9.0.1';
+const CACHE_NAME = 'roitx-study-cache-v3.9.1.1';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
@@ -40,38 +40,38 @@ const NEVER_CACHE = /(\/(mobile|desktop)-\d+\.(png|webp)|\/admin-[^/]*\.html|\.m
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './script.js',
-  './profile.jpg',
-  './1profile.jpg',
-  './notif.png',
+  './css/style.css',
+  './js/script.js',
+  './assets/img/profile.jpg',
+  './assets/img/1profile.jpg',
+  './assets/img/notif.png',
   './classes.html',
-  './site.css',
-  './site.js',
+  './css/site.css',
+  './js/site.js',
   './tests.html',
   './library.html',
-  './library.js',
-  './activity-log.js',
-  './activity-ui.js',
-  './continue.js',
+  './js/library.js',
+  './js/activity-log.js',
+  './js/activity-ui.js',
+  './js/continue.js',
   './downloads.html',
-  './downloads.js',
+  './js/downloads.js',
   './refbook.html',
-  './refbook.css',
-  './refbook.js',
+  './css/refbook.css',
+  './js/refbook.js',
   './notes-viewer.html',
-  './viewer-style.css',
-  './viewer-main.js',
+  './css/viewer-style.css',
+  './js/viewer-main.js',
   './offline.html'
 ];
 
 // Quick Tools offline khulein isliye: Calculator + Calendar (HTML ke saath unki CSS/JS bhi).
 // Inme se koi file na mile to install fail nahi hoga (alag-alag cache hoti hain).
 const OPTIONAL_ASSETS = [
-  './calculator.html', './calculator.css', './calc-tools.css', './calculator.js', './calc-ext.js', './calc-graph.js',
-  './calc-more.js', './calc-plus.js', './calc-polish.js', './calc-tools.js', './calc-wow.js',
-  './calendar.html', './calendar.css', './calendar.js', './mini-state.js', './calendar.png',
-  './auth.js', './supabase.js'
+  './calculator.html', './css/calculator.css', './css/calc-tools.css', './js/calculator.js', './js/calc-ext.js', './js/calc-graph.js',
+  './js/calc-more.js', './js/calc-plus.js', './js/calc-polish.js', './js/calc-tools.js', './js/calc-wow.js',
+  './calendar.html', './css/calendar.css', './js/calendar.js', './js/mini-state.js', './calendar.png',
+  './js/auth.js', './js/supabase.js'
 ];
 
 // 1. Install Event: Assets ko cache mein save karna
@@ -210,8 +210,8 @@ self.addEventListener('push', function(event) {
 
   const options = {
     body: finalBody,
-    icon: '/profile.png', // Aapke assets ke mutabiq profile.jpg rakha hai
-    badge: '/notif.png',
+    icon: '/profile.png', // Aapke assets ke mutabiq assets/img/profile.jpg rakha hai
+    badge: '/assets/img/notif.png',
     data: { url: finalUrl },
     vibrate: [200, 100, 200]
   };

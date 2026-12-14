@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-      /* ===== PM Roitx site theme (same tokens as style.css) ===== */
+      /* ===== PM Roitx site theme (same tokens as css/style.css) ===== */
       :root {
         --bg-dark-1: #050b18;
         --bg-dark-2: #0a1b3d;
@@ -364,7 +364,7 @@
         .toast, .card, .btn, .btn-sec { transition: none; }
       }
     </style>
-<script src="activity-log.js"></script>
+<script src="js/activity-log.js"></script>
 </head>
 <body>
 <script id="pm-early-theme">(function(){try{var t=localStorage.getItem("theme"),h=new Date().getHours(),l=(t==="light"||t==="dark")?t==="light":(h>=6&&h<18);if(l)document.body.classList.add("light");}catch(e){}})();</script>
@@ -372,7 +372,7 @@
   <header class="topbar">
     <div class="brand">
       <button id="backBtn" class="icon-btn" type="button" aria-label="Wapas jao"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <img src="1profile.webp" alt="PM Roitx Logo" class="logo" decoding="async">
+      <img src="assets/img/1profile.webp" alt="PM Roitx Logo" class="logo" decoding="async">
       <div>
         <div class="brand-name glow">PM ROITX</div>
         <div class="brand-sub">Previous Year Papers</div>
@@ -423,8 +423,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-<script src="pdf-fetch.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/pdf-fetch.js"></script>
 <script>
 /* =====================================================
    DATA — sirf Supabase se aata hai.

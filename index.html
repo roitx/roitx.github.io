@@ -18,7 +18,7 @@
   <link rel="icon" href="/assets/icons/favicon-144.png" type="image/png" sizes="144x144" />
   <link rel="icon" href="/assets/icons/favicon-96.png" type="image/png" sizes="96x96" />
   <link rel="icon" href="/assets/icons/favicon-48.png" type="image/png" sizes="48x48" />
-  <link rel="apple-touch-icon" href="/1profile.jpg?v=4" />
+  <link rel="apple-touch-icon" href="/assets/img/1profile.jpg?v=4" />
 
   <!-- Open Graph / Facebook / WhatsApp -->
   <meta property="og:type" content="website" />
@@ -499,11 +499,11 @@ body.light #cookieBanner.cookie-banner{background:rgba(255,255,255,.97);border-c
   <link rel="preconnect" href="https://ktastwehnnqicriknewr.supabase.co" crossorigin />
   <link rel="dns-prefetch" href="https://analytics.digitalplat.org" />
   
-<link rel="stylesheet" href="style.min.css" />
+<link rel="stylesheet" href="css/style.min.css" />
   <!-- Analytics & Scripts -->
   <script>
     /* Splash: repeat visitors get a class before first paint, so the splash never flashes.
-       The flag itself is written by script.js once the first-visit splash has finished. */
+       The flag itself is written by js/script.js once the first-visit splash has finished. */
     (function () {
       try {
         if (localStorage.getItem('hasVisitedBefore') === '1') {
@@ -514,7 +514,7 @@ body.light #cookieBanner.cookie-banner{background:rgba(255,255,255,.97);border-c
   </script>
   <script defer src="https://analytics.digitalplat.org/static/analytics.js" data-property="dpa_3jDPRMI_D8o4t9AkhveSsfHcTI8TuMU"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="supabase.js"></script>
+  <script defer src="js/supabase.js"></script>
 
   <!-- Optimized Structured Data (Schema JSON-LD) -->
   <script type="application/ld+json">
@@ -619,7 +619,7 @@ html body #menuBtn{width:40px!important;height:40px!important;padding:0!importan
     <div class="energy-ring ring-2"></div>
     
     <div class="logo-core">
-      <img src="1profile.webp" alt="PM Roitx Logo" class="splash-logo" />
+      <img src="assets/img/1profile.webp" alt="PM Roitx Logo" class="splash-logo" />
       <div class="shimmer-overlay"></div>
     </div>
 
@@ -644,7 +644,7 @@ html body #menuBtn{width:40px!important;height:40px!important;padding:0!importan
       <circle class="d d1" cx="12.5" cy="14" r="1.8"/><circle class="d d2" cx="12.5" cy="20" r="1.8"/><circle class="d d3" cx="12.5" cy="26" r="1.8"/>
       <rect class="l l1" x="17" y="12.7" width="12" height="2.6" rx="1.3"/><rect class="l l2" x="17" y="18.7" width="9" height="2.6" rx="1.3"/><rect class="l l3" x="17" y="24.7" width="12" height="2.6" rx="1.3"/></svg>
     </div>
-    <img src="1profile.webp" alt="PM Roitx Logo" class="logo" decoding="async" />
+    <img src="assets/img/1profile.webp" alt="PM Roitx Logo" class="logo" decoding="async" />
     <div>
       <div class="brand-name glow">PM ROITX</div>
       <div class="brand-sub">Personal Study Hub</div>
@@ -1237,7 +1237,7 @@ html body #menuBtn{width:40px!important;height:40px!important;padding:0!importan
 
   <div class="is-hidden install-prompt" id="installContainer">
     <button class="install-btn" id="installApp" aria-label="Install PM Roitx Hub App">
-      <img class="install-logo" src="1profile.webp" alt="PM Roitx Hub App Logo" />
+      <img class="install-logo" src="assets/img/1profile.webp" alt="PM Roitx Hub App Logo" />
       <div class="text-left">
         <div class="install-title">Install PM Roitx Hub</div>
         <div class="install-subtitle">Smart Study Tools & Notes</div>
@@ -1572,10 +1572,10 @@ html body #menuBtn{width:40px!important;height:40px!important;padding:0!importan
 </style>
 
 
-<script defer src="quotes.js"></script>
-<script defer src="activity-log.js"></script>
-<script defer src="script.js"></script>
-<script defer src="continue.js"></script>
+<script defer src="js/quotes.js"></script>
+<script defer src="js/activity-log.js"></script>
+<script defer src="js/script.js"></script>
+<script defer src="js/continue.js"></script>
 <script>
   const myMoreAppsList = [
   {
@@ -1707,7 +1707,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (btn) btn.classList.toggle("is-hidden", !isLoggedIn);
     }
 
-    // Logout (same logic as profile.js -> logoutUser): signs out of Supabase, removes only
+    // Logout (same logic as js/profile.js -> logoutUser): signs out of Supabase, removes only
     // auth/session keys (other preferences stay), clears sessionStorage, then reloads home.
     async function handleLogout() {
       if (!confirm("Kya aap logout karna chahte hain?")) return;

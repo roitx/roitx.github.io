@@ -8,15 +8,15 @@
 <link rel="canonical" href="https://roitx.dpdns.org/board-updates.html">
 <meta name="theme-color" content="#0a1b3d">
 <link rel="icon" href="board.png" type="image/png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/style.css">
 
 <script>(function(){try{var t=localStorage.getItem("theme"),h=new Date().getHours(),l=(t==="light"||t==="dark")?t==="light":(h>=6&&h<18);document.addEventListener("DOMContentLoaded",function(){if(l)document.body.classList.add("light");});}catch(e){}})();</script>
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="supabase.js"></script>
+<script defer src="js/supabase.js"></script>
 
 <style>
-  /* Sirf is page ke liye (bu- prefix). Colors style.css ke variables se aate hain, fallback ke saath. */
+  /* Sirf is page ke liye (bu- prefix). Colors css/style.css ke variables se aate hain, fallback ke saath. */
   .bu-page{
     --bu-bg1:#0b1220; --bu-bg2:#0f1b33;
     --bu-text:#e8eefc; --bu-muted:#93a1bd;
@@ -537,7 +537,7 @@ function setChecked(ok) {
 }
 async function init() {
   drawNext(); drawFilters();
-  // supabase.js defer hai, thoda intezaar
+  // js/supabase.js defer hai, thoda intezaar
   for (let i = 0; i < 20 && !window.supabaseClient; i++) await new Promise(r => setTimeout(r, 150));
   const sb = window.supabaseClient;
   if (sb) {

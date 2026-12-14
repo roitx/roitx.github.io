@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase.js"></script>
+    <script src="js/supabase.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-    <script src="premium-preview.js"></script>
+    <script src="js/premium-preview.js"></script>
 
     <style>
         :root {
@@ -218,7 +218,7 @@ const state = {};          // id -> { busy: bool, error: string }
 let bulkRunning = false;
 
 // ---- Watermark change detection ----
-// premium-preview.js ka hash dekhte hain. Watermark badla to hash badlega aur purane previews "Purana" ho jayenge.
+// js/premium-preview.js ka hash dekhte hain. Watermark badla to hash badlega aur purane previews "Purana" ho jayenge.
 // Har note ka kis hash se bana tha wo localStorage me yaad rehta hai.
 const BUILT_KEY = "pm_built_v1", FORCE_KEY = "pm_force_v1";
 let wmHash = null, builtMap = {}, forceRedo = false, redoArmed = false, redoArmTimer = null;
@@ -232,7 +232,7 @@ function hashStr(str) {
 }
 async function detectWatermark() {
     try {
-        const r = await fetch("premium-preview.js", { cache: "no-store" });
+        const r = await fetch("js/premium-preview.js", { cache: "no-store" });
         if (!r.ok) throw new Error("fetch fail");
         wmHash = hashStr(await r.text());
     } catch (_) { wmHash = null; }
