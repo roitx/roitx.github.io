@@ -63,6 +63,7 @@
     var raw = String(text || '').trim(), t = clean(raw), m;
     if ((m = raw.match(/^(?:todo|task)(?:\s+add)?\s*:\s*(.+)$/i))) return { name: 'add', arg: m[1].trim().slice(0, 100) };
     if (/^(mere |meri |aaj ke )?(todo|task|tasks|todo list|task list)( dikhao| batao)?$/.test(t)) return { name: 'list' };
+    if (/^(ek |mera |mere liye |mujhe )?(reminder|reminders|yaad dilana|yaad dila do|yaad dilao)( kholo| lagao| laga do| lagado| set karo| set kar do| chahiye| banao| jodo)?$/.test(t)) return { name: 'remind' };
     m = t.match(/^(\d{1,3}) ?(?:min|mins|minute|minutes|minat) (?:ka )?(?:focus|padhai|timer)(?: (?:chalu|start|shuru|lagao)(?: (?:karo|kar do|kardo))?)?$/) ||
       t.match(/^focus (\d{1,3})(?: ?(?:min|minute|minutes))?$/);
     if (m && +m[1] >= 1 && +m[1] <= 180) return { name: 'focus', arg: +m[1] };
@@ -352,20 +353,33 @@
 
   function showTasks(box) {
     var list = load(TASKS, []);
-    box.textContent = list.length ? 'Tumhare task:' : 'Koi task nahi hai. Aise jodo: task: optics revise';
+    box.textContent = '';
+    var head = document.createElement('div');
+    head.textContent = list.length ? 'Tumhare task' : 'Koi task nahi hai. Aise jodo: task: optics revise';
+    head.style.cssText = 'font-weight:700;margin-bottom:6px';
+    box.appendChild(head);
     list.forEach(function (item) {
       var row = document.createElement('label');
-      row.style.display = 'block';
+      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;font-size:15px;line-height:1.35';
       var check = document.createElement('input');
       check.type = 'checkbox';
       check.checked = !!item.completed;
+      check.style.cssText = 'width:20px;height:20px;flex-shrink:0;margin:0;accent-color:#22d3ee;cursor:pointer';
+      var label = document.createElement('span');
+      label.textContent = item.text;
+      var paint = function () {
+        label.style.textDecoration = check.checked ? 'line-through' : 'none';
+        label.style.opacity = check.checked ? '0.55' : '1';
+      };
+      paint();
       check.onchange = function () {
         var now = load(TASKS, []);
         now.forEach(function (n) { if (n.id === item.id) n.completed = check.checked; });
         save(TASKS, now);
+        paint();
       };
       row.appendChild(check);
-      row.appendChild(document.createTextNode(' ' + item.text));
+      row.appendChild(label);
       box.appendChild(row);
     });
   }
@@ -423,6 +437,9 @@
       if (save(TASKS, list.slice(-100))) showTasks(box); else box.textContent = fail;
     } else if (cmd.name === 'list') {
       showTasks(box);
+    } else if (cmd.name === 'remind') {
+      if (root.RoitxRemind && root.RoitxRemind.openPanel) { root.RoitxRemind.openPanel(); box.textContent = 'Reminder panel khol diya. Wahan time chuno.'; }
+      else box.textContent = 'Reminder abhi load nahi hua. Tools (🛠) me Reminders dekho.';
     } else if (cmd.name === 'focus') {
       if (save(FOCUS, { min: cmd.arg, end: Date.now() + cmd.arg * 60000 })) runTimer(box); else box.textContent = fail;
     } else if (cmd.name === 'stop') {
@@ -484,7 +501,7 @@
     var c = hit.cmd;
     b.textContent = !c ? hit.page[1] + ' kholo' : c.name === 'add' ? 'Task jodo: ' + c.arg :
       c.name === 'focus' ? c.arg + ' min focus shuru karo' : c.name === 'setexam' ? 'Exam date ' + c.arg + ' save karo' :
-      c.name === 'stop' ? 'Focus band karo' : value;
+      c.name === 'stop' ? 'Focus band karo' : c.name === 'remind' ? 'Reminder kholo' : value;
     b.onclick = function () {
       b.disabled = true;
       if (!c) { root.location.href = hit.page[0]; return; }

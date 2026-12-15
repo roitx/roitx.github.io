@@ -16,5 +16,10 @@ Last updated: 2026-12-15
 - js/tests.js abhi bhi `public_profiles` use karta hai (pincode/city chahiye) - logged-in users ke liye.
 - ⋮ menu, reminders sync (js/ask-remind.js) is zip me hain; GitHub upload user khud karta hai (GitHub connector nahi hai).
 
+## 15 Dec (baad me)
+- js/roitx-agent.js: "ek reminder lagao" ab reminder panel kholta hai (pehle roitx-brain use `task: reminder` bana deta tha). Task list ka checkbox bhi saaf kiya.
+- Supabase roitx-brain (v3) me naya command "reminder kholo" joda. roitx-brain.ts ab live version jaisa hai (multi-key rotation).
+- Reminder push live test: user ke phone par notification aayi (3:02 baje) - kaam kar raha hai.
+
 ## Dhyan rakho
 - Secrets (VAPID private key, CRON_SECRET) kabhi repo ya chat me mat daalo.
