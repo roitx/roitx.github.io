@@ -1,0 +1,64 @@
+/* Ask AI: saare extra panels ek jaisa (bottom sheet), ek ⋮ menu, koi tairta button nahi.
+   js/ask-ui.js, ask-extra.js, ask-voice-extra.js, ask-more.js, ask-last.js, ask-tidy.js yahi classes use karte hain. */
+:root{
+  --rk-bg:#0d1830; --rk-bg2:#0a1224; --rk-line:rgba(148,163,184,.2); --rk-line2:rgba(125,211,252,.35);
+  --rk-text:#e8f1fb; --rk-muted:#8da2b8; --rk-accent:#22d3ee; --rk-ok:#34d399; --rk-warn:#fbbf24;
+}
+.rk-veil{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:rkFade .18s ease-out}
+.rk-sheet{width:100%;max-width:520px;max-height:88dvh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;border:1px solid var(--rk-line2);border-bottom:0;background:linear-gradient(175deg,var(--rk-bg),var(--rk-bg2) 60%);color:var(--rk-text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;animation:rkUp .28s cubic-bezier(.2,.9,.3,1.05);box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+.rk-grab{width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin:8px auto 0;flex:none}
+.rk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px 6px;flex:none}
+.rk-head h3{margin:0;font-size:17px;font-weight:700;color:#fff}
+.rk-x{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--rk-line);background:rgba(255,255,255,.06);color:var(--rk-text);font-size:16px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rk-box{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+@keyframes rkFade{from{opacity:0}to{opacity:1}}
+@keyframes rkUp{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}
+
+.rk-label{display:block;margin:14px 0 6px;font-size:12px;font-weight:600;letter-spacing:.2px;color:var(--rk-muted)}
+.rk-label:first-child{margin-top:4px}
+.rk-note{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--rk-muted)}
+.rk-note.warn{color:var(--rk-warn)}
+
+.rk-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:12px;border:1px solid var(--rk-line2);background:rgba(34,211,238,.08);color:var(--rk-text);font:600 14px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s}
+.rk-btn:active{transform:scale(.97)}
+.rk-btn:hover{background:rgba(34,211,238,.14)}
+.rk-btn.primary{border:0;background:linear-gradient(135deg,#22d3ee,#0ea5e9);color:#04263a}
+.rk-btn.block{display:flex;width:100%;margin-top:8px}
+.rk-btn.ghost{background:transparent;border-style:dashed;border-color:var(--rk-line)}
+.rk-btn[disabled]{opacity:.5;pointer-events:none}
+.rk-row{display:flex;flex-wrap:wrap;gap:8px}
+.rk-row>.rk-btn{flex:1 1 140px}
+
+.rk-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--rk-line)}
+.rk-seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:transparent;color:#cbd8e6;font:600 13px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.rk-seg button.on{background:linear-gradient(135deg,#22d3ee,#0ea5e9);color:#04263a}
+
+.rk-input,.rk-select{display:block;box-sizing:border-box;width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--rk-line);background:rgba(255,255,255,.06);color:var(--rk-text);font:14px system-ui,sans-serif}
+.rk-input:focus,.rk-select:focus{outline:0;border-color:var(--rk-accent)}
+.rk-select option{background:#0d1830;color:#e8f1fb}
+.rk-input+.rk-input{margin-top:8px}
+
+.rk-card{border:1px solid var(--rk-line);background:rgba(255,255,255,.04);border-radius:14px;padding:12px 14px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rk-card small{display:block;color:var(--rk-muted);margin-bottom:4px}
+.rk-stat{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);font-weight:600;margin-bottom:6px}
+.rk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.rk-chips button{min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--rk-line);background:transparent;color:var(--rk-text);font:600 13px system-ui,sans-serif;cursor:pointer}
+.rk-chips button.on{background:rgba(34,211,238,.15);border-color:var(--rk-accent)}
+
+/* ⋮ menu ki list */
+.rk-menu{display:flex;flex-direction:column;gap:2px}
+.rk-menu-h{margin:12px 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--rk-muted)}
+.rk-menu-h:first-child{margin-top:2px}
+.rk-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:var(--rk-text);font:500 15px system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rk-item:hover,.rk-item:active{background:rgba(255,255,255,.07)}
+.rk-item .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(34,211,238,.1);font-size:17px}
+.rk-item small{display:block;color:var(--rk-muted);font-size:12px;font-weight:400}
+
+.msg-act .rk-more{margin-left:auto}
+.rk-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100001;max-width:86vw;padding:10px 16px;border-radius:999px;background:#0f172a;color:#e8f1fb;border:1px solid var(--rk-line2);font:600 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:rkFade .2s}
+.rk-timer{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:12px;z-index:9999;padding:6px 13px;border-radius:999px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font:700 14px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.rk-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#f43f5e;border:2px solid #0a1426}
+#toolsBtn{position:relative}
+.rk-crop canvas{display:block;width:100%;max-height:46dvh;object-fit:contain;border-radius:12px;background:#000}
+.rk-crop input[type=range]{width:100%;margin:2px 0 6px}
+.rk-input+.rk-row,.rk-note+.rk-row{margin-top:8px}

@@ -4,10 +4,11 @@
    Reminders is device ke localStorage me rehte hain, page khulte hi aur phir har 1 minute (jab tak page / app khula hai)
    check hote hain, aur notification service worker se dikhti hai (registration.showNotification), na ho to new Notification().
 
-   ⚠ HONEST LIMIT: yeh LOCAL reminders hain. App / tab poori tarah band ho to browser kabhi bhi isse nahi jagata.
-   Band app par bhi notification bhejne ke liye "Web Push" chahiye (VAPID keys + push subscription + ek server jo
-   push bheje). Aisa server is project me nahi hai; sw.js ka 'push' handler tayyar hai, bas server baaki hai.
-   Isliye page dobara khulte hi chhooti hui (pichhle 12 ghante ki) reminders ek baar dikha di jati hain.
+   Band app par bhi: permission milne par yeh device ka Web Push subscription banata hai aur reminders ko Supabase me
+   (RPC sync_study_reminders) bhej deta hai. Cron + Edge Function `send-reminders` unhe time par push karte hain.
+   Setup: supabase/migrations/20261215_study_reminders_push.sql + supabase/functions/send-reminders (DEPLOY.md dekho).
+   Server setup na ho / fail ho to yeh file pehle jaisa local reminder (app khula ho tab) chalati rehti hai.
+   Local aur push ka tag same hota hai, isliye ek hi notification dikhti hai.
 
    API:
      RoitxRemind.addTest(title, 'YYYY-MM-DD')   -> ek din pehle 6 baje shaam + test wale din 7 baje subah
@@ -48,6 +49,7 @@
     a.push(r);
     if (!write(a)) return null;
     check();
+    syncServer();
     return r.id;
   }
   function addTest(title, date) {
@@ -65,7 +67,7 @@
     if (!title || isNaN(d)) return null;
     return push({ kind: 'once', title: title, at: d.toISOString() });
   }
-  function remove(id) { write(read().filter(function (r) { return r.id !== id; })); }
+  function remove(id) { write(read().filter(function (r) { return r.id !== id; })); syncServer(); }
 
   // ---- kab bajna hai: [{key, at(ms), body}] ----
   function occurrences(r, now) {
@@ -126,10 +128,72 @@
     } finally { checking = false; }
   }
 
+  // ---- Web Push: reminders server par bhejo (band app par bhi bajein) ----
+  var VAPID_PUBLIC_KEY = 'BMYEkoJeS0XfUioxCbOxw74ZpQmow8-OaGLrYiB3Bolh2Fl4U5AXNFA-5QJ16skwIMxlc2ZzsAi9XenHbfyivEs';   // js/script.js wali hi key
+  var PUSH_STATE = 'roitx_remind_push';   // 'ok' | 'off' | 'error'
+  function pushState() { try { return localStorage.getItem(PUSH_STATE) || ''; } catch (e) { return ''; } }
+  function setPushState(v) { try { localStorage.setItem(PUSH_STATE, v); } catch (e) {} }
+  function b64ToBytes(b64) {
+    var pad = '='.repeat((4 - b64.length % 4) % 4), raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out;
+  }
+  function pushSupported() {
+    return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  }
+  function getSubscription() {
+    if (!pushSupported() || Notification.permission !== 'granted') return Promise.resolve(null);
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC_KEY) });
+      });
+    });
+  }
+  // Server ko woh reminders do jo abhi aane baaki hain
+  function upcoming(now) {
+    var out = [];
+    read().forEach(function (r) {
+      if (r.kind === 'daily') {
+        var t = parseTime(r.time); if (!t) return;
+        var d = new Date(now); d.setHours(t.h, t.m, 0, 0);
+        if (d.getTime() <= now || (r.fired && r.fired[dayKey(d)])) d.setDate(d.getDate() + 1);
+        out.push({ title: '📚 PM Roitx', body: 'Aaj ka study target: ' + r.title, tag: r.id + ':daily', due_at: d.toISOString(), repeat_daily: true, url: URL_OPEN });
+        return;
+      }
+      occurrences(r, now).forEach(function (o) {
+        if (o.at <= now || (r.fired && r.fired[o.key])) return;
+        out.push({ title: '📚 PM Roitx', body: o.body, tag: r.id + ':' + o.key, due_at: new Date(o.at).toISOString(), repeat_daily: false, url: URL_OPEN });
+      });
+    });
+    return out;
+  }
+  var syncTimer = null;
+  function syncServer() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      if (!pushSupported() || Notification.permission !== 'granted' || !window.supabaseClient) { setPushState('off'); return; }
+      getSubscription().then(function (sub) {
+        if (!sub) { setPushState('off'); return; }
+        var items = upcoming(Date.now()), tz = -new Date().getTimezoneOffset();
+        var call = items.length
+          ? window.supabaseClient.rpc('sync_study_reminders', { p_sub: JSON.parse(JSON.stringify(sub)), p_items: items, p_tz_min: tz })
+          : window.supabaseClient.rpc('clear_study_reminders', { p_endpoint: sub.endpoint });
+        return call.then(function (res) { setPushState(res && res.error ? 'error' : 'ok'); });
+      }).catch(function () { setPushState('error'); }).then(function () {
+        var el = document.querySelector('.rr-veil [data-push]'); if (el) paintPush(el);
+      });
+    }, 600);
+  }
+  function paintPush(el) {
+    var st = pushState();
+    if (st === 'ok') { el.className = 'rr-perm ok'; el.textContent = '✅ Band app par bhi reminder aayega.'; }
+    else if (st === 'error') { el.className = 'rr-perm'; el.textContent = 'Band app wala reminder abhi on nahi hua (server setup baaki). Tab / app khula ho tab reminder aayega.'; }
+    else { el.className = 'rr-perm'; el.textContent = 'Notification allow karoge to band app par bhi reminder aayega.'; }
+  }
+
   function requestPermission() {
     if (!('Notification' in window)) return Promise.resolve('unsupported');
     if (Notification.permission !== 'default') return Promise.resolve(Notification.permission);
-    try { return Promise.resolve(Notification.requestPermission()); } catch (e) { return Promise.resolve('denied'); }
+    try { return Promise.resolve(Notification.requestPermission()).then(function (p) { if (p === 'granted') syncServer(); return p; }); } catch (e) { return Promise.resolve('denied'); }
   }
 
   // ---- panel (chhota bottom sheet) ----
@@ -168,12 +232,13 @@
       '<div class="rr-sheet" role="dialog" aria-modal="true" aria-label="Reminders">' +
         '<div class="rr-head"><h3>⏰ Study reminders</h3><button class="rr-x" aria-label="Band karo">✕</button></div>' +
         '<div class="rr-perm" data-perm></div>' +
+        '<div class="rr-perm" data-push></div>' +
         '<div class="rr-row"><select data-kind><option value="daily">Roz ka target</option><option value="test">Test ki date</option></select></div>' +
         '<div class="rr-row"><input data-title type="text" maxlength="80" placeholder="Jaise: Physics ke 10 sawaal"></div>' +
         '<div class="rr-row"><input data-time type="time" value="19:00"><input data-date type="date" style="display:none"></div>' +
         '<div class="rr-row"><button class="rr-btn" data-add>+ Reminder lagao</button></div>' +
         '<div data-list></div>' +
-        '<div class="rr-note">Reminders sirf isi device par rehte hain aur tab bajte hain jab app / tab khula ho (ya phone ne use background me zinda rakha ho). Poori tarah band app par notification ke liye server-side push chahiye, jo abhi nahi hai.</div>' +
+        '<div class="rr-note">Reminder isi device ke liye hain. Band app par bhi bajne ke liye notification allow karo.</div>' +
       '</div>';
     document.body.appendChild(v);
     var $ = function (s) { return v.querySelector(s); };
@@ -183,6 +248,7 @@
     var minD = dayKey(new Date()); date.min = minD;
 
     function paint() {
+      paintPush($('[data-push]'));
       var pm = $('[data-perm]');
       if (!('Notification' in window)) { pm.className = 'rr-perm'; pm.textContent = 'Is browser me notifications support nahi hain.'; }
       else if (Notification.permission === 'granted') { pm.className = 'rr-perm ok'; pm.textContent = '✅ Notifications chalu hain.'; }
@@ -213,7 +279,7 @@
 
   window.RoitxRemind = { addTest: addTest, addDaily: addDaily, addOnce: addOnce, list: read, remove: remove, check: check, requestPermission: requestPermission, openPanel: openPanel, closePanel: closePanel };
 
-  window.addEventListener('load', function () { setTimeout(check, 1500); });
+  window.addEventListener('load', function () { setTimeout(check, 1500); setTimeout(syncServer, 3000); });
   setInterval(check, 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
 })();

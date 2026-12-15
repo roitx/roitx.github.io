@@ -1,51 +1,46 @@
-/* Folders, photo crop + text nikalo (galat jawab report: 👎 button -> js/ask-report.js) */
+/* Folders (Physics / Chemistry / Maths / Biology / Doubts) + photo crop aur "likha hua text nikalo".
+   Galat jawab report: 👎 button -> js/ask-report.js */
 (function () {
-  const win = document.getElementById('chatWindow');
-  if (!win) return;
-  const el = (tag, text, css) => { const n = document.createElement(tag); if (text) n.textContent = text; if (css) n.style.cssText = css; return n; };
-  const btn = (text, fn) => { const b = el('button', text, 'border:0;border-radius:14px;padding:7px 11px;background:#334155;color:#fff;font:600 12px system-ui;margin:3px'); b.type = 'button'; b.onclick = (e) => { e.stopPropagation(); fn(b); }; return b; };
-  function sheet() {
-    const veil = el('div', '', 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.8);display:flex;align-items:center;justify-content:center;padding:14px');
-    const box = el('div', '', 'width:100%;max-width:440px;max-height:85dvh;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:18px;padding:14px;white-space:pre-wrap');
-    veil.appendChild(box); document.body.appendChild(veil);
-    return { veil, box };
-  }
+  'use strict';
+  const UI = window.RoitxUI;
+  if (!UI) return;
   const FK = 'roitx_folders', NAMES = ['Physics', 'Chemistry', 'Maths', 'Biology', 'Doubts'];
   const load = () => { try { return JSON.parse(localStorage.getItem(FK)) || []; } catch (e) { return []; } };
   const store = (a) => { try { localStorage.setItem(FK, JSON.stringify(a.slice(0, 100))); return true; } catch (e) { return false; } };
 
-  function folders(name) {
-    const { veil, box } = sheet();
-    NAMES.forEach((n) => box.append(btn(n, () => { veil.remove(); folders(n); })));
-    box.append(btn('Band karo', () => veil.remove()));
-    load().filter((x) => x.f === name).forEach((x) => {
-      const d = el('div', x.q + '\n\n' + x.a, 'border:1px solid #475569;border-radius:12px;padding:10px;margin-top:8px');
-      d.append(el('br'), btn('Hatao', () => { store(load().filter((y) => y.id !== x.id)); d.remove(); }));
-      box.append(d);
+  // ---- folders ----
+  function open(name) {
+    name = name || NAMES[0];
+    const { box } = UI.sheet('Folders');
+    const chips = UI.el('div', '', 'rk-chips'), list = UI.el('div');
+    NAMES.forEach((n) => {
+      const b = UI.el('button', n + ' (' + load().filter((x) => x.f === n).length + ')'); b.type = 'button';
+      if (n === name) b.className = 'on';
+      b.onclick = () => open(n);
+      chips.appendChild(b);
     });
-  }
-  document.body.append((() => { const b = btn('📁', () => folders(NAMES[0])); b.style.cssText += ';position:fixed;right:10px;top:40%;z-index:900'; b.setAttribute('aria-label', 'Folders'); b.dataset.fab = 'folders'; return b; })());
-
-  function decorate() {
-    win.querySelectorAll('.msg.bot .msg-act').forEach((row) => {
-      if (row.querySelector('.al-f')) return;
-      const msg = row.closest('.msg'), body = msg.querySelector('.msg-content-body');
-      let p = msg.previousElementSibling;
-      while (p && !p.classList.contains('user')) p = p.previousElementSibling;
-      if (!body || !p) return;
-      const q = p.innerText.trim().slice(0, 300), a = () => body.innerText.trim().slice(0, 1500);
-      const f = btn('📁 Rakho', () => {
-        const { veil, box } = sheet();
-        NAMES.forEach((n) => box.append(btn(n, () => { if (store([{ id: Date.now(), f: n, q, a: a() }, ...load()])) veil.remove(); })));
-      });
-      f.className = 'al-f';
-      row.append(f);
+    const items = load().filter((x) => x.f === name);
+    if (!items.length) list.append(UI.el('p', 'Is folder me abhi kuch nahi. Kisi jawab ke ⋮ menu se "Folder me rakho" karo.', 'rk-note'));
+    items.forEach((x) => {
+      const card = UI.el('div', '', 'rk-card');
+      card.append(UI.el('small', x.q), document.createTextNode(x.a));
+      card.append(UI.btn('Hatao', () => { store(load().filter((y) => y.id !== x.id)); open(name); }, 'ghost block'));
+      list.append(card);
     });
+    box.append(chips, list);
   }
-  new MutationObserver(decorate).observe(win, { childList: true, subtree: true });
-  decorate();
 
-  // Photo crop: ask-vision ko photo milne se pehle kinare kaatne do
+  function pickFolder(ctx) {
+    const a = ctx.answer();
+    if (!ctx.q || !a) { UI.toast('Is jawab ko save nahi kar sakte'); return; }
+    const { box, close } = UI.sheet('Kis folder me rakhein?');
+    NAMES.forEach((n) => box.append(UI.btn(n, () => {
+      if (store([{ id: Date.now(), f: n, q: ctx.q, a }, ...load()])) { close(); UI.toast(n + ' folder me rakh diya ✓'); }
+    }, 'block')));
+  }
+  UI.addAction({ id: 'folder', group: 'Sambhalo', icon: '📁', label: 'Folder me rakho', hint: 'Physics, Maths, Doubts...', run: pickFolder });
+
+  // ---- photo crop: ask-vision ko photo milne se pehle kinare kaatne do ----
   let passed = false;
   document.addEventListener('change', (e) => {
     const input = e.target;
@@ -55,28 +50,36 @@
     const send = (file) => { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; passed = true; input.dispatchEvent(new Event('change')); passed = false; };
     img.onerror = () => send(original);
     img.onload = () => {
-      const { veil, box } = sheet(), c = el('canvas', '', 'width:100%;max-height:50dvh;object-fit:contain'), cut = [0, 0, 0, 0];
+      const { box, close } = UI.sheet('Photo kaato');
+      box.classList.add('rk-crop');
+      const c = UI.el('canvas'), cut = [0, 0, 0, 0];
       const draw = () => {
         const [t, b, l, r] = cut, k = Math.min(1, 1600 / Math.max(img.width, img.height));
         const w = img.width * (1 - l - r), h = img.height * (1 - t - b);
-        c.width = w * k; c.height = h * k;
+        c.width = Math.max(1, w * k); c.height = Math.max(1, h * k);
         c.getContext('2d').drawImage(img, img.width * l, img.height * t, w, h, 0, 0, c.width, c.height);
       };
       box.append(c);
       ['Upar', 'Neeche', 'Baayan', 'Daayan'].forEach((name, i) => {
-        const s = el('input', '', 'width:100%'); s.type = 'range'; s.min = 0; s.max = 45; s.value = 0;
+        const s = UI.el('input'); s.type = 'range'; s.min = 0; s.max = 45; s.value = 0;
+        s.setAttribute('aria-label', name + ' se kaato');
         s.oninput = () => { cut[i] = s.value / 100; draw(); };
-        box.append(el('div', name + ' se kaato'), s);
+        box.append(UI.el('span', name + ' se kaato', 'rk-label'), s);
       });
       const done = (text) => c.toBlob((blob) => {
-        veil.remove(); URL.revokeObjectURL(url);
+        close(); URL.revokeObjectURL(url);
         send(new File([blob], 'crop.jpg', { type: 'image/jpeg' }));
         const t = document.getElementById('chatInput');
         if (text && t && !t.value) { t.value = text; t.dispatchEvent(new Event('input', { bubbles: true })); }
       }, 'image/jpeg', 0.9);
-      box.append(btn('Photo lagao', () => done()), btn('Likha hua text nikalo', () => done('Is photo me likha hua (haath se likha bhi) poora text jaisa hai waisa likh do.')), btn('Cancel', () => veil.remove()));
+      const row = UI.el('div', '', 'rk-row');
+      row.style.marginTop = '12px';
+      row.append(UI.btn('Photo lagao', () => done(), 'primary'), UI.btn('Likha hua text nikalo', () => done('Is photo me likha hua (haath se likha bhi) poora text jaisa hai waisa likh do.')));
+      box.append(row, UI.btn('Cancel', () => { close(); URL.revokeObjectURL(url); }, 'ghost block'));
       draw();
     };
     img.src = url;
   }, true);
+
+  window.RoitxFolders = { open };
 })();

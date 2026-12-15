@@ -77,7 +77,7 @@ const OPTIONAL_ASSETS = [
   './calendar.html', './css/calendar.css', './js/calendar.js', './js/mini-state.js', './calendar.png',
   './js/auth.js', './js/supabase.js',
   // Ask AI offline: page + uski saari local CSS/JS (?v= badla ho to fetch handler ignoreSearch se purani copy dikhata hai)
-  './ask-chat.html', './css/ask-chat-ui.css', './css/ai-face.css', './js/activity-log.js', './js/roitx-agent.js', './js/ask-sanitize.js', './js/ask-stream.js', './js/ask-history.js', './js/ask-letters.js', './js/ask-widgets.js', './js/ask-diagrams.js', './js/ask-voice.js', './js/ask-chat.js', './js/ask-tutor.js', './js/ask-extra.js', './js/ask-voice-extra.js', './js/ask-more.js', './js/ask-last.js', './js/ask-tidy.js', './js/ask-report.js', './js/ask-remind.js', './js/ask-vision.js', './js/ask-chat-ui.js', './js/ai-face-anim.js', './js/ai-face.js', './assets/icons/pwa-192.png',
+  './ask-chat.html', './css/ask-chat-ui.css', './css/ask-polish.css', './js/ask-ui.js', './css/ai-face.css', './js/activity-log.js', './js/roitx-agent.js', './js/ask-sanitize.js', './js/ask-stream.js', './js/ask-history.js', './js/ask-letters.js', './js/ask-widgets.js', './js/ask-diagrams.js', './js/ask-voice.js', './js/ask-chat.js', './js/ask-tutor.js', './js/ask-extra.js', './js/ask-voice-extra.js', './js/ask-more.js', './js/ask-last.js', './js/ask-tidy.js', './js/ask-report.js', './js/ask-remind.js', './js/ask-vision.js', './js/ask-chat-ui.js', './js/ai-face-anim.js', './js/ai-face.js', './assets/icons/pwa-192.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'   // ask-chat ka client offline load ho sake (MathJax / mathjs offline nahi hote)
 ];
 
@@ -223,6 +223,7 @@ self.addEventListener('push', function(event) {
     data: { url: finalUrl },
     vibrate: [200, 100, 200]
   };
+  if (data.tag) options.tag = String(data.tag);   // same tag = dobara nahi dikhti (study reminder local + push)
 
   event.waitUntil(
     Promise.all([

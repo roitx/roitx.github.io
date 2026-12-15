@@ -515,7 +515,7 @@
         '<div class="vp-list">' + rows + '</div>' +
         '<button type="button" class="vp-auto" data-vi="auto" onclick="setAskChatVoice(\'auto\')">♻️ Auto — best voice khud chune</button>' +
         '<button type="button" class="vp-test" onclick="testAskChatVoice()">🔊 Abhi ki awaaz sunao</button>' +
-        '<button type="button" class="vp-more" onclick="var f=document.querySelector(\'[data-fab=voice]\');if(f)f.click()">⚙️ Speed, pitch, Baat mode</button>' +
+        '<button type="button" class="vp-more" onclick="if(window.RoitxVoicePanel)RoitxVoicePanel.open()">⚙️ Speed, pitch, Baat mode</button>' +
       '</div>', true, true);
     refreshVoiceCards();
   }

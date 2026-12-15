@@ -66,3 +66,26 @@ Supabase -> SQL Editor me is order me:
 3. `supabase/migrations/20261214_ai_usage_admin.sql`
 
 Phir admin panel me do naye button: galat jawab reports (`admin-ai-reports.html`) aur usage (`admin-usage.html`).
+
+
+---
+
+# Study reminders (band app par bhi) — Web Push
+
+Pehle se tumhare paas hai: VAPID public key (`js/script.js`), push subscription, aur broadcast ke liye `web-push` function.
+Ye naya hissa sirf *personal* reminders ke liye hai (har device ke apne reminders):
+
+1. SQL Editor me `supabase/migrations/20261215_study_reminders_push.sql` run karo.
+2. Edge Functions -> New function -> naam `send-reminders` -> `supabase/functions/send-reminders/index.ts` paste -> Deploy (JWT verify OFF).
+3. Edge Functions -> Secrets me daalo:
+   - `VAPID_PUBLIC_KEY`  = wahi jo `js/script.js` me hai
+   - `VAPID_PRIVATE_KEY` = us key-pair ki private key (wahi jo tumhare `web-push` function me lagi hai)
+   - `VAPID_SUBJECT`     = `mailto:tumhari-email@example.com`
+   - `CRON_SECRET`       = koi lamba random text
+4. Database -> Extensions me `pg_cron` aur `pg_net` ON karo, phir SQL Editor me migration ke neeche wala `cron.schedule(...)` snippet chalao
+   (`YOUR_CRON_SECRET` ki jagah wahi CRON_SECRET).
+5. Test: ask-chat -> Tools -> Padhai reminder -> Allow karo -> "Roz" ka reminder 2 minute aage ka lagao -> app band karo ->
+   notification aani chahiye. Na aaye to Edge Functions -> send-reminders -> Logs dekho.
+
+Agar `VAPID_PRIVATE_KEY` pata na ho (web-push function me dekho ya key-pair dobara banao: `npx web-push generate-vapid-keys`),
+to nayi key banane par `js/script.js` ki public key bhi badalni padegi aur sabko dobara notification allow karna padega.
