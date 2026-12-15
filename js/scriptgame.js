@@ -499,7 +499,7 @@ async function fetchLeaderboard(shipMode) {
         if (gameData && gameData.length > 0) {
             const userIds = gameData.map(g => g.id);
             const { data: profilesData } = await window.supabaseClient
-                .from('public_profiles')
+                .from('public_profiles_basic')
                 .select('id, full_name, avatar_url')
                 .in('id', userIds);
 
