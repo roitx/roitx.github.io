@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Admin - AI Reports | PM-Roit</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<style>
+  :root{--bg:#080c14;--card:rgba(17,24,39,.78);--cyan:#00d2ff;--txt:#f8fafc;--mut:#94a3b8;--line:rgba(0,210,255,.2);--bad:#ff4757;--ok:#2ed573}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:1.2rem;margin:0}
+  a.back{color:var(--cyan);text-decoration:none;font-size:.9rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  select,input,button{font:inherit;color:var(--txt);background:#111a2b;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  input{flex:1;min-width:160px}
+  button{cursor:pointer}
+  button.pri{background:linear-gradient(135deg,#00d2ff,#0072ff);border:0;font-weight:700;color:#04121f}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{font-size:.78rem;padding:5px 10px;border-radius:999px;background:rgba(0,210,255,.1);border:1px solid var(--line)}
+  .rep{border-left:3px solid var(--bad)}
+  .rep.resolved{border-left-color:var(--ok);opacity:.75}
+  .meta{font-size:.78rem;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .rs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .rs span{background:rgba(255,71,87,.12);border:1px solid rgba(255,71,87,.3);color:#ffb4bb;font-size:.78rem;padding:3px 9px;border-radius:999px}
+  .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin:8px 0 3px}
+  .txt{white-space:pre-wrap;word-break:break-word;font-size:.88rem;background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px;max-height:150px;overflow:auto}
+  .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .empty{text-align:center;color:var(--mut);padding:28px 10px}
+  .err{color:#ff8f99}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>👎 AI Jawab Reports</h1>
+    <a class="back" href="admin-panel.html">← Admin Panel</a>
+  </header>
+
+  <section class="card">
+    <div class="bar">
+      <select id="fStatus"><option value="new">Naye</option><option value="resolved">Resolved</option><option value="all">Sab</option></select>
+      <input id="fSearch" type="search" placeholder="Sawaal / jawab / reason me dhoondo...">
+      <button id="btnReload" class="pri">Refresh</button>
+      <button id="btnCsv">CSV</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div id="list"><div class="empty">Loading...</div></div>
+</div>
+
+<script src="js/guard.js"></script>
+<script>
+(async () => { await requirePermission('admin_panel'); })();
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows = [];
+const $ = id => document.getElementById(id);
+
+async function load() {
+  $('list').innerHTML = '<div class="empty">Loading...</div>';
+  const { data, error } = await window.supabaseClient
+    .from('ai_feedback_reports').select('*').order('created_at', { ascending: false }).limit(500);
+  if (error) {
+    $('list').innerHTML = `<div class="card err">Error: ${esc(error.message)}<br><small>Agar table nahi hai to supabase/migrations/20261214_ai_feedback_reports.sql run karo.</small></div>`;
+    return;
+  }
+  rows = data || [];
+  render();
+}
+
+function filtered() {
+  const st = $('fStatus').value, q = $('fSearch').value.trim().toLowerCase();
+  return rows.filter(r => (st === 'all' || r.status === st) &&
+    (!q || [r.question, r.answer, r.details, (r.reasons || []).join(' '), r.user_email].join(' ').toLowerCase().includes(q)));
+}
+
+function render() {
+  const list = filtered();
+  const count = {};
+  list.forEach(r => (r.reasons || []).forEach(x => { count[x] = (count[x] || 0) + 1; }));
+  $('stats').innerHTML = `<span class="chip">Total: ${list.length}</span>` +
+    Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `<span class="chip">${esc(k)}: ${v}</span>`).join('');
+  if (!list.length) { $('list').innerHTML = '<div class="empty">Koi report nahi 🎉</div>'; return; }
+  $('list').innerHTML = list.map(r => `
+    <article class="card rep ${r.status === 'resolved' ? 'resolved' : ''}">
+      <div class="meta"><span>${esc(new Date(r.created_at).toLocaleString())}</span><span>${esc(r.user_email || 'Guest')}</span><span>${esc(r.lang || '')}</span></div>
+      <div class="rs">${(r.reasons || []).map(x => `<span>${esc(x)}</span>`).join('')}</div>
+      ${r.details ? `<div class="lbl">User ne likha</div><div class="txt">${esc(r.details)}</div>` : ''}
+      <div class="lbl">Sawaal</div><div class="txt">${esc(r.question || '-')}</div>
+      <div class="lbl">AI ka jawab</div><div class="txt">${esc(r.answer || '-')}</div>
+      <div class="acts">
+        <button data-id="${r.id}" data-act="${r.status === 'resolved' ? 'reopen' : 'resolve'}">${r.status === 'resolved' ? 'Wapas kholo' : '✔ Resolved'}</button>
+        <button data-id="${r.id}" data-act="del">Delete</button>
+      </div>
+    </article>`).join('');
+}
+
+$('list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = +b.dataset.id, act = b.dataset.act;
+  let res;
+  if (act === 'del') { if (!confirm('Ye report delete karein?')) return; res = await window.supabaseClient.from('ai_feedback_reports').delete().eq('id', id); }
+  else res = await window.supabaseClient.from('ai_feedback_reports').update({ status: act === 'resolve' ? 'resolved' : 'new' }).eq('id', id);
+  if (res.error) return alert('Error: ' + res.error.message);
+  if (act === 'del') rows = rows.filter(r => r.id !== id); else rows.find(r => r.id === id).status = act === 'resolve' ? 'resolved' : 'new';
+  render();
+});
+
+function csvCell(v) { v = String(v ?? '').replace(/"/g, '""'); return /^[=+\-@]/.test(v) ? `"'${v}"` : `"${v}"`; }   // Excel formula injection se bachav
+$('btnCsv').onclick = () => {
+  const head = ['time', 'email', 'status', 'reasons', 'details', 'question', 'answer'];
+  const body = filtered().map(r => [r.created_at, r.user_email, r.status, (r.reasons || []).join(' | '), r.details, r.question, r.answer].map(csvCell).join(','));
+  const url = URL.createObjectURL(new Blob(['﻿' + [head.join(',')].concat(body).join('\n')], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'ai-reports.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('btnReload').onclick = load; $('fStatus').onchange = render; $('fSearch').oninput = render;
+window.addEventListener('load', load);
+</script>
+</body>
+</html>

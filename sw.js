@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.5.0.1)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.9.3.1)
 
    Koi bhi file badlo (index.html, js/calendar.js, css/calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.9.2.7';
+const CACHE_NAME = 'roitx-study-cache-v3.9.3.1';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
@@ -25,6 +25,8 @@ const CACHE_NAME = 'roitx-study-cache-v3.9.2.7';
      icon : wifi-off | calc | calendar | image | home | zap | file | book | timer | sigma | spark | star | cap | test | history | download | refresh | message | info
      note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
 const WHATS_NEW = [
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Natural awaaz ab chalti hai, Female / Male voice picker, aur 👎 reports admin tak pahunchte hain' },
+  { page: 'Ask AI', path: '/ask-chat.html', icon: 'wifi-off', note: 'Ask AI ab internet ke bina bhi khulta hai (purani chat dikhti hai), aur study reminders mil sakte hain' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Naya Tools button (chapter test, focus + quiz, chat search), awaaz ki speed aur voice chuno, Baat mode, aur jawab se flashcard banao (1, 3, 7 din me revision), aur ek tap me Hindi, English, 2 marks ya 5 marks jawab' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Ab jawab natural, insaan jaisi awaaz me bolta hai (Hindi + English), aur mic wapas sahi jagah dikhta hai' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Chat me jode task ab Study Timer me bhi dikhte hain, aur "aaj kitna padha" Study Timer ke hisaab se batata hai' },
@@ -70,13 +72,13 @@ const ASSETS = [
 // Quick Tools offline khulein isliye: Calculator + Calendar (HTML ke saath unki CSS/JS bhi).
 // Inme se koi file na mile to install fail nahi hoga (alag-alag cache hoti hain).
 const OPTIONAL_ASSETS = [
-  './js/ask-tidy.js?v=5f512ee6',
-  './js/ask-last.js?v=ce18a611',
   './calculator.html', './css/calculator.css', './css/calc-tools.css', './js/calculator.js', './js/calc-ext.js', './js/calc-graph.js',
   './js/calc-more.js', './js/calc-plus.js', './js/calc-polish.js', './js/calc-tools.js', './js/calc-wow.js',
   './calendar.html', './css/calendar.css', './js/calendar.js', './js/mini-state.js', './calendar.png',
   './js/auth.js', './js/supabase.js',
-  './ask-chat.html', './css/ai-face.css?v=74aa95e5', './css/ask-chat-ui.css?v=9e64fb38', './js/activity-log.js', './js/roitx-agent.js?v=fdc9f4f8', './js/calendar.js', './js/ask-sanitize.js?v=9e669e7b', './js/ask-stream.js?v=dd00f8b3', './js/ask-history.js?v=9e2788dc', './js/ask-letters.js?v=7cca8035', './js/ask-widgets.js?v=44a982a8', './js/ask-diagrams.js?v=046b6753', './js/ask-chat.js?v=6e76bd24', './js/ask-tutor.js?v=9c9814e0', './js/ask-extra.js?v=4a28b63f', './js/ask-voice-extra.js?v=a39438ed', './js/ask-more.js?v=f512842f', './js/ask-vision.js?v=ea18e56e', './js/ask-chat-ui.js?v=2e6a12a1', './js/ai-face-anim.js?v=75ac984e', './js/ai-face.js?v=9998f9f7'
+  // Ask AI offline: page + uski saari local CSS/JS (?v= badla ho to fetch handler ignoreSearch se purani copy dikhata hai)
+  './ask-chat.html', './css/ask-chat-ui.css', './css/ai-face.css', './js/activity-log.js', './js/roitx-agent.js', './js/ask-sanitize.js', './js/ask-stream.js', './js/ask-history.js', './js/ask-letters.js', './js/ask-widgets.js', './js/ask-diagrams.js', './js/ask-voice.js', './js/ask-chat.js', './js/ask-tutor.js', './js/ask-extra.js', './js/ask-voice-extra.js', './js/ask-more.js', './js/ask-last.js', './js/ask-tidy.js', './js/ask-report.js', './js/ask-remind.js', './js/ask-vision.js', './js/ask-chat-ui.js', './js/ai-face-anim.js', './js/ai-face.js', './assets/icons/pwa-192.png',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'   // ask-chat ka client offline load ho sake (MathJax / mathjs offline nahi hote)
 ];
 
 // 1. Install Event: Assets ko cache mein save karna
@@ -160,7 +162,8 @@ self.addEventListener('fetch', event => {
         }
         return networkResponse;
       } catch (err) {
-        const cached = await caches.match(req);
+        // ?v= / ?query badli ho to bhi purani saved copy dikha do (offline me kuch na dikhne se behtar)
+        const cached = (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true }));
         return cached || caches.match('./offline.html');
       }
     })());
@@ -178,7 +181,7 @@ self.addEventListener('fetch', event => {
           putRuntime(req, networkResponse);
         }
         return networkResponse;
-      }).catch(() => cached);
+      }).catch(() => cached || caches.match(req, { ignoreSearch: true }));   // offline + ?v= badla: purani version chalao
       return cached || refresh;
     })
   );
@@ -239,10 +242,14 @@ self.addEventListener('push', function(event) {
 });
 
 // 4. Notification Click Event: Click hone par app kholna aur badge clear karna
+// (push ya js/ask-remind.js ki local reminder dono yahin aati hain; data.url relative bhi ho sakta hai)
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
 
-  const targetUrl = event.notification.data && event.notification.data.url ? event.notification.data.url : '/index.html';
+  const raw = event.notification.data && event.notification.data.url ? event.notification.data.url : '/index.html';
+  let target;
+  try { target = new URL(raw, self.registration.scope).href; } catch (e) { target = new URL('/index.html', self.location.origin).href; }
+  const samePage = (a, b) => { try { const x = new URL(a), y = new URL(b); return x.origin === y.origin && x.pathname === y.pathname; } catch (e) { return false; } };
 
   event.waitUntil(
     Promise.all([
@@ -259,12 +266,12 @@ self.addEventListener('notificationclick', function(event) {
       clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
         for (let i = 0; i < windowClients.length; i++) {
           const client = windowClients[i];
-          if (client.url === targetUrl && 'focus' in client) {
+          if (samePage(client.url, target) && 'focus' in client) {
             return client.focus();
           }
         }
         if (clients.openWindow) {
-          return clients.openWindow(targetUrl);
+          return clients.openWindow(target);
         }
       })
     ])

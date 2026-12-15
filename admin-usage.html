@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Admin - AI Usage | PM-Roit</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<style>
+  :root{--bg:#080c14;--card:rgba(17,24,39,.78);--cyan:#00d2ff;--txt:#f8fafc;--mut:#94a3b8;--line:rgba(0,210,255,.2)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:1.2rem;margin:0} h2{font-size:.95rem;margin:0 0 10px;color:var(--cyan)}
+  a.back{color:var(--cyan);text-decoration:none;font-size:.9rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  label{font-size:.8rem;color:var(--mut);display:flex;align-items:center;gap:6px}
+  select,input,button{font:inherit;color:var(--txt);background:#111a2b;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  input[type=number]{width:90px}
+  button{cursor:pointer} button.pri{background:linear-gradient(135deg,#00d2ff,#0072ff);border:0;font-weight:700;color:#04121f}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .kpi{background:rgba(255,255,255,.04);border-radius:12px;padding:12px}
+  .kpi b{display:block;font-size:1.4rem} .kpi span{font-size:.75rem;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.07)}
+  th{color:var(--mut);font-weight:600;font-size:.75rem}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .bw{height:8px;background:rgba(255,255,255,.06);border-radius:4px;min-width:60px} .bw i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#00d2ff,#0072ff)}
+  .scroll{overflow-x:auto}
+  .note{font-size:.76rem;color:var(--mut);line-height:1.5;margin-top:8px}
+  .err{color:#ff8f99}
+  td.who{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📊 AI Usage &amp; Kharch</h1>
+    <a class="back" href="admin-panel.html">← Admin Panel</a>
+  </header>
+
+  <section class="card">
+    <div class="bar">
+      <label>Din <select id="days"><option value="2">2</option><option value="7" selected>7</option><option value="14">14</option><option value="30">30</option></select></label>
+      <label>Kharch / request <input id="cost" type="number" min="0" step="0.01" value="0.15"></label>
+      <label>Currency <input id="cur" type="text" maxlength="3" value="₹" style="width:56px"></label>
+      <button id="reload" class="pri">Refresh</button>
+    </div>
+    <div class="note">Kharch sirf andaza hai: requests × aapka diya hua per-request rate (Groq / Gemini ka asli bill alag dekhein). Rate-limit se bahar rehne wale team / admin users ginti me nahi aate.</div>
+  </section>
+
+  <div id="out"><div class="card">Loading...</div></div>
+</div>
+
+<script src="js/guard.js"></script>
+<script>
+(async () => { await requirePermission('admin_panel'); })();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+try { $('cost').value = localStorage.getItem('roitx_usage_cost') || $('cost').value; $('cur').value = localStorage.getItem('roitx_usage_cur') || $('cur').value; } catch (e) {}
+let data = [], names = {};
+
+async function load() {
+  $('out').innerHTML = '<div class="card">Loading...</div>';
+  const sb = window.supabaseClient;
+  // aaj ke rate-limit counters ko history table me daalo (sirf admin chala sakta hai)
+  const snap = await sb.rpc('admin_usage_snapshot');
+  const since = new Date(Date.now() - (+$('days').value) * 86400000).toISOString().slice(0, 10);
+  const { data: rows, error } = await sb.from('ai_usage_daily').select('*').gte('day', since).order('day', { ascending: false }).limit(5000);
+  if (error) {
+    $('out').innerHTML = `<div class="card err">Error: ${esc(error.message)}<br><small>supabase/migrations/20261214_ai_usage_admin.sql run karo.</small></div>`;
+    return;
+  }
+  data = rows || [];
+  names = {};
+  const ids = [...new Set(data.map(r => r.who).filter(w => w.startsWith('u:')).map(w => w.slice(2)))].slice(0, 200);
+  if (ids.length) {
+    const p = await sb.from('profiles').select('id,email,full_name').in('id', ids);   // fail ho to sirf id dikhegi
+    (p.data || []).forEach(x => { names['u:' + x.id] = x.full_name || x.email || x.id; });
+  }
+  render(snap.error ? snap.error.message : '');
+}
+
+function group(keyFn) { const m = new Map(); data.forEach(r => { const k = keyFn(r); m.set(k, (m.get(k) || 0) + r.hits); }); return [...m.entries()]; }
+function table(head, rows, cost) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div class="scroll"><table><tr><th>${head}</th><th class="n">Requests</th><th class="n">Kharch</th><th></th></tr>` +
+    rows.map(([k, v]) => `<tr><td class="who" title="${esc(k)}">${esc(names[k] || k)}</td><td class="n">${fmt(v)}</td><td class="n">${esc($('cur').value)}${fmt(v * cost)}</td><td style="width:30%"><div class="bw"><i style="width:${v / max * 100}%"></i></div></td></tr>`).join('') +
+    '</table></div>';
+}
+
+function render(warn) {
+  const cost = Math.max(0, parseFloat($('cost').value) || 0), cur = esc($('cur').value);
+  try { localStorage.setItem('roitx_usage_cost', String(cost)); localStorage.setItem('roitx_usage_cur', $('cur').value); } catch (e) {}
+  const total = data.reduce((s, r) => s + r.hits, 0);
+  const users = new Set(data.filter(r => r.who.startsWith('u:')).map(r => r.who)).size;
+  const guests = new Set(data.filter(r => !r.who.startsWith('u:')).map(r => r.who)).size;
+  const byDay = group(r => r.day).sort((a, b) => b[0].localeCompare(a[0]));
+  const byFn = group(r => r.scope).sort((a, b) => b[1] - a[1]);
+  const byWho = group(r => r.who).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  $('out').innerHTML = (warn ? `<div class="card err">Snapshot: ${esc(warn)}</div>` : '') +
+    `<div class="card"><div class="kpis">
+      <div class="kpi"><b>${fmt(total)}</b><span>Total requests</span></div>
+      <div class="kpi"><b>${cur}${fmt(total * cost)}</b><span>Andaza kharch</span></div>
+      <div class="kpi"><b>${users}</b><span>Logged-in users</span></div>
+      <div class="kpi"><b>${guests}</b><span>Guest (IP)</span></div></div></div>` +
+    `<div class="card"><h2>Din ke hisaab se</h2>${data.length ? table('Din', byDay, cost) : '<div class="note">Abhi koi data nahi.</div>'}</div>` +
+    `<div class="card"><h2>Function ke hisaab se</h2>${table('Function (scope)', byFn, cost)}<div class="note">ai = chat / solver, gen = generators (tests, flashcards etc.)</div></div>` +
+    `<div class="card"><h2>Top 15 users / IP</h2>${table('User / IP', byWho, cost)}<div class="note">History tabhi banti hai jab ye page har 2 din me kam se kam ek baar khule (rate-limit rows 2 din baad saaf hoti hain).</div></div>`;
+}
+$('reload').onclick = load; $('days').onchange = load; $('cost').oninput = () => render(''); $('cur').oninput = () => render('');
+window.addEventListener('load', load);
+</script>
+</body>
+</html>

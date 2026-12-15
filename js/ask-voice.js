@@ -37,8 +37,11 @@
 
   function pref() { try { return localStorage.getItem('roitx_neural_voice') || 'female'; } catch (e) { return 'female'; } }
   function userRate() {
-    try { var v = parseFloat(localStorage.getItem('roitx_tts_rate')); if (v >= 0.6 && v <= 1.6) return v; } catch (e) {}
-    return 0.95;
+    var r = 0.95;
+    try { var v = parseFloat(localStorage.getItem('roitx_tts_rate')); if (v >= 0.6 && v <= 1.6) r = v; } catch (e) {}
+    // "Awaaz" panel (ask-voice-extra.js) ki Speed bhi lagao
+    try { var x = JSON.parse(localStorage.getItem('roitx_voice_extra')); if (x && x.rate >= 0.5 && x.rate <= 2) r *= x.rate; } catch (e) {}
+    return Math.max(0.6, Math.min(1.6, r));
   }
   // ask-chat ka default 0.95 hai; neural voice ki apni natural speed hoti hai, isliye 0.95 => 0%
   function ratePct() { return Math.max(-40, Math.min(40, Math.round((userRate() / 0.95 - 1) * 100))); }
@@ -269,5 +272,5 @@
     if (document.hidden && current) current.abort();
   });
 
-  root.RoitxVoice = { speak: speak, ok: ok, unlock: unlock, version: 1 };
+  root.RoitxVoice = { speak: speak, ok: ok, unlock: unlock, speaking: function () { return !!current; }, version: 2 };
 })(window);

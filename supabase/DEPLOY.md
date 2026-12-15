@@ -54,3 +54,15 @@ Agar `smart-task-stream` deploy nahi hai to bhi chat chalegi (purane route par, 
 - Greeting hamesha browser (Web Speech) awaaz se bolti hai.
 - Awaaz badalni ho: console me `localStorage.roitx_neural_voice='male'` (ya `'female'`). Sirf browser wali awaaz: `'off'`.
 - Limit (default): guest 30/min, 500/din; login 60/min, 1500/din. Badalne ke liye secrets `RL_TTS_PER_MIN`, `RL_TTS_PER_DAY`, `RL_TTS_USER_PER_MIN`, `RL_TTS_USER_PER_DAY`.
+
+
+---
+
+# Reports aur usage dashboard — SQL ek baar run karo
+
+Supabase -> SQL Editor me is order me:
+1. `supabase/migrations/20261209_api_rate_limits.sql` (pehle se chalaya ho to chhod do)
+2. `supabase/migrations/20261214_ai_feedback_reports.sql`
+3. `supabase/migrations/20261214_ai_usage_admin.sql`
+
+Phir admin panel me do naye button: galat jawab reports (`admin-ai-reports.html`) aur usage (`admin-usage.html`).

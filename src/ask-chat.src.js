@@ -336,18 +336,25 @@
         if (window.activeSpeakerBtn === btn) window.activeSpeakerBtn = null;
       }
     }
+    let neuralSess = null;     // natural (Edge) awaaz ki session, js/ask-voice.js
     function finishAll() {
       if (ended) return;
       ended = true;
       stopLoop();
       setBtn(false);
       if (activeSession === session) activeSession = null;
+      if (neuralSess) { try { neuralSess.abort(); } catch (e) {} neuralSess = null; }
       revealTo(words.length - 1);
       onDone();
     }
     const session = { abort: finishAll };
     activeSession = session;
 
+    // Browser (Web Speech) wali awaaz: natural awaaz na chale / fail ho to yahi bolti hai
+    let browserStarted = false;
+    function startBrowserVoice() {
+      if (browserStarted) return;
+      browserStarted = true;
     whenVoicesReady(() => {
       if (token !== speechToken || ended) return;
 
@@ -449,6 +456,27 @@
 
       setTimeout(() => playChunk(0), 120); // cancel() ke baad chhota gap
     });
+    }
+
+    // Natural awaaz pehle (agar on hai, net hai aur user ne list se koi browser voice nahi chuni), warna browser wali
+    const pickedBrowserVoice = !!voiceSaved();
+    if (!opts.noNeural && !pickedBrowserVoice && window.RoitxVoice && window.RoitxVoice.ok()) {
+      neuralSess = window.RoitxVoice.speak({
+        words: words,
+        weights: startW,
+        btn: btn,
+        reveal: revealTo,
+        done: finishAll,
+        fail: function () {
+          if (ended || token !== speechToken) return;
+          neuralSess = null;
+          startBrowserVoice();
+        }
+      });
+      if (!neuralSess) startBrowserVoice();
+    } else {
+      startBrowserVoice();
+    }
   }
 
   // ---- VOICE PICKER: chat me "voice" likho ya Quick Commands > Voice ----
@@ -487,6 +515,7 @@
         '<div class="vp-list">' + rows + '</div>' +
         '<button type="button" class="vp-auto" data-vi="auto" onclick="setAskChatVoice(\'auto\')">♻️ Auto — best voice khud chune</button>' +
         '<button type="button" class="vp-test" onclick="testAskChatVoice()">🔊 Abhi ki awaaz sunao</button>' +
+        '<button type="button" class="vp-more" onclick="var f=document.querySelector(\'[data-fab=voice]\');if(f)f.click()">⚙️ Speed, pitch, Baat mode</button>' +
       '</div>', true, true);
     refreshVoiceCards();
   }
@@ -506,11 +535,15 @@
       if (auto) auto.classList.toggle('on', !saved);
       const hint = card.querySelector('[data-vp-hint]');
       if (hint) {
+        const natural = !saved && window.RoitxVoice && window.RoitxVoice.ok();
         const v = pickBestVoice(selectedLanguage === 'hi' ? 'hi-IN' : 'en-IN');
-        hint.textContent = g === 'auto' ? ''
-          : (v && voiceGuess(v) && voiceGuess(v) !== (g === 'female' ? 'f' : 'm')
-              ? 'Is device par ' + (g === 'female' ? 'female' : 'male') + ' naam ki voice nahi mili, isliye awaaz ka pitch badal diya hai.'
-              : (v && !voiceGuess(v) && g === 'male' ? 'Is device ki voices ka gender pata nahi chalta, isliye male ke liye pitch gehra kiya hai.' : ''));
+        const want = g === 'female' ? 'f' : 'm';
+        let t = natural ? 'Natural HD awaaz chal rahi hai (internet chahiye). Neeche list se voice chunoge to wahi bajegi.' : '';
+        if (!natural && g !== 'auto' && v) {
+          if (voiceGuess(v) && voiceGuess(v) !== want) t = 'Is device par ' + (g === 'female' ? 'female' : 'male') + ' naam ki voice nahi mili, isliye pitch badal diya hai.';
+          else if (!voiceGuess(v) && g === 'male') t = 'Is device ki voices ka gender pata nahi chalta, isliye male ke liye pitch gehra kiya hai.';
+        }
+        hint.textContent = t;
       }
     });
   }
@@ -532,7 +565,7 @@
         localStorage.setItem('roitx_voice_name', v.name);
         // Gender wali voice chuni to type bhi usi ke hisab se; nahi to jo chuna tha wahi rahe
         const guess = voiceGuess(v);
-        if (guess && getVoiceGender() !== 'auto') localStorage.setItem('roitx_voice_gender', guess === 'f' ? 'female' : 'male');
+        if (guess) localStorage.setItem('roitx_voice_gender', guess === 'f' ? 'female' : 'male');
       }
     } catch (e) {}
     userGestureSeen = true;
@@ -544,17 +577,9 @@
     if (g !== 'female' && g !== 'male') g = 'auto';
     const want = g === 'female' ? 'f' : g === 'male' ? 'm' : '';
     try {
-      if (g === 'auto') localStorage.removeItem('roitx_voice_gender');
-      else localStorage.setItem('roitx_voice_gender', g);
-      // Pehle se chuni voice ulte gender ki ho to usi language ki sahi gender wali voice chun lo
-      const sn = localStorage.getItem('roitx_voice_name');
-      const sv = sn && cachedVoices.find(v => v.name === sn);
-      if (sv && want && voiceGuess(sv) && voiceGuess(sv) !== want) {
-        const base = s => String(s || '').toLowerCase().replace('_', '-').split('-')[0];
-        const alt = cachedVoices.find(v => base(v.lang) === base(sv.lang) && voiceGuess(v) === want);
-        if (alt) localStorage.setItem('roitx_voice_name', alt.name);
-        else localStorage.removeItem('roitx_voice_name');
-      }
+      if (g === 'auto') { localStorage.removeItem('roitx_voice_gender'); localStorage.removeItem('roitx_neural_voice'); }
+      else { localStorage.setItem('roitx_voice_gender', g); localStorage.setItem('roitx_neural_voice', g); }   // natural awaaz bhi isi gender me
+      localStorage.removeItem('roitx_voice_name');   // gender badalne par list wali purani voice hatao (natural / best voice gender ke hisab se)
     } catch (e) {}
     userGestureSeen = true;
     refreshVoiceCards();
@@ -562,6 +587,8 @@
     speakSynced(VP_SAMPLE, {});
   };
 
+  window.__askSpeakText = function (t) { userGestureSeen = true; speakSynced(String(t || ''), {}); };
+  window.__askShowVoicePicker = showVoicePicker;
   window.testAskChatVoice = function () { userGestureSeen = true; speakSynced(VP_SAMPLE, {}); };
 
   // Purana function bhi kaam karta rahe (sirf bolne ke liye, typing sync ke bina)
@@ -1546,6 +1573,7 @@ function addBotMsg(content, isHTML = false, silent = false, instant = false, opt
   if (isSpeechEnabledGlobally && 'speechSynthesis' in window) {
     speakSynced(vis, {
       btn: speakerBtn,
+      noNeural: !!(opts && opts.finishOnPause),   // greeting hamesha browser awaaz (server par bojh nahi)
       onReveal: revealChars,
       onDone: complete,
       onFail: plainTyper

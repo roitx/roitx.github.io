@@ -47,7 +47,7 @@
       if (!ss) return;
       ss.cancel();
       ss.getVoices().filter((v) => /^(hi|en-IN)/.test(v.lang)).forEach((v) => {
-        const u = new SpeechSynthesisUtterance(v.name); u.voice = v; u.lang = v.lang; ss.speak(u);
+        const u = new SpeechSynthesisUtterance(v.name); u.__raw = true; u.voice = v; u.lang = v.lang; ss.speak(u);
       });
     }),
     btn('Band karo', () => { panel.hidden = true; }));
@@ -73,7 +73,7 @@
     showStreak();
   }).observe(win, { childList: true });
 
-  const light = el('style', '#chatWindow{filter:invert(.92) hue-rotate(180deg)}#chatWindow img,#chatWindow svg{filter:invert(1) hue-rotate(180deg)}');
+  const light = el('style', 'html{filter:invert(.92) hue-rotate(180deg)}img,video,canvas,.ai-face{filter:invert(1) hue-rotate(180deg)}');
   if (get('roitx_light')) document.head.appendChild(light);
 
   panel.prepend(info);

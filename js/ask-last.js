@@ -1,4 +1,4 @@
-/* Folders, photo crop + text nikalo, galat jawab report (admin panel) */
+/* Folders, photo crop + text nikalo (galat jawab report: 👎 button -> js/ask-report.js) */
 (function () {
   const win = document.getElementById('chatWindow');
   if (!win) return;
@@ -26,14 +26,6 @@
   }
   document.body.append((() => { const b = btn('📁', () => folders(NAMES[0])); b.style.cssText += ';position:fixed;right:10px;top:40%;z-index:900'; b.setAttribute('aria-label', 'Folders'); b.dataset.fab = 'folders'; return b; })());
 
-  async function report(q, a, b) {
-    const why = prompt('Kya galat hai?');
-    if (!why) return;
-    const sb = window.supabaseClient;
-    const res = sb ? await sb.from('answer_reports').insert({ question: q, answer: a, reason: why.slice(0, 500) }) : { error: true };
-    b.textContent = res.error ? 'Report nahi gayi' : 'Report bhej di ✓';
-  }
-
   function decorate() {
     win.querySelectorAll('.msg.bot .msg-act').forEach((row) => {
       if (row.querySelector('.al-f')) return;
@@ -47,7 +39,7 @@
         NAMES.forEach((n) => box.append(btn(n, () => { if (store([{ id: Date.now(), f: n, q, a: a() }, ...load()])) veil.remove(); })));
       });
       f.className = 'al-f';
-      row.append(f, btn('Admin ko report', (b) => report(q, a(), b)));
+      row.append(f);
     });
   }
   new MutationObserver(decorate).observe(win, { childList: true, subtree: true });

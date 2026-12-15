@@ -1,6 +1,7 @@
 # PM Roitx: kaam ki progress (14 Dec 2026)
 
 ## Ho chuka
+- (15 Dec) Ask AI polish: natural awaaz (ask-voice.js) ab sach me ask-chat se juri hai (fail ho to browser awaaz); picker ka Female/Male natural awaaz par bhi lagta hai; speed/pitch/Baat mode ek jagah jude; 👎 report -> ask-report.js + admin-ai-reports.html; admin-usage.html; study reminders (ask-remind.js, sirf app khula ho tab); offline Ask AI. DEPLOY BAAKI: tts-edge function + supabase/migrations/20261214_*.sql run karo
 - ask-vision.js (naya): ask-chat me photo se sawaal. Photo Gemini (smart-task-solver) ko jati hai, text Groq par hi rehta hai. Photo wale sawaal-jawab ask-history me bhi save hote hain, aur photo ke baad 15 min tak text follow-up me photo ka sawaal + jawab prompt me judta hai. Cache version: 3.9.0.1. Asli phone par test BAAKI
 - supabase/functions/roitx-brain (naya): agent ka 'matlab samjho' function, ab repo me hai. Output ek whitelist se guzarta hai (agent ke detect() se test kiya). DEPLOY BAAKI
 - roitx-agent.js: chat ke task ab study-timer ke 'studio_tasks' me (ek hi list), focus poora hone par 'study_stats' me jodta hai, 'aaj/hafte kitna padha' aur streak study_stats se, AI context me calendar events + pichhle test results (Supabase, 5 min cache). Purane 'roitx_agent_tasks' ek baar migrate hote hain

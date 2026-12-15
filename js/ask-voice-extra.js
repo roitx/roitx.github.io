@@ -9,13 +9,14 @@
 
   const speak = ss.speak.bind(ss);
   ss.speak = function (u) {
-    if (u.text) {
-      const want = cfg[String(u.lang).slice(0, 2)];
+    if (u.text && !u.__raw) {
+      const picked = (() => { try { return localStorage.getItem('roitx_voice_name'); } catch (e) { return ''; } })();   // 'voice' picker ki chuni awaaz sabse upar
+      const want = !picked && cfg[String(u.lang).slice(0, 2)];
       let v = want && ss.getVoices().find((x) => x.name === want);
       if (!navigator.onLine && (!v || !v.localService)) v = ss.getVoices().find((x) => x.localService && x.lang.startsWith(String(u.lang).slice(0, 2))) || v;   // net nahi: phone ki awaaz
       if (v) { u.voice = v; u.lang = v.lang; }
       u.rate = Math.min(2, (u.rate || 1) * cfg.rate);
-      u.pitch = cfg.pitch;
+      u.pitch = Math.max(0.2, Math.min(2, (u.pitch || 1) * cfg.pitch));   // gender wale pitch ke upar
     }
     speak(u);
   };
@@ -60,7 +61,7 @@
   // Baat mode: AI bolna khatam kare aur 2 second chup rahe, to mic dobara on
   setInterval(() => {
     if (!talk || document.hidden) return;
-    if (ss.speaking) { spoke = true; quiet = 0; return; }
+    if (ss.speaking || (window.RoitxVoice && window.RoitxVoice.speaking())) { spoke = true; quiet = 0; return; }
     if (!spoke || ++quiet < 4) return;
     const mic = document.getElementById('micBtn');
     if (mic && mic.offsetParent && !mic.classList.contains('listening')) { spoke = false; quiet = 0; mic.click(); }
@@ -75,10 +76,12 @@
       b.type = 'button'; b.className = 'ax-short';
       b.onclick = (e) => {
         e.stopPropagation();
-        if (ss.speaking) { b.textContent = 'Pehle awaaz band karo'; setTimeout(() => { b.textContent = '▶ Short'; }, 2000); return; }
+        if (ss.speaking || (window.RoitxVoice && window.RoitxVoice.speaking())) { b.textContent = 'Pehle awaaz band karo'; setTimeout(() => { b.textContent = '▶ Short'; }, 2000); return; }
         const text = body.innerText.replace(/\s+/g, ' ').trim();
-        const u = new SpeechSynthesisUtterance((text.match(/[^.!?।]+[.!?।]*(\s|$)/g) || [text]).slice(0, 2).join('').slice(0, 300));
-        u.lang = /[\u0900-\u097F]/.test(u.text) ? 'hi-IN' : 'en-IN';
+        const short = (text.match(/[^.!?।]+[.!?।]*(\s|$)/g) || [text]).slice(0, 2).join('').slice(0, 300);
+        if (window.__askSpeakText) return window.__askSpeakText(short);   // wahi awaaz jo baaki jawab me chal rahi hai
+        const u = new SpeechSynthesisUtterance(short);
+        u.lang = /[\u0900-\u097F]/.test(short) ? 'hi-IN' : 'en-IN';
         ss.speak(u);
       };
       row.appendChild(b);
