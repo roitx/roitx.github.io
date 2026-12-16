@@ -49,16 +49,10 @@ Last updated: 2026-12-15
 
 ## 16 Dec (icons, stopwatch, about)
 - Emoji hataye: plans.html, profile.html (PRO badge, plan card) aur js/pro-nudge.js me 👑/⚡/🚀 ki jagah apne inline SVG (taj, bijli, sitara). Naye UI me emoji mat lagana, SVG use karna.
-- study-timer.html (user ne dusre se banwaya, Analog): naya style 'Analog' (Flip Design / Minimal Wall ke saath teesra button). Clock, Stopwatch, Timer teeno me gol ghadi + chhota tik-tik sub-dial; `buildAnalog()` face banata hai, `renderAnalog()` `mainRenderLoop` se har frame update karta hai. Timer me 'Custom' chip: HH:MM:SS scroll wheels (`buildWheel`, `applyPicker`, `togglePicker`). Minimal Wall ka stopwatch maine wapas ORIGINAL kar diya (dashed ring + dot + HH:MM:SS, `sw-dot`), kyunki user ne kaha tha ki purane design jaise the waise hi rahein. Mera pehle wala 'Dial' design is zip me NAHI hai (Analog ne uski jagah li). sw.js cache v3.9.5.2.
-- about.html: "Zaroori suchna" card + FAQ (teesre vyakti me likha: "site ke creator ... vyast hain", pehle vyakti me "main" nahi): creator 12th (Inter) boards ki taiyari me; updates dheere; site May-June 2027 se poori tarah dobara active. Saal user ne 2026 likha tha par aaj Dec 2026 hai, isliye 2027 rakha (user se confirm karna).
+- study-timer.html: stopwatch ka minimal view ab analog dial hai (60 nishaan, ank, ghoomta second hand `#sw-hand`, chhota 30-minute dial `#sw-sub-hand`, MM:SS.cs). `buildSwDial()` dial ek baar banata hai. Timer ring aur Flip/Wall views jaise the waise. Rang `var(--accent)` se.
+- about.html: "Zaroori suchna" card + FAQ: owner 12th (Inter) boards ki taiyari me; updates dheere; site May-June 2027 se poori tarah dobara active. Saal user ne 2026 likha tha par aaj Dec 2026 hai, isliye 2027 rakha (user se confirm karna).
 - Dhyan: boards ke dauran plan payments ka approval 1-2 din se zyada ho sakta hai; plans.html ke niyam me samay badalna ho to wahin badlo.
-
-## 16 Dec (ask-chat thinking)
-- js/roitx-agent.js: brain ke intezaar me ab sada "Samajh raha hu" text nahi, balki chat ka wahi sochne wala bubble (AI ka chehra + "Thinking", `thinkBubble()`). Sirf pehla stage, taaki chat ka apna bubble aate hi bina jhatke ke aage badhe.
-
-## 16 Dec (aakhri bug-hunt)
-- BUG THEEK: sync_study_reminders (anon bhi chala sakta hai) kisi bhi https endpoint ko maan leta tha, jisse cron us site par har minute request bhejta. Ab sirf fcm.googleapis.com, Mozilla, Apple, Windows push hosts + keys zaroori. Test pass (galat/lookalike host roke gaye).
-- Static jaanch (JS syntax, HTML tags, duplicate ids, toote links, sw precache, RPC naam) saaf. Asli phone par test baaki: Dial design, thinking bubble, profile plan card, plans.html, reminder push.
+- study-timer.html: naya style 'Analog' (Flip / Minimal Wall ke saath teesra button). Clock, Stopwatch, Timer teeno me gol ghadi + chhota tik-tik sub-dial. `buildAnalog()` face banata hai, `renderAnalog()` har frame update karta hai (`mainRenderLoop` se). Timer me '🎚 Custom' chip: HH:MM:SS scroll wheels (`buildWheel`, `applyPicker`, `togglePicker`), Start dabane par band. Stopwatch ka Minimal Wall dial jaisa tha waisa hi hai. sw.js cache v3.9.5.1.
 
 ## Dhyan rakho
 - Secrets (VAPID private key, CRON_SECRET) kabhi repo ya chat me mat daalo.
