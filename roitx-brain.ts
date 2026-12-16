@@ -1,6 +1,7 @@
 // Supabase Edge Function: roitx-brain (user ki baat ka matlab samajhta hai)
 // Secrets: GROQ_API_KEY, GROQ_API_KEY_1 ... GROQ_API_KEY_5 (jo hon)
 // Limit: guest ko IP ke hisaab se, login student ko user-id ke hisaab se. Teammate/admin/superadmin par koi limit nahi.
+// Paid plan (subscriptions table) wale ki limit plans.limit_multiplier guna ho jati hai.
 // Optional secrets: RL_BRAIN_PER_MIN, RL_BRAIN_PER_DAY, RL_BRAIN_USER_PER_MIN, RL_BRAIN_USER_PER_DAY
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -50,7 +51,7 @@ async function userFromJwt(jwt: string) {
   }
 }
 
-// Role baar-baar DB se na uthana pade, isliye 1 minute yaad rakhte hain.
+// Role aur plan baar-baar DB se na uthana pade, isliye 1 minute yaad rakhte hain.
 const teamCache = new Map<string, { yes: boolean; at: number }>();
 async function isTeam(uid: string) {
   const old = teamCache.get(uid);
@@ -63,6 +64,20 @@ async function isTeam(uid: string) {
   if (teamCache.size > 500) teamCache.clear();
   teamCache.set(uid, { yes, at: Date.now() });
   return yes;
+}
+
+const planCache = new Map<string, { x: number; at: number }>();
+async function multiplierFor(uid: string) {
+  const old = planCache.get(uid);
+  if (old && Date.now() - old.at < 60000) return old.x;
+  let x = 1;
+  try {
+    const { data } = await admin.rpc("plan_multiplier", { p_user: uid });
+    x = Number(data) >= 1 ? Number(data) : 1;
+  } catch (_) { /* plan na mile to free maan lo */ }
+  if (planCache.size > 500) planCache.clear();
+  planCache.set(uid, { x, at: Date.now() });
+  return x;
 }
 
 async function hit(bucket: string, limit: number, seconds: number) {
@@ -78,9 +93,10 @@ async function allowed(req: Request) {
     if (uid && await isTeam(uid)) return true;
     const who = uid ? `u:${uid}` : `ip:${clientIp(req)}`;
     const lim = uid ? LIMITS.user : LIMITS.guest;
-    const m = await hit(`brain:${who}:m`, lim.perMin, 60);
+    const x = uid ? await multiplierFor(uid) : 1;
+    const m = await hit(`brain:${who}:m`, Math.round(lim.perMin * x), 60);
     if (!m.allowed) return false;
-    const d = await hit(`brain:${who}:d`, lim.perDay, 86400);
+    const d = await hit(`brain:${who}:d`, Math.round(lim.perDay * x), 86400);
     return d.allowed;
   } catch (e) {
     console.error("rate-limit error:", e);

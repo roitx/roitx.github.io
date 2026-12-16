@@ -1,0 +1,10 @@
+-- Plans + subscriptions (Supabase me pehle se chal chuki hai; ye file record ke liye hai)
+-- Daam: Roitx Pro Rs 199 / mahina, Rs 1999 / saal. Daam badalne ho to plans table me update karo.
+-- Plan profiles me NAHI rakha, taaki user khud ko pro na bana sake. subscriptions me user sirf padh sakta hai.
+--
+-- Tables: public.plans, public.subscriptions
+-- Functions: my_plan() (app ke liye), plan_multiplier(uuid) (sirf edge functions / service_role),
+--            grant_subscription(user, plan, period, ref) (sirf admin; manual payment ya testing ke liye)
+--
+-- Kisi ko pro dene ka example (admin login ke saath):
+--   select public.grant_subscription('<user-uuid>', 'pro', 'monthly', 'upi-ref-123');

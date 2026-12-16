@@ -26,5 +26,12 @@ Last updated: 2026-12-15
 - roitx-agent.js ab `x-user-jwt` bhejta hai (pehle sirf IP se limit lagti thi). CORS me `x-user-jwt` allow hai.
 - Subscription plan ke liye: profiles me `plan` column jod kar `LIMITS` ko plan ke hisaab se badalna hai (abhi nahi kiya).
 
+## 15 Dec (subscription)
+- DB: `plans` (free x1, pro x4; Rs199/mahina, Rs1999/saal) aur `subscriptions` bane. Plan profiles me nahi rakha (user khud edit na kare).
+- `my_plan()` app ke liye, `plan_multiplier(uuid)` sirf service_role, `grant_subscription()` sirf admin.
+- roitx-brain v5 plan multiplier use karta hai. smart-task family (smart-task, -fast, -stream, -solver) abhi plan nahi dekhti - agla kaam.
+- Payment gateway (Razorpay) abhi nahi juda; abhi plan admin manually deta hai.
+- Supabase me chal rahe functions zip se naye hain (roitx-brain). Upar likhne se pehle live version get_edge_function se padho.
+
 ## Dhyan rakho
 - Secrets (VAPID private key, CRON_SECRET) kabhi repo ya chat me mat daalo.
