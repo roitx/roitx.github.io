@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.9.5.1)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.9.5.2)
 
    Koi bhi file badlo (index.html, js/calendar.js, css/calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.9.5.1';
+const CACHE_NAME = 'roitx-study-cache-v3.9.5.2';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:
@@ -26,7 +26,6 @@ const CACHE_NAME = 'roitx-study-cache-v3.9.5.1';
      note : kya badla (1 chhoti line, Hinglish, user ke fayde ki baat)  */
 const WHATS_NEW = [
   { page: 'Study Timer', path: '/study-timer.html', icon: 'timer', note: 'Naya Analog design: gol ghadi aur chhote tik-tik dial ke saath Clock, Stopwatch aur Timer teeno me, aur Timer me scroll wheel se time set karo' },
-  { page: 'Study Timer', path: '/study-timer.html', icon: 'spark', note: 'Stopwatch ab asli ghadi jaise dial ke saath: ghoomta second hand, chhota 30-minute dial aur centisecond' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: '"Ek reminder lagao" bolne par ab reminder panel khulta hai, aur task list ka checkbox saaf dikhta hai' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'spark', note: 'Natural awaaz ab chalti hai, Female / Male voice picker, aur 👎 reports admin tak pahunchte hain' },
   { page: 'Ask AI', path: '/ask-chat.html', icon: 'wifi-off', note: 'Ask AI ab internet ke bina bhi khulta hai (purani chat dikhti hai), aur study reminders mil sakte hain' },

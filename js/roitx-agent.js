@@ -554,13 +554,44 @@
     }, 0);
   }
 
+  // Brain ke jawab ka intezaar: sada text wale bubble ki jagah wahi sochne wala bubble (AI ka chehra + "Thinking")
+  // jo chat jawab dete waqt dikhata hai. Sirf pehla stage rakha hai, taaki chat ka apna bubble aate hi bina jhatke ke aage badhe.
+  function thinkBubble() {
+    var win = document.getElementById('chatWindow');
+    var box = document.createElement('div');
+    box.className = 'msg bot typing-indicator think';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    var face;
+    if (typeof root.aiFaceMake === 'function') {
+      face = root.aiFaceMake('sm fixed', 'thinking');
+      face.style.setProperty('--px', '2.4');
+      face.style.setProperty('--py', '-2.4');
+      box.classList.add('has-face');
+    } else {
+      face = document.createElement('div');
+      face.className = 'think-emoji';
+      face.textContent = '🤔';
+    }
+    box.appendChild(face);
+    var label = document.createElement('span');
+    label.className = 'think-label in';
+    label.appendChild(document.createTextNode('🤔 Thinking'));
+    var dots = document.createElement('span');
+    dots.className = 'dots';
+    label.appendChild(dots);
+    box.appendChild(label);
+    win.appendChild(box);
+    win.scrollTop = win.scrollHeight;
+    return box;
+  }
+
   function think(text) {
     thinking = true;
     var history = [].slice.call(document.querySelectorAll('#chatWindow .msg'), -4).map(function (m) {
       return (m.classList.contains('user') ? 'User: ' : 'Bot: ') + m.textContent.trim().slice(0, 150);
     }).join('\n');
-    var wait = bubble('bot');
-    wait.textContent = 'Samajh raha hu…';
+    var wait = thinkBubble();
     var timeout = new Promise(function (ok) { setTimeout(ok, 5000, null); });
     // Login hai to token bhejte hain, taaki server student ko pehchane (team par limit nahi lagti).
     var auth = root.supabaseClient.auth;

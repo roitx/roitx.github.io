@@ -1,0 +1,6 @@
+-- Supabase me pehle se chal chuki; ye file record ke liye hai.
+-- sync_study_reminders bina login wale bhi chala sakte hain, isliye endpoint sirf asli browser push servers ka manenge
+-- (Google fcm, Firefox, Apple, Microsoft). Warna koi bhi kisi bhi site ka address daal kar hamare cron se uspar
+-- har minute request bhijwa sakta tha. Saath me subscription me keys (p256dh, auth) bhi zaroori.
+-- Function ka poora code: select pg_get_functiondef('public.sync_study_reminders'::regproc);
+-- Nayi push service jodni ho to function ki regex me uska host jodna.
