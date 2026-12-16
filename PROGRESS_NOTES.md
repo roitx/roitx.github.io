@@ -52,6 +52,7 @@ Last updated: 2026-12-15
 - study-timer.html: stopwatch ka minimal view ab analog dial hai (60 nishaan, ank, ghoomta second hand `#sw-hand`, chhota 30-minute dial `#sw-sub-hand`, MM:SS.cs). `buildSwDial()` dial ek baar banata hai. Timer ring aur Flip/Wall views jaise the waise. Rang `var(--accent)` se.
 - about.html: "Zaroori suchna" card + FAQ: owner 12th (Inter) boards ki taiyari me; updates dheere; site May-June 2027 se poori tarah dobara active. Saal user ne 2026 likha tha par aaj Dec 2026 hai, isliye 2027 rakha (user se confirm karna).
 - Dhyan: boards ke dauran plan payments ka approval 1-2 din se zyada ho sakta hai; plans.html ke niyam me samay badalna ho to wahin badlo.
+- study-timer.html: naya style 'Analog' (Flip / Minimal Wall ke saath teesra button). Clock, Stopwatch, Timer teeno me gol ghadi + chhota tik-tik sub-dial. `buildAnalog()` face banata hai, `renderAnalog()` har frame update karta hai (`mainRenderLoop` se). Timer me '🎚 Custom' chip: HH:MM:SS scroll wheels (`buildWheel`, `applyPicker`, `togglePicker`), Start dabane par band. Stopwatch ka Minimal Wall dial jaisa tha waisa hi hai. sw.js cache v3.9.5.1.
 
 ## Dhyan rakho
 - Secrets (VAPID private key, CRON_SECRET) kabhi repo ya chat me mat daalo.

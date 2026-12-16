@@ -238,6 +238,25 @@
     .icon-btn { background: none; border: none; color: #8e8e93; font-size: 18px; cursor: pointer; transition: color 0.2s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .icon-btn:hover { color: #fff; }
 
+
+    /* ===== ANALOG HYBRID DESIGN (round watch + sub-dial) ===== */
+    .analog-view { display: none; width: clamp(270px, 80vw, 340px); aspect-ratio: 1 / 1; align-items: center; justify-content: center; cursor: pointer; filter: drop-shadow(0 14px 30px rgba(0,0,0,0.55)) drop-shadow(0 0 26px var(--accent-glow)); }
+    .analog-view svg { width: 100%; height: 100%; overflow: visible; }
+    #an-sub { transition: transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1); }
+
+    /* ===== TIMER WHEEL PICKER ===== */
+    .tm-picker { display: none; flex-direction: column; align-items: center; width: 100%; padding: 6px 0 2px; }
+    .wheel-wrap { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 340px; height: 180px; }
+    .wheel-hi { position: absolute; left: 4px; right: 4px; top: 60px; height: 60px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); pointer-events: none; }
+    .wheel { position: relative; z-index: 2; height: 180px; width: 88px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 60px 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+    .wheel::-webkit-scrollbar { display: none; }
+    .wheel .it { height: 60px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 300; color: #4a4a50; font-variant-numeric: tabular-nums; cursor: pointer; transition: color 0.15s; }
+    .wheel .it.sel { color: var(--text); font-weight: 600; }
+    .wheel-colon { z-index: 2; font-size: 30px; font-weight: 600; color: var(--muted); margin-top: -4px; }
+    .wheel-labels { display: flex; gap: 6px; width: 100%; max-width: 340px; justify-content: center; font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .wheel-labels span { width: 88px; text-align: center; }
+    .wheel-labels i { width: 14px; }
+
     /* CLEAN FULLSCREEN MODE - PLAYER BAR & UI AUTO HIDE */
     body.clean-fullscreen header.app-header,
     body.clean-fullscreen .app-nav,
@@ -452,6 +471,7 @@
       <div class="style-selector" id="style-box">
         <button class="style-btn active" id="btn-flip" onclick="setStyle('flip')">Flip Design</button>
         <button class="style-btn" id="btn-wall" onclick="setStyle('minimal')">Minimal Wall</button>
+        <button class="style-btn" id="btn-analog" onclick="setStyle('analog')">Analog</button>
       </div>
     </div>
 
@@ -479,6 +499,11 @@
           <div class="half bottom"><span id="fs-bot">00</span></div>
           <div class="leaf" id="fs-leaf"><span id="fs-leaf-num">00</span></div>
         </div>
+      </div>
+
+      <!-- 1b. ANALOG HYBRID (clock / stopwatch / timer) -->
+      <div class="analog-view" id="analog-view" onclick="toggleClock24hMode()">
+        <svg id="an-svg" viewBox="0 0 300 300" aria-hidden="true"></svg>
       </div>
 
       <!-- 2. WALL CLOCK -->
@@ -519,6 +544,19 @@
         <div class="timer-display" id="tm-display">00:25:<span class="sec-highlight">00</span></div>
       </div>
 
+      <!-- TIMER WHEEL PICKER -->
+      <div class="tm-picker" id="tm-picker">
+        <div class="wheel-wrap">
+          <div class="wheel-hi"></div>
+          <div class="wheel" id="wheel-h"></div>
+          <span class="wheel-colon">:</span>
+          <div class="wheel" id="wheel-m"></div>
+          <span class="wheel-colon">:</span>
+          <div class="wheel" id="wheel-s"></div>
+        </div>
+        <div class="wheel-labels"><span>hr</span><i></i><span>min</span><i></i><span>sec</span></div>
+      </div>
+
       <div class="pomo-info" id="pomo-info">
         <div class="pomo-phase" id="pomo-phase"></div>
         <div class="pomo-task" id="pomo-task"></div>
@@ -534,6 +572,7 @@
         <button class="preset-chip active" onclick="setPreset(1500, this)">25m</button>
         <button class="preset-chip" onclick="setPreset(2700, this)">45m</button>
         <button class="preset-chip" onclick="setPreset(3600, this)">60m</button>
+        <button class="preset-chip" id="picker-chip" onclick="togglePicker()">🎚 Custom</button>
         <button class="preset-chip pomo-chip" id="pomo-chip" onclick="togglePomo()">🍅 Pomodoro</button>
       </div>
 
@@ -943,6 +982,7 @@
     /* ========================================================= */
     const BASE_TITLE = document.title;
     let mode = 'clock', style = 'flip', is24 = true;
+    let pickerOpen = false, wheelProg = false, anMode = '', anLastSub = -1, anSubVal = -1;
     let swRunning = false, swStartTime = 0, swElapsedTime = 0, swInterval = null, swLastSec = 0, lapCount = 0, lastLapTime = 0;
     let tmRunning = false, tmTotalSec = 1500, tmRemSec = 1500, tmEndTime = 0, tmInterval = null;
     let prev = { h: '', m: '', s: '' };
@@ -964,7 +1004,9 @@
     }
 
     function mainRenderLoop() {
-      if (mode === 'clock') {
+      if (style === 'analog') {
+        renderAnalog();
+      } else if (mode === 'clock') {
         const now = new Date();
         if (style === 'minimal') {
           const ms = now.getMilliseconds();
@@ -1011,18 +1053,20 @@
     function setStyle(s) {
       style = s;
       document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
-      $(s === 'flip' ? 'btn-flip' : 'btn-wall').classList.add('active');
+      $(({ flip: 'btn-flip', minimal: 'btn-wall', analog: 'btn-analog' })[s] || 'btn-flip').classList.add('active');
       updateViewDisplay();
     }
 
     function updateViewDisplay() {
-      ['flip-view', 'wall-view', 'sw-minimal-view', 'tm-minimal-view', 'laps-box', 'presets-box', 'action-bar-el', 'pomo-info'].forEach(id => { $(id).style.display = 'none'; });
+      ['flip-view', 'wall-view', 'analog-view', 'tm-picker', 'sw-minimal-view', 'tm-minimal-view', 'laps-box', 'presets-box', 'action-bar-el', 'pomo-info'].forEach(id => { $(id).style.display = 'none'; });
       $('ampm-text').style.display = 'none';
 
       if (mode === 'clock') {
         if (style === 'flip') {
           $('flip-view').style.display = 'flex';
           if (!is24) $('ampm-text').style.display = 'block';
+        } else if (style === 'analog') {
+          $('analog-view').style.display = 'flex';
         } else {
           $('wall-view').style.display = 'flex';
         }
@@ -1030,12 +1074,15 @@
         $('action-bar-el').style.display = 'flex';
         $('laps-box').style.display = 'block';
         if (style === 'flip') { $('flip-view').style.display = 'flex'; renderFlipStopwatch(); }
+        else if (style === 'analog') { $('analog-view').style.display = 'flex'; }
         else { $('sw-minimal-view').style.display = 'flex'; renderMinimalStopwatch(); }
       } else if (mode === 'timer') {
         $('action-bar-el').style.display = 'flex';
         $('presets-box').style.display = 'flex';
         $('pomo-info').style.display = 'flex';
-        if (style === 'flip') { $('flip-view').style.display = 'flex'; }
+        if (pickerOpen) { $('tm-picker').style.display = 'flex'; }
+        else if (style === 'flip') { $('flip-view').style.display = 'flex'; }
+        else if (style === 'analog') { $('analog-view').style.display = 'flex'; }
         else { $('tm-minimal-view').style.display = 'flex'; }
         renderTimerDisplay();
         updatePomoInfo();
@@ -1126,6 +1173,7 @@
         const offset = 848 - (tmTotalSec > 0 ? (tmRemSec / tmTotalSec) : 0) * 848;
         $('timer-progress').style.strokeDashoffset = offset;
       }
+      syncPicker();
     }
 
     function updateTitle() {
@@ -1149,6 +1197,7 @@
     }
 
     function tmStart() {
+      if (pickerOpen) { pickerOpen = false; updateViewDisplay(); }
       if (tmRemSec <= 0) tmRemSec = tmTotalSec;
       tmEndTime = Date.now() + tmRemSec * 1000;
       tmRunning = true;
@@ -1882,6 +1931,167 @@
       const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
+
+
+    /* ========================================================= */
+    /* ANALOG HYBRID: round watch + chhota tik-tik sub-dial       */
+    /* Clock / Stopwatch / Timer teeno me same face               */
+    /* ========================================================= */
+    const anPad = n => String(n).padStart(2, '0');
+
+    function buildAnalog() {
+      const svg = $('an-svg'), NS = 'http://www.w3.org/2000/svg';
+      const mk = (tag, attrs, txt) => {
+        const n = document.createElementNS(NS, tag);
+        for (const k in attrs) n.setAttribute(k, attrs[k]);
+        if (txt != null) n.textContent = txt;
+        return n;
+      };
+      const pt = (r, deg, cx, cy) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
+
+      const defs = mk('defs', {});
+      const g = mk('linearGradient', { id: 'an-face', x1: 0, y1: 0, x2: 0, y2: 1 });
+      g.append(mk('stop', { offset: '0%', 'stop-color': '#ffffff' }), mk('stop', { offset: '100%', 'stop-color': '#e8eaf0' }));
+      defs.appendChild(g);
+      svg.append(defs, mk('circle', { cx: 150, cy: 150, r: 148, fill: 'url(#an-face)', stroke: '#dcdfe7', 'stroke-width': 2 }));
+
+      // main ticks + numerals
+      for (let i = 0; i < 60; i++) {
+        const major = i % 5 === 0;
+        const [x1, y1] = pt(140, i * 6, 150, 150), [x2, y2] = pt(major ? 126 : 133, i * 6, 150, 150);
+        svg.appendChild(mk('line', { x1, y1, x2, y2, stroke: major ? '#14151a' : '#b6bbcb', 'stroke-width': major ? 2.6 : 1.5, 'stroke-linecap': 'round' }));
+      }
+      for (let k = 0; k < 12; k++) {
+        const [x, y] = pt(106, k * 30, 150, 150);
+        svg.appendChild(mk('text', { x, y: y + 6, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, 'font-style': 'italic', 'font-family': 'Georgia, "Palatino Linotype", serif', fill: '#14151a' }, k === 0 ? '60' : String(k * 5)));
+      }
+
+      // digital readout
+      const txt = mk('text', { id: 'an-txt', x: 150, y: 124, 'text-anchor': 'middle', 'font-size': 35, 'font-weight': 700, 'font-style': 'italic', 'font-family': 'Georgia, "Palatino Linotype", serif', style: 'font-variant-numeric:tabular-nums' });
+      txt.append(mk('tspan', { id: 'an-t1', fill: '#14151a' }), mk('tspan', { id: 'an-t2', style: 'fill:var(--accent)' }));
+      svg.append(txt, mk('text', { id: 'an-ampm', x: 150, y: 142, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#8a8fa0' }));
+
+      // sub dial (tik-tik)
+      for (let i = 0; i < 60; i++) {
+        const major = i % 10 === 0;
+        const [x1, y1] = pt(35, i * 6, 150, 205), [x2, y2] = pt(major ? 29 : 32, i * 6, 150, 205);
+        svg.appendChild(mk('line', { x1, y1, x2, y2, stroke: major ? '#14151a' : '#a9aebf', 'stroke-width': major ? 1.4 : 0.8 }));
+      }
+      for (let k = 0; k < 6; k++) {
+        const [x, y] = pt(20, k * 60, 150, 205);
+        svg.appendChild(mk('text', { id: 'an-sl' + k, x, y: y + 3, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, 'font-style': 'italic', 'font-family': 'Georgia, serif', fill: '#14151a' }, ''));
+      }
+      const sub = mk('g', { id: 'an-sub', style: 'transform-origin:150px 205px' });
+      sub.append(mk('line', { x1: 150, y1: 209, x2: 150, y2: 183, stroke: '#14151a', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
+      svg.append(sub, mk('circle', { cx: 150, cy: 205, r: 4, fill: '#14151a' }));
+
+      // big sweep hand
+      const hand = mk('g', { id: 'an-hand' });
+      hand.append(mk('line', { x1: 150, y1: 178, x2: 150, y2: 24, style: 'stroke:var(--accent)', 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+      svg.append(hand, mk('circle', { cx: 150, cy: 150, r: 8, fill: '#14151a' }), mk('circle', { cx: 150, cy: 150, r: 3.2, fill: '#fff' }));
+    }
+
+    function anSetText(id, v) { const n = $(id); if (n.textContent !== v) n.textContent = v; }
+
+    function renderAnalog() {
+      let t1 = '', t2 = '', big = 0, sub = 0, scale = 12, ampm = '';
+      if (mode === 'clock') {
+        const now = new Date();
+        let h = now.getHours();
+        const s = now.getSeconds();
+        if (!is24) { ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; }
+        t1 = anPad(h) + ':' + anPad(now.getMinutes()) + ':'; t2 = anPad(s);
+        big = (s + now.getMilliseconds() / 1000) * 6; sub = s; scale = 6;
+      } else if (mode === 'stopwatch') {
+        const e = swRunning ? Date.now() - swStartTime : swElapsedTime;
+        const h = Math.floor(e / 3600000), m = Math.floor(e / 60000) % 60, s = Math.floor(e / 1000) % 60, cc = Math.floor((e % 1000) / 10);
+        t1 = (h > 0 ? anPad(h) + ':' : '') + anPad(m) + ':'; t2 = anPad(s) + '.' + anPad(cc);
+        big = (e % 60000) / 1000 * 6; sub = Math.floor(e / 60000) % 30;
+      } else {
+        const rem = tmRunning ? Math.max(0, (tmEndTime - Date.now()) / 1000) : tmRemSec;
+        const h = Math.floor(tmRemSec / 3600), m = Math.floor((tmRemSec % 3600) / 60), s = tmRemSec % 60;
+        t1 = anPad(h) + ':' + anPad(m) + ':'; t2 = anPad(s);
+        big = (rem % 60) * 6; sub = Math.floor(tmRemSec / 60) % 30;
+      }
+      if (anMode !== mode) {
+        anMode = mode; anSubVal = -1;
+        const labels = mode === 'clock' ? ['60', '10', '20', '30', '40', '50'] : ['30', '5', '10', '15', '20', '25'];
+        labels.forEach((l, i) => anSetText('an-sl' + i, l));
+      }
+      anSetText('an-t1', t1); anSetText('an-t2', t2); anSetText('an-ampm', ampm);
+      $('an-hand').setAttribute('transform', 'rotate(' + big.toFixed(2) + ' 150 150)');
+      if (sub !== anSubVal) {
+        const ang = sub * scale, subEl = $('an-sub');
+        subEl.style.transition = ang < anLastSub ? 'none' : '';
+        subEl.style.transform = 'rotate(' + ang + 'deg)';
+        anLastSub = ang; anSubVal = sub;
+      }
+    }
+
+    /* ========================================================= */
+    /* TIMER WHEEL PICKER (scroll karke HH:MM:SS set karo)        */
+    /* ========================================================= */
+    const WHEEL_H = 60;
+    let wheelTimer = null;
+
+    function wheelVal(id) { return Math.round($(id).scrollTop / WHEEL_H); }
+
+    function buildWheel(id, max) {
+      const w = $(id);
+      for (let i = 0; i <= max; i++) {
+        const it = el('div', 'it', anPad(i));
+        it.addEventListener('click', () => w.scrollTo({ top: i * WHEEL_H, behavior: 'smooth' }));
+        w.appendChild(it);
+      }
+      w.addEventListener('scroll', () => {
+        const v = Math.round(w.scrollTop / WHEEL_H);
+        Array.from(w.children).forEach((c, i) => c.classList.toggle('sel', i === v));
+        if (wheelProg) return;
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(applyPicker, 140);
+      }, { passive: true });
+    }
+
+    function applyPicker() {
+      const sec = wheelVal('wheel-h') * 3600 + wheelVal('wheel-m') * 60 + wheelVal('wheel-s');
+      if (sec < 1 || sec === tmTotalSec && sec === tmRemSec) return;
+      setPreset(sec, null);
+      $('picker-chip').classList.add('active');
+    }
+
+    function setWheels(sec) {
+      const vals = { 'wheel-h': Math.floor(sec / 3600), 'wheel-m': Math.floor((sec % 3600) / 60), 'wheel-s': sec % 60 };
+      let changed = false;
+      for (const id in vals) if (wheelVal(id) !== vals[id]) changed = true;
+      if (!changed) return;
+      wheelProg = true;
+      for (const id in vals) {
+        const w = $(id);
+        w.style.scrollSnapType = 'none';
+        w.scrollTop = vals[id] * WHEEL_H;
+        w.style.scrollSnapType = '';
+        Array.from(w.children).forEach((c, i) => c.classList.toggle('sel', i === vals[id]));
+      }
+      setTimeout(() => { wheelProg = false; }, 250);
+    }
+
+    function syncPicker() {
+      const chip = $('picker-chip');
+      if (!chip) return;
+      chip.classList.toggle('active', pickerOpen);
+      if (pickerOpen && mode === 'timer') setWheels(tmRemSec);
+    }
+
+    function togglePicker() {
+      if (mode !== 'timer') return;
+      if (tmRunning) tmPause();
+      pickerOpen = !pickerOpen;
+      updateViewDisplay();
+      syncPicker();
+    }
+
+    buildAnalog();
+    buildWheel('wheel-h', 23); buildWheel('wheel-m', 59); buildWheel('wheel-s', 59);
 
     /* ========================================================= */
     /* MINI PREVIEW -> FULL SCREEN: state handoff (js/mini-state.js) */
