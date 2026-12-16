@@ -562,8 +562,16 @@
     var wait = bubble('bot');
     wait.textContent = 'Samajh raha hu…';
     var timeout = new Promise(function (ok) { setTimeout(ok, 5000, null); });
-    var call = root.supabaseClient.functions.invoke('roitx-brain', {
-      body: { text: text, history: history, today: dayKey(new Date()) }
+    // Login hai to token bhejte hain, taaki server student ko pehchane (team par limit nahi lagti).
+    var auth = root.supabaseClient.auth;
+    var getToken = auth && auth.getSession
+      ? auth.getSession().then(function (r) { return (r && r.data && r.data.session && r.data.session.access_token) || ''; }).catch(function () { return ''; })
+      : Promise.resolve('');
+    var call = getToken.then(function (token) {
+      return root.supabaseClient.functions.invoke('roitx-brain', {
+        body: { text: text, history: history, today: dayKey(new Date()) },
+        headers: token ? { 'x-user-jwt': token } : {}
+      });
     });
     Promise.race([call, timeout]).catch(function () { return null; }).then(function (r) {
       thinking = false;

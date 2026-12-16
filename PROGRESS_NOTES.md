@@ -21,5 +21,10 @@ Last updated: 2026-12-15
 - Supabase roitx-brain (v3) me naya command "reminder kholo" joda. roitx-brain.ts ab live version jaisa hai (multi-key rotation).
 - Reminder push live test: user ke phone par notification aayi (3:02 baje) - kaam kar raha hai.
 
+## 15 Dec (limit)
+- roitx-brain me rate limit joda (scope `brain`): guest 20/min 300/din (IP), login student 30/min 500/din (user), teammate/admin/superadmin par koi limit nahi. Limit par 429, aur agent usse seedha normal chat par bhej deta hai.
+- roitx-agent.js ab `x-user-jwt` bhejta hai (pehle sirf IP se limit lagti thi). CORS me `x-user-jwt` allow hai.
+- Subscription plan ke liye: profiles me `plan` column jod kar `LIMITS` ko plan ke hisaab se badalna hai (abhi nahi kiya).
+
 ## Dhyan rakho
 - Secrets (VAPID private key, CRON_SECRET) kabhi repo ya chat me mat daalo.
