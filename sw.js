@@ -1,5 +1,5 @@
 /* =====================================================================
-   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.9.4.2)
+   VERSION GUIDE  ->  v MAJOR . MINOR . PATCH . BUILD   (abhi: 3.9.4.3)
 
    Koi bhi file badlo (index.html, js/calendar.js, css/calendar.css, ...) to
    neeche CACHE_NAME me version badhana ZAROORI hai, warna purane users
@@ -16,7 +16,7 @@
    Format hamesha 'roitx-study-cache-v' ke baad sirf numbers aur dots
    rakho. Index ke menu me "App Version" yahi se apne aap dikhta hai.
    ===================================================================== */
-const CACHE_NAME = 'roitx-study-cache-v3.9.4.2';
+const CACHE_NAME = 'roitx-study-cache-v3.9.4.3';
 
 /* "Update Available" banner ke "What's new" me yahi list dikhti hai.
    Har release me CACHE_NAME ke saath is list ko bhi badlo. Har entry = ek page jisme badlav hua:

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PM-Roitx | Roitx Pro Plan</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://roitx.dpdns.org/plans.html">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <style>
+        :root {
+            --bg-dark: #080c14;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --accent-cyan: #00d2ff;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --ok: #2ed573;
+            --warn: #ffab00;
+            --bad: #ff4757;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 16px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+        .wrap { max-width: 520px; margin: 0 auto; }
+        .back { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; }
+        h1 { font-size: 1.4rem; margin: 14px 0 4px; }
+        .sub { color: var(--text-muted); font-size: 0.88rem; margin: 0 0 16px; line-height: 1.45; }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .banner { border-color: rgba(46, 213, 115, 0.35); background: rgba(46, 213, 115, 0.08); }
+        .banner.hide { display: none; }
+        .perks { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.88rem; line-height: 1.9; }
+        .perks li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+        .opt {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 14px; border-radius: 14px; margin-top: 10px;
+            border: 1px solid rgba(0, 210, 255, 0.3); background: rgba(0, 210, 255, 0.05);
+        }
+        .opt b { font-size: 1.25rem; }
+        .opt small { display: block; color: var(--text-muted); font-size: 0.76rem; margin-top: 2px; }
+        .tag { color: var(--ok); font-weight: 700; }
+        button, .btn {
+            font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+            border: none; border-radius: 10px; padding: 10px 16px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: #04101c;
+        }
+        button:disabled { opacity: 0.55; cursor: default; }
+        .ghost { background: transparent; color: var(--text-muted); border: 1px solid rgba(255, 255, 255, 0.15); }
+        .modal {
+            display: none; position: fixed; inset: 0; z-index: 50;
+            background: rgba(0, 0, 0, 0.72); align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-box {
+            width: 100%; max-width: 360px; max-height: 92vh; overflow-y: auto; text-align: center;
+            background: #0f1626; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 18px; padding: 18px;
+        }
+        .qr { background: #fff; border-radius: 12px; padding: 8px; width: 196px; height: 196px; margin: 12px auto; }
+        .qr img { width: 100%; height: 100%; display: block; }
+        .upi-btn { display: block; text-decoration: none; margin: 8px 0; padding: 11px; border-radius: 10px;
+            background: rgba(46, 213, 115, 0.14); color: var(--ok); border: 1px solid rgba(46, 213, 115, 0.35); font-weight: 700; font-size: 0.88rem; }
+        .copy { cursor: pointer; color: #fff; }
+        input[type=text] {
+            width: 100%; margin: 8px 0; padding: 12px; border-radius: 10px; font-size: 1rem; letter-spacing: 1px; text-align: center;
+            background: #090d16; color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); font-family: inherit;
+        }
+        .row { display: flex; gap: 8px; margin-top: 10px; }
+        .row > * { flex: 1; }
+        .small { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+        .ord { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.84rem; }
+        .ord:first-of-type { border-top: none; }
+        .st-pending { color: var(--warn); } .st-approved { color: var(--ok); } .st-rejected { color: var(--bad); }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <a class="back" href="index.html">← Home</a>
+    <h1>Roitx Pro</h1>
+    <p class="sub">Padhai me AI ka zyada saath. Seedha UPI se payment, koi bahari app nahi.</p>
+
+    <div id="activeBanner" class="card banner hide"></div>
+
+    <div class="card">
+        <b>Pro me kya milta hai</b>
+        <ul class="perks">
+            <li>AI se sawal-jawab ki limit <span id="mult">4</span> guna zyada</li>
+            <li>Sabse pehle naye features</li>
+        </ul>
+        <div id="options"></div>
+        <p class="small" style="margin-top:12px">Payment ke baad aapka UTR admin verify karta hai. Aam taur par 1-2 din lagte hain, aur verify hote hi aapko notification milti hai.</p>
+    </div>
+
+    <div class="card" id="ordersCard" style="display:none">
+        <b>Meri payments</b>
+        <div id="orders"></div>
+    </div>
+</div>
+
+<div id="payModal" class="modal">
+    <div class="modal-box">
+        <h3 style="margin:0 0 4px">Payment karein</h3>
+        <div class="small">Roitx Pro <span id="mPeriod"></span> &middot; <b id="mAmount" style="color:var(--accent-cyan)"></b></div>
+        <div class="qr"><img id="qrImg" alt="UPI QR"></div>
+        <a id="upiLink" class="upi-btn" href="#">PhonePe / GPay / Paytm kholo</a>
+        <p class="small">UPI ID: <span class="copy" id="upiText"></span></p>
+        <input type="text" id="utr" placeholder="12 ank ka UTR / Transaction ID" maxlength="12" inputmode="numeric" autocomplete="off">
+        <div class="small">Payment ke baad app me <b>UTR / UPI Ref No.</b> dikhta hai, wahi yahan daalein.</div>
+        <div class="row">
+            <button id="sendBtn" type="button">Submit karein</button>
+            <button class="ghost" type="button" id="cancelBtn">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Premium notes wala hi UPI ID
+    const MY_UPI_ID = "9199364179-3@ibl";
+    const db = window.supabaseClient;
+    let user = null;
+    let pro = null;
+    let chosen = null;
+
+    const $ = (id) => document.getElementById(id);
+    const rupee = (n) => "₹" + Number(n).toLocaleString("en-IN");
+    const dateIn = (iso) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+    const maskUpi = (u) => { const p = u.split("@"); return p.length < 2 ? u : p[0].slice(0, 3) + "****" + p[0].slice(-2) + "@" + p[1]; };
+
+    function renderOptions() {
+        const box = $("options");
+        box.textContent = "";
+        if (!pro) { box.textContent = "Plan abhi load nahi ho paya. Thodi der baad dobara kholein."; return; }
+        $("mult").textContent = pro.limit_multiplier;
+        const save = pro.price_monthly_inr * 12 - pro.price_yearly_inr;
+        [["monthly", "Monthly", pro.price_monthly_inr, "Har mahine"],
+         ["yearly", "Yearly", pro.price_yearly_inr, save > 0 ? "Saal me " + rupee(save) + " ki bachat" : "Poore saal ke liye"]]
+        .forEach(([period, name, price, note]) => {
+            const row = document.createElement("div");
+            row.className = "opt";
+            const left = document.createElement("div");
+            const b = document.createElement("b");
+            b.textContent = rupee(price);
+            const s = document.createElement("small");
+            s.textContent = name + " · " + note;
+            left.append(b, s);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = "Lein";
+            btn.onclick = () => openPay(period, price);
+            row.append(left, btn);
+            box.appendChild(row);
+        });
+    }
+
+    function openPay(period, price) {
+        if (!user) { location.href = "login.html"; return; }
+        chosen = { period, price };
+        $("mPeriod").textContent = period === "monthly" ? "(1 mahina)" : "(1 saal)";
+        $("mAmount").textContent = rupee(price);
+        $("upiText").textContent = maskUpi(MY_UPI_ID);
+        const note = "Roitx Pro " + period;
+        const uri = "upi://pay?pa=" + encodeURIComponent(MY_UPI_ID) + "&pn=PM-Roit&am=" + price + "&cu=INR&tn=" + encodeURIComponent(note);
+        $("upiLink").href = uri;
+        $("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(uri);
+        $("utr").value = "";
+        $("payModal").style.display = "flex";
+    }
+
+    async function sendOrder() {
+        const utr = $("utr").value.trim();
+        if (!/^\d{12}$/.test(utr)) { alert("⚠️ Kripya 12 ank ka sahi UTR darj karein."); return; }
+        const btn = $("sendBtn");
+        btn.disabled = true;
+        btn.textContent = "Bhej rahe hain...";
+        try {
+            const { error } = await db.rpc("submit_plan_order", { p_plan: "pro", p_period: chosen.period, p_utr: utr });
+            if (error) throw error;
+            $("payModal").style.display = "none";
+            alert("🎉 Payment request bhej di gayi. Verify hote hi Pro chalu ho jayega aur notification milegi.");
+            await loadOrders();
+        } catch (e) {
+            alert("❌ " + (e.message || "Kuch gadbad hui, dobara try karein."));
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Submit karein";
+        }
+    }
+
+    async function loadMyPlan() {
+        const { data } = await db.rpc("my_plan");
+        const box = $("activeBanner");
+        if (data && data.plan && data.plan !== "free") {
+            box.textContent = "✅ Roitx Pro chalu hai. " + dateIn(data.expires_at) + " tak. Naya payment karoge to ye uske baad se badhega.";
+            box.classList.remove("hide");
+        }
+    }
+
+    async function loadOrders() {
+        const { data } = await db.from("plan_orders")
+            .select("plan, period, amount, utr_code, status, reject_reason, created_at")
+            .order("created_at", { ascending: false }).limit(10);
+        const card = $("ordersCard"), box = $("orders");
+        box.textContent = "";
+        if (!data || !data.length) { card.style.display = "none"; return; }
+        card.style.display = "block";
+        const label = { pending: "Verify ho raha hai", approved: "Chalu ho gaya", rejected: "Reject hua" };
+        data.forEach((o) => {
+            const row = document.createElement("div");
+            row.className = "ord";
+            const left = document.createElement("div");
+            left.textContent = rupee(o.amount) + " · " + (o.period === "monthly" ? "Monthly" : "Yearly") + " · " + dateIn(o.created_at);
+            const sm = document.createElement("div");
+            sm.className = "small";
+            sm.textContent = "UTR " + o.utr_code + (o.reject_reason ? " · " + o.reject_reason : "");
+            left.appendChild(sm);
+            const st = document.createElement("div");
+            st.className = "st-" + o.status;
+            st.textContent = label[o.status] || o.status;
+            row.append(left, st);
+            box.appendChild(row);
+        });
+    }
+
+    window.addEventListener("load", async () => {
+        $("cancelBtn").onclick = () => { $("payModal").style.display = "none"; };
+        $("sendBtn").onclick = sendOrder;
+        $("upiText").onclick = () => { navigator.clipboard.writeText(MY_UPI_ID); alert("📋 UPI ID copy ho gaya"); };
+        const { data } = await db.from("plans").select("code, price_monthly_inr, price_yearly_inr, limit_multiplier").eq("code", "pro").eq("active", true).maybeSingle();
+        pro = data;
+        renderOptions();
+        if (typeof window.getCurrentUser === "function") user = await window.getCurrentUser();
+        if (user) { loadMyPlan(); loadOrders(); }
+    });
+</script>
+</body>
+</html>

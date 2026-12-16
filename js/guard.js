@@ -95,7 +95,7 @@ async function requirePermission(requiredPermission) {
         const currentPage = window.location.pathname.split("/").pop();
 
     // 4. Strict Security Rule: Teammates ya normal users 'manage-team.html' ya 'admin-orders.html' access nahi kar sakte
-      if ((currentPage === "manage-team.html" || currentPage === "admin-orders.html") && isSuperAdmin !== true) {
+      if ((currentPage === "manage-team.html" || currentPage === "admin-orders.html" || currentPage === "admin-plan-orders.html") && isSuperAdmin !== true) {
       showAccessDeniedModal("Yeh page sirf Superadmin ke liye restricted hai.");
       return;
     }

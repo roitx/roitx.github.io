@@ -30,7 +30,8 @@ Last updated: 2026-12-15
 - DB: `plans` (free x1, pro x4; Rs199/mahina, Rs1999/saal) aur `subscriptions` bane. Plan profiles me nahi rakha (user khud edit na kare).
 - `my_plan()` app ke liye, `plan_multiplier(uuid)` sirf service_role, `grant_subscription()` sirf admin.
 - roitx-brain v5 plan multiplier use karta hai. smart-task family (smart-task, -fast, -stream, -solver) abhi plan nahi dekhti - agla kaam.
-- Payment gateway (Razorpay) abhi nahi juda; abhi plan admin manually deta hai.
+- Payment: user ne bahari gateway (Razorpay) mana kiya. Premium notes jaisa UPI + 12 ank UTR + admin approve flow bana: plan_orders table, submit/approve/reject_plan_order functions, plans.html, admin-plan-orders.html.
+- plans.html ko abhi kisi menu/link se nahi joda (noindex). smart-task family me plan multiplier lagne ke baad hi public karna (varna "4 guna limit" ka wada poora nahi hota).
 - Supabase me chal rahe functions zip se naye hain (roitx-brain). Upar likhne se pehle live version get_edge_function se padho.
 
 ## Dhyan rakho

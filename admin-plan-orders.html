@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Admin | Plan Payments</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <style>
+        :root { --bg: #080c14; --card: rgba(17, 24, 39, 0.8); --cyan: #00d2ff; --muted: #94a3b8; --ok: #2ed573; --warn: #ffab00; --bad: #ff4757; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 14px 12px calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--bg); color: #f8fafc;
+               font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+        .wrap { max-width: 640px; margin: 0 auto; }
+        a { color: var(--cyan); text-decoration: none; font-size: 0.85rem; }
+        h1 { font-size: 1.25rem; margin: 10px 0 12px; }
+        .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        button, select { font-family: inherit; font-size: 0.85rem; font-weight: 700; border-radius: 10px; padding: 9px 12px; cursor: pointer; border: none; }
+        select { background: #0f1626; color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); }
+        .ok { background: rgba(46, 213, 115, 0.18); color: var(--ok); border: 1px solid rgba(46, 213, 115, 0.4); }
+        .no { background: rgba(255, 71, 87, 0.15); color: var(--bad); border: 1px solid rgba(255, 71, 87, 0.35); }
+        .plain { background: rgba(0, 210, 255, 0.12); color: var(--cyan); border: 1px solid rgba(0, 210, 255, 0.3); }
+        .card { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+        .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+        .amt { font-size: 1.15rem; font-weight: 800; }
+        .meta { color: var(--muted); font-size: 0.8rem; margin-top: 4px; line-height: 1.5; word-break: break-all; }
+        .utr { font-family: ui-monospace, monospace; color: #fff; font-size: 0.95rem; letter-spacing: 1px; }
+        .st-pending { color: var(--warn); } .st-approved { color: var(--ok); } .st-rejected { color: var(--bad); }
+        .acts { display: flex; gap: 8px; margin-top: 10px; }
+        .acts button { flex: 1; }
+        .empty { color: var(--muted); text-align: center; padding: 30px 0; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <a href="admin-orders.html">← Payment Orders</a>
+    <h1>Plan Payments (Roitx Pro)</h1>
+    <div class="bar">
+        <select id="filter">
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="all">Sab</option>
+        </select>
+        <button class="plain" id="refresh" type="button">Refresh</button>
+        <button class="plain" id="csv" type="button">CSV export</button>
+    </div>
+    <div id="list"></div>
+</div>
+
+<script src="js/guard.js"></script>
+<script>
+    (async () => { await requirePermission('send_notif'); })();
+</script>
+<script>
+    const db = window.supabaseClient;
+    const $ = (id) => document.getElementById(id);
+    const rupee = (n) => "₹" + Number(n).toLocaleString("en-IN");
+    const when = (iso) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
+    let rows = [];
+
+    async function load() {
+        const f = $("filter").value;
+        let q = db.from("plan_orders").select("*").order("created_at", { ascending: false }).limit(300);
+        if (f !== "all") q = q.eq("status", f);
+        const { data, error } = await q;
+        if (error) { alert("Load error: " + error.message); return; }
+        rows = data || [];
+        draw();
+    }
+
+    function draw() {
+        const box = $("list");
+        box.textContent = "";
+        if (!rows.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "Koi order nahi."; box.appendChild(e); return; }
+        rows.forEach((o) => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const top = document.createElement("div");
+            top.className = "top";
+            const amt = document.createElement("div");
+            amt.className = "amt";
+            amt.textContent = rupee(o.amount);
+            const st = document.createElement("div");
+            st.className = "st-" + o.status;
+            st.textContent = o.status.toUpperCase();
+            top.append(amt, st);
+
+            const meta = document.createElement("div");
+            meta.className = "meta";
+            const l1 = document.createElement("div");
+            l1.textContent = o.user_email + " · " + (o.period === "monthly" ? "Monthly" : "Yearly") + " · " + when(o.created_at);
+            const l2 = document.createElement("div");
+            l2.className = "utr";
+            l2.textContent = "UTR " + o.utr_code;
+            meta.append(l1, l2);
+            if (o.reject_reason) { const l3 = document.createElement("div"); l3.textContent = "Wajah: " + o.reject_reason; meta.appendChild(l3); }
+
+            card.append(top, meta);
+
+            if (o.status === "pending") {
+                const acts = document.createElement("div");
+                acts.className = "acts";
+                const a = document.createElement("button");
+                a.className = "ok"; a.type = "button"; a.textContent = "Approve";
+                a.onclick = () => approve(o);
+                const r = document.createElement("button");
+                r.className = "no"; r.type = "button"; r.textContent = "Reject";
+                r.onclick = () => reject(o);
+                acts.append(a, r);
+                card.appendChild(acts);
+            }
+            box.appendChild(card);
+        });
+    }
+
+    async function approve(o) {
+        if (!confirm("Bank app me dekh liya? " + rupee(o.amount) + " aaye hain, UTR " + o.utr_code + "?\n" + o.user_email + " ko Pro de dein?")) return;
+        const { error } = await db.rpc("approve_plan_order", { p_id: o.id });
+        if (error) { alert("Approve error: " + error.message); return; }
+        await load();
+    }
+
+    async function reject(o) {
+        const why = prompt("Reject karne ki wajah (user ko dikhegi):", "Payment nahi mila / UTR galat hai");
+        if (why === null) return;
+        const { error } = await db.rpc("reject_plan_order", { p_id: o.id, p_reason: why });
+        if (error) { alert("Reject error: " + error.message); return; }
+        await load();
+    }
+
+    // Tax / hisaab ke liye: approved payments ki list download
+    async function exportCsv() {
+        const { data, error } = await db.from("plan_orders").select("*").eq("status", "approved").order("reviewed_at", { ascending: true }).limit(5000);
+        if (error) { alert("Export error: " + error.message); return; }
+        const cell = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+        const head = ["order_id", "approved_on_ist", "email", "plan", "period", "amount_inr", "utr"];
+        const lines = [head.join(",")].concat((data || []).map((o) => [
+            o.id, new Date(o.reviewed_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }), o.user_email, o.plan, o.period, o.amount, o.utr_code
+        ].map(cell).join(",")));
+        const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "roitx-plan-payments.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+
+    window.addEventListener("load", () => {
+        $("filter").onchange = load;
+        $("refresh").onclick = load;
+        $("csv").onclick = exportCsv;
+        load();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+-- Plan ke UPI orders (premium notes jaisa flow). Supabase me pehle se chal chuki hai; ye file record ke liye hai.
+-- Table: public.plan_orders (user sirf apne orders padhta hai; admin sab padhta hai; likhna sirf functions se)
+-- Functions:
+--   submit_plan_order(plan, period, utr)  -> user; rakam plans table se aati hai, 12 ank UTR, ek UTR sirf ek baar,
+--                                            ek samay me ek pending, din me max 5
+--   approve_plan_order(id)                -> sirf admin; subscription banata hai + notification, sab ek saath
+--   reject_plan_order(id, reason)         -> sirf admin; user ko wajah ke saath notification
+-- Pages: plans.html (user), admin-plan-orders.html (admin, CSV export ke saath)
