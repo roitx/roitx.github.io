@@ -230,6 +230,31 @@
       </div>
     </div>
 
+    <!-- ===== Mera Plan (Roitx Pro) ===== -->
+    <style>
+      .plan-card { display: none; margin: 0 0 16px; padding: 16px; border-radius: 18px; position: relative; overflow: hidden;
+        background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.12); }
+      .plan-card.is-pro { border-color: rgba(245,196,81,0.55);
+        background: linear-gradient(135deg, rgba(245,196,81,0.18), rgba(255,159,67,0.07)); box-shadow: 0 8px 28px rgba(245,196,81,0.12); }
+      .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .plan-name { font-size: 1.05rem; font-weight: 800; }
+      .plan-pill { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.6px; padding: 4px 9px; border-radius: 999px;
+        background: rgba(255,255,255,0.1); color: #cbd5e1; }
+      .is-pro .plan-pill { background: linear-gradient(135deg, #ffe08a, #ff9f43); color: #2b1d00; }
+      .plan-line { margin-top: 8px; font-size: 0.84rem; line-height: 1.5; color: #b6c2d6; }
+      .plan-btn { display: block; margin-top: 12px; text-align: center; text-decoration: none; padding: 11px; border-radius: 12px;
+        font-weight: 800; font-size: 0.9rem; color: #2b1d00; background: linear-gradient(135deg, #ffe08a, #f5c451 50%, #ff9f43); }
+      .pro-badge { display: inline-block; margin: 6px 0 0; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+        letter-spacing: 0.5px; color: #2b1d00; background: linear-gradient(135deg, #ffe08a, #ff9f43); }
+      #avatarContainer.pro-ring { box-shadow: 0 0 0 3px #f5c451, 0 0 20px rgba(245,196,81,0.55); }
+    </style>
+    <div class="plan-card" id="planCard">
+      <div class="plan-top"><span class="plan-name" id="planName">Free</span><span class="plan-pill" id="planPill">FREE</span></div>
+      <div class="plan-line" id="planLine"></div>
+      <div class="plan-line" id="planUsage"></div>
+      <a class="plan-btn" id="planBtn" href="plans.html">Roitx Pro dekhein</a>
+    </div>
+
     <!-- ===== Account Settings (collapsed by default) ===== -->
     <div class="section-title"><i class="fa-solid fa-sliders"></i> Account Settings</div>
 
@@ -391,6 +416,70 @@
         window.location.replace("login.html");
       }
     }
+  })();
+</script>
+<script>
+  // Mera Plan card + PRO badge. PLANS_LIVE false rahe to card sirf staff (admin/teammate) ko dikhta hai.
+  // ₹1 ka test pura hone ke baad ise true kar dena, tab sabko dikhega.
+  (function () {
+    var PLANS_LIVE = false;
+    var $ = function (id) { return document.getElementById(id); };
+
+    async function boot() {
+      var db = window.supabaseClient;
+      if (!db) return;
+      var s = await db.auth.getSession();
+      var session = s && s.data && s.data.session;
+      if (!session) return;
+
+      var res = await Promise.all([
+        db.rpc('my_plan'),
+        db.rpc('my_ai_usage'),
+        db.from('profiles').select('role').eq('id', session.user.id).maybeSingle()
+      ]);
+      var plan = res[0].data || { plan: 'free' };
+      var usage = res[1].data || {};
+      var role = String((res[2].data && res[2].data.role) || '').toLowerCase();
+      var isStaff = role === 'admin' || role === 'superadmin' || role === 'teammate';
+      var isPro = plan.plan && plan.plan !== 'free';
+
+      if (isPro) {
+        // PRO badge aur sunehri ring (jab tak plan chalu hai)
+        var h1 = $('userDisplayName');
+        if (h1 && !document.getElementById('proBadge')) {
+          var b = document.createElement('span');
+          b.id = 'proBadge';
+          b.className = 'pro-badge';
+          b.textContent = '👑 PRO';
+          h1.insertAdjacentElement('afterend', b);
+        }
+        var av = $('avatarContainer');
+        if (av) av.classList.add('pro-ring');
+      }
+
+      if (!PLANS_LIVE && !isStaff && !isPro) return;
+
+      var card = $('planCard');
+      card.style.display = 'block';
+      card.classList.toggle('is-pro', !!isPro);
+
+      if (isPro) {
+        var days = Math.max(0, Math.ceil((new Date(plan.expires_at) - Date.now()) / 86400000));
+        var till = new Date(plan.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+        $('planName').textContent = '👑 Roitx Pro';
+        $('planPill').textContent = 'PRO';
+        $('planLine').textContent = till + ' tak chalu (' + days + ' din baaki).';
+        $('planBtn').textContent = days <= 5 ? 'Plan badhayein' : 'Plan dekhein';
+        $('planUsage').textContent = 'Aaj AI use: ' + (usage.used_today || 0) + ' · aapki limit ' + (usage.multiplier || 1) + ' guna.';
+      } else {
+        $('planName').textContent = 'Free plan';
+        $('planPill').textContent = 'FREE';
+        $('planLine').textContent = 'Roitx Pro me AI sawal-jawab ki limit kai guna zyada milti hai.';
+        $('planUsage').textContent = 'Aaj AI use: ' + (usage.used_today || 0);
+      }
+    }
+
+    window.addEventListener('load', function () { boot().catch(function (e) { console.warn('plan card:', e); }); });
   })();
 </script>
 </body>

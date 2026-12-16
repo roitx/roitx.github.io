@@ -37,5 +37,11 @@ Last updated: 2026-12-15
 - plans.html abhi bhi kisi menu/link se nahi joda (noindex). Public karne se pehle: zip upload + dost se Rs 1 ka test (plan ka daam temporarily 1 karke wapas 199).
 - Supabase me chal rahe functions zip se naye hain (roitx-brain). Upar likhne se pehle live version get_edge_function se padho.
 
+## 16 Dec (premium look + profile)
+- plans.html poora premium look (sunehri design, Monthly/Yearly toggle, Free vs Pro table, sticky "Pro lein" button). Noindex hamesha rahega (user ka faisla).
+- profile.html: "Mera Plan" card (plan, expiry, aaj ka AI use) + PRO badge + sunehri avatar ring. Card sirf staff ko dikhta hai jab tak profile.html ke script me `PLANS_LIVE = true` na ho. Rs 1 test ke baad true karna.
+- DB: my_ai_usage() (aaj ke 'ai' + 'gen' bucket ka sum, sirf apna). 'brain' aur 'tts' ginti me nahi.
+- Pro perks abhi: 4x AI limit, PRO badge + ring, naye features pehle. Premium notes Pro me shamil NAHI (alag kharide jate hain).
+
 ## Dhyan rakho
 - Secrets (VAPID private key, CRON_SECRET) kabhi repo ya chat me mat daalo.

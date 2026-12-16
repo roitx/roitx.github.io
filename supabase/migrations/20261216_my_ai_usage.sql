@@ -1,0 +1,3 @@
+-- my_ai_usage(): profile ke "Mera Plan" card ke liye. Supabase me pehle se chal chuki; ye file record ke liye hai.
+-- Returns {used_today, multiplier}. used_today = aaj (UTC din) ke 'ai' aur 'gen' daily buckets ka sum, sirf apna.
+-- 'brain' (router) aur 'tts' ginti me nahi, taaki ek message do baar na gine.

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#070a12">
     <title>PM-Roitx | Roitx Pro Plan</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="https://roitx.dpdns.org/plans.html">
@@ -10,129 +11,244 @@
     <script src="js/supabase.js"></script>
     <style>
         :root {
-            --bg-dark: #080c14;
-            --card-bg: rgba(17, 24, 39, 0.75);
-            --accent-cyan: #00d2ff;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --ok: #2ed573;
+            --bg: #070a12;
+            --glass: rgba(20, 26, 42, 0.72);
+            --gold: #f5c451;
+            --gold-2: #ff9f43;
+            --cyan: #00d2ff;
+            --text: #f8fafc;
+            --muted: #98a6bd;
+            --ok: #34d399;
             --warn: #ffab00;
             --bad: #ff4757;
+            --line: rgba(255, 255, 255, 0.09);
         }
-        * { box-sizing: border-box; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
         body {
             margin: 0;
-            padding: 16px 14px calc(28px + env(safe-area-inset-bottom, 0px));
-            background: var(--bg-dark);
-            color: var(--text-main);
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 14px 14px calc(104px + env(safe-area-inset-bottom, 0px));
+            background:
+                radial-gradient(520px 320px at 85% -40px, rgba(245, 196, 81, 0.22), transparent 70%),
+                radial-gradient(460px 300px at -10% 18%, rgba(0, 210, 255, 0.12), transparent 70%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
         }
         .wrap { max-width: 520px; margin: 0 auto; }
-        .back { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; }
-        h1 { font-size: 1.4rem; margin: 14px 0 4px; }
-        .sub { color: var(--text-muted); font-size: 0.88rem; margin: 0 0 16px; line-height: 1.45; }
-        .card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 14px;
+        .back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 0.85rem; padding: 6px 0; }
+
+        /* ---------- hero ---------- */
+        .hero { text-align: center; padding: 10px 6px 18px; }
+        .crown {
+            width: 74px; height: 74px; margin: 6px auto 12px; border-radius: 50%;
+            display: grid; place-items: center; font-size: 2.2rem;
+            background: radial-gradient(circle at 30% 25%, #ffe9a8, var(--gold) 45%, var(--gold-2));
+            box-shadow: 0 0 0 6px rgba(245, 196, 81, 0.14), 0 10px 38px rgba(245, 196, 81, 0.42);
+            animation: glow 3.2s ease-in-out infinite;
         }
-        .banner { border-color: rgba(46, 213, 115, 0.35); background: rgba(46, 213, 115, 0.08); }
-        .banner.hide { display: none; }
-        .perks { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.88rem; line-height: 1.9; }
-        .perks li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
-        .rules { margin: 10px 0 0; padding-left: 18px; font-size: 0.82rem; line-height: 1.6; color: var(--text-muted); }
-        .rules li { margin-bottom: 6px; }
-        .rules a { color: var(--accent-cyan); }
-        .opt {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-            padding: 14px; border-radius: 14px; margin-top: 10px;
-            border: 1px solid rgba(0, 210, 255, 0.3); background: rgba(0, 210, 255, 0.05);
+        @keyframes glow { 50% { box-shadow: 0 0 0 10px rgba(245, 196, 81, 0.08), 0 10px 52px rgba(245, 196, 81, 0.62); } }
+        h1 {
+            margin: 0; font-size: 2rem; letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff3c4, var(--gold) 50%, var(--gold-2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        .opt b { font-size: 1.25rem; }
-        .opt small { display: block; color: var(--text-muted); font-size: 0.76rem; margin-top: 2px; }
-        .tag { color: var(--ok); font-weight: 700; }
-        button, .btn {
-            font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
-            border: none; border-radius: 10px; padding: 10px 16px;
-            background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: #04101c;
+        .sub { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 8px auto 0; max-width: 340px; }
+
+        /* ---------- active banner ---------- */
+        .banner {
+            display: none; margin-bottom: 14px; padding: 13px 15px; border-radius: 16px;
+            border: 1px solid rgba(245, 196, 81, 0.4);
+            background: linear-gradient(135deg, rgba(245, 196, 81, 0.16), rgba(255, 159, 67, 0.08));
+            font-size: 0.88rem; line-height: 1.5;
         }
-        button:disabled { opacity: 0.55; cursor: default; }
-        .ghost { background: transparent; color: var(--text-muted); border: 1px solid rgba(255, 255, 255, 0.15); }
-        .modal {
-            display: none; position: fixed; inset: 0; z-index: 50;
-            background: rgba(0, 0, 0, 0.72); align-items: center; justify-content: center; padding: 16px;
-        }
-        .modal-box {
-            width: 100%; max-width: 360px; max-height: 92vh; overflow-y: auto; text-align: center;
-            background: #0f1626; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 18px; padding: 18px;
-        }
-        .qr { background: #fff; border-radius: 12px; padding: 8px; width: 196px; height: 196px; margin: 12px auto; }
+        .banner b { color: var(--gold); }
+
+        /* ---------- pro card with animated border ---------- */
+        .pro-card { position: relative; border-radius: 24px; padding: 2px; margin-bottom: 16px;
+            background: linear-gradient(120deg, var(--gold), #fff3c4, var(--gold-2), var(--cyan), var(--gold));
+            background-size: 300% 300%; animation: flow 7s linear infinite; }
+        @keyframes flow { to { background-position: 300% 50%; } }
+        .pro-inner { border-radius: 22px; padding: 18px 16px 16px; background: #0c1220; position: relative; overflow: hidden; }
+        .pro-inner::before { content: ""; position: absolute; inset: -40% -20% auto auto; width: 240px; height: 240px;
+            background: radial-gradient(circle, rgba(245, 196, 81, 0.18), transparent 65%); pointer-events: none; }
+        .ribbon { position: absolute; top: 14px; right: 14px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.6px;
+            padding: 4px 9px; border-radius: 999px; color: #2b1d00; background: linear-gradient(135deg, #ffe08a, var(--gold-2)); }
+
+        .seg { display: flex; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); margin: 4px 0 16px; position: relative; }
+        .seg button { flex: 1; border: none; background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: 0.86rem;
+            padding: 10px 6px; border-radius: 11px; cursor: pointer; transition: all 0.2s; }
+        .seg button.on { background: linear-gradient(135deg, #ffe08a, var(--gold)); color: #2b1d00; box-shadow: 0 4px 14px rgba(245, 196, 81, 0.35); }
+        .save { font-size: 0.66rem; margin-left: 4px; padding: 2px 6px; border-radius: 999px; background: rgba(52, 211, 153, 0.2); color: var(--ok); font-weight: 800; }
+        .seg button.on .save { background: rgba(0, 0, 0, 0.14); color: #2b1d00; }
+
+        .price { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 2px; }
+        .price b { font-size: 2.7rem; letter-spacing: -1px; line-height: 1; }
+        .price span { color: var(--muted); font-size: 0.95rem; }
+        .per { color: var(--muted); font-size: 0.8rem; min-height: 1.2em; }
+
+        .perks { list-style: none; margin: 16px 0 4px; padding: 0; display: grid; gap: 11px; }
+        .perks li { display: flex; gap: 11px; align-items: flex-start; font-size: 0.9rem; line-height: 1.4; }
+        .perks .ic { flex: 0 0 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 0.95rem;
+            background: rgba(245, 196, 81, 0.14); border: 1px solid rgba(245, 196, 81, 0.3); }
+        .perks small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 1px; }
+
+        /* ---------- compare ---------- */
+        .card { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 15px; margin-bottom: 14px; backdrop-filter: blur(8px); }
+        .card h2 { font-size: 0.98rem; margin: 0 0 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        th, td { padding: 10px 4px; text-align: center; border-top: 1px solid var(--line); }
+        th { color: var(--muted); font-weight: 700; font-size: 0.74rem; border-top: none; }
+        th.pro { color: var(--gold); }
+        td:first-child, th:first-child { text-align: left; width: 46%; }
+        td.pro { color: #fff3c4; font-weight: 700; background: rgba(245, 196, 81, 0.06); }
+        .y { color: var(--ok); } .n { color: #5b677d; }
+        .note { color: var(--muted); font-size: 0.76rem; line-height: 1.5; margin: 10px 2px 0; }
+
+        /* ---------- steps ---------- */
+        .steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+        .steps li { counter-increment: s; display: flex; gap: 11px; font-size: 0.86rem; line-height: 1.45; color: #dbe4f3; }
+        .steps li::before { content: counter(s); flex: 0 0 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+            font-size: 0.74rem; font-weight: 800; color: #2b1d00; background: linear-gradient(135deg, #ffe08a, var(--gold-2)); }
+
+        details { border-top: 1px solid var(--line); padding: 10px 0 2px; }
+        details:first-of-type { border-top: none; padding-top: 0; }
+        summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; list-style: none; display: flex; justify-content: space-between; }
+        summary::after { content: "+"; color: var(--gold); font-size: 1.1rem; line-height: 1; }
+        details[open] summary::after { content: "–"; }
+        details p { margin: 8px 0 8px; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
+        details a { color: var(--cyan); }
+
+        /* ---------- orders ---------- */
+        .ord { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 0.84rem; }
+        .ord:first-of-type { border-top: none; }
+        .small { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+        .st-pending { color: var(--warn); } .st-approved { color: var(--ok); } .st-rejected { color: var(--bad); }
+
+        /* ---------- sticky cta ---------- */
+        .cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+            padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+            background: linear-gradient(to top, rgba(7, 10, 18, 0.97) 60%, rgba(7, 10, 18, 0)); }
+        .cta-btn { display: block; width: 100%; max-width: 520px; margin: 0 auto; border: none; border-radius: 16px; padding: 15px;
+            font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; color: #2b1d00;
+            background: linear-gradient(135deg, #ffe08a, var(--gold) 50%, var(--gold-2));
+            box-shadow: 0 10px 30px rgba(245, 196, 81, 0.35); }
+        .cta-btn:disabled { opacity: 0.55; box-shadow: none; }
+
+        /* ---------- modal ---------- */
+        .modal { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.75); align-items: center; justify-content: center; padding: 16px; }
+        .modal-box { width: 100%; max-width: 360px; max-height: 92vh; overflow-y: auto; text-align: center; background: #0d1424;
+            border: 1px solid rgba(245, 196, 81, 0.35); border-radius: 20px; padding: 18px; }
+        .qr { background: #fff; border-radius: 14px; padding: 8px; width: 196px; height: 196px; margin: 12px auto; }
         .qr img { width: 100%; height: 100%; display: block; }
-        .upi-btn { display: block; text-decoration: none; margin: 8px 0; padding: 11px; border-radius: 10px;
-            background: rgba(46, 213, 115, 0.14); color: var(--ok); border: 1px solid rgba(46, 213, 115, 0.35); font-weight: 700; font-size: 0.88rem; }
+        .upi-btn { display: block; text-decoration: none; margin: 8px 0; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+            background: rgba(52, 211, 153, 0.14); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.35); }
         .copy { cursor: pointer; color: #fff; }
-        input[type=text] {
-            width: 100%; margin: 8px 0; padding: 12px; border-radius: 10px; font-size: 1rem; letter-spacing: 1px; text-align: center;
-            background: #090d16; color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); font-family: inherit;
-        }
+        input[type=text] { width: 100%; margin: 8px 0; padding: 13px; border-radius: 12px; font-size: 1rem; letter-spacing: 1px; text-align: center;
+            background: #090d16; color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); font-family: inherit; }
         .row { display: flex; gap: 8px; margin-top: 10px; }
         .row > * { flex: 1; }
-        .small { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
-        .ord { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.84rem; }
-        .ord:first-of-type { border-top: none; }
-        .st-pending { color: var(--warn); } .st-approved { color: var(--ok); } .st-rejected { color: var(--bad); }
+        .btn { font: inherit; font-weight: 800; font-size: 0.9rem; cursor: pointer; border: none; border-radius: 12px; padding: 12px;
+            background: linear-gradient(135deg, #ffe08a, var(--gold-2)); color: #2b1d00; }
+        .btn:disabled { opacity: 0.55; }
+        .ghost { background: transparent; color: var(--muted); border: 1px solid rgba(255, 255, 255, 0.16); }
+        @media (prefers-reduced-motion: reduce) { .crown, .pro-card { animation: none; } }
     </style>
 </head>
 <body>
 <div class="wrap">
-    <a class="back" href="index.html">← Home</a>
-    <h1>Roitx Pro</h1>
-    <p class="sub">Padhai me AI ka zyada saath. Seedha UPI se payment, koi bahari app nahi.</p>
+    <a class="back" href="profile.html">← Wapas</a>
 
-    <div id="activeBanner" class="card banner hide"></div>
+    <div class="hero">
+        <div class="crown">👑</div>
+        <h1>Roitx Pro</h1>
+        <p class="sub">Padhai me AI ka zyada saath. Seedha UPI se payment, koi bahari app nahi.</p>
+    </div>
 
-    <div class="card">
-        <b>Pro me kya milta hai</b>
-        <ul class="perks">
-            <li>AI se sawal-jawab ki limit <span id="mult">4</span> guna zyada</li>
-            <li>Sabse pehle naye features</li>
-        </ul>
-        <div id="options"></div>
-        <p class="small" style="margin-top:12px">Payment ke baad aapka UTR admin verify karta hai. Aam taur par 1-2 din lagte hain, aur verify hote hi aapko notification milti hai.</p>
+    <div id="activeBanner" class="banner"></div>
+
+    <div class="pro-card">
+        <div class="pro-inner">
+            <span class="ribbon">PRO</span>
+            <div class="seg" id="seg"></div>
+            <div class="price"><b id="priceBig">₹--</b><span id="priceUnit"></span></div>
+            <div class="per" id="priceNote"></div>
+            <ul class="perks">
+                <li><div class="ic">⚡</div><div><span id="perkAi">AI sawal-jawab ki limit zyada</span><small>Chat, solver aur generator, teeno par</small></div></li>
+                <li><div class="ic">👑</div><div>Profile par PRO badge aur sunehri ring<small>Aapki profile alag dikhegi</small></div></li>
+                <li><div class="ic">🚀</div><div>Naye features sabse pehle<small>Jo bhi naya aayega, pehle Pro users ko</small></div></li>
+            </ul>
+        </div>
     </div>
 
     <div class="card">
-        <b>Niyam (payment se pehle padh lein)</b>
-        <ul class="rules">
-            <li>Payment seedha UPI se hota hai. Hum sirf aapka UTR number rakhte hain, bank ya card ki koi detail nahi.</li>
-            <li>Admin UTR ko bank me dekhkar verify karta hai. Aam taur par 1-2 din lagte hain. Verify hone par Pro chalu hota hai aur notification aati hai.</li>
-            <li>Pro Monthly 31 din aur Yearly 366 din chalta hai, verify hone ke din se. Chalte plan me naya payment karne par samay uske baad se jodta hai.</li>
-            <li><b>Refund:</b> verify hone ke baad payment wapas nahi hota. Sirf galat amount ya ek hi plan ke liye do baar payment hone par poora paisa wapas milega.</li>
-            <li>Galti ya pareshani ho to <a href="mailto:legal@roitx.dpdns.org?subject=Roitx%20Pro%20payment">legal@roitx.dpdns.org</a> par UTR ke saath likhein.</li>
-            <li>Agar aap 18 saal se kam ke hain, to payment apne mata-pita ya guardian ki ijazat se karein.</li>
-        </ul>
+        <h2>Free vs Pro</h2>
+        <table>
+            <thead><tr><th></th><th>Free</th><th class="pro">Pro 👑</th></tr></thead>
+            <tbody>
+                <tr><td>AI sawal-jawab ki limit</td><td>Standard</td><td class="pro" id="cmpAi">Zyada</td></tr>
+                <tr><td>Notes, PYQ, formulas, tests</td><td class="y">✓</td><td class="pro y">✓</td></tr>
+                <tr><td>PRO badge aur sunehri ring</td><td class="n">✕</td><td class="pro y">✓</td></tr>
+                <tr><td>Naye features</td><td>Baad me</td><td class="pro">Sabse pehle</td></tr>
+            </tbody>
+        </table>
+        <p class="note">Premium notes alag se kharide jate hain, wo Pro me shamil nahi hain. Free ka padhai wala content free hi rahega.</p>
+    </div>
+
+    <div class="card">
+        <h2>Kaise kaam karta hai</h2>
+        <ol class="steps">
+            <li>Upar se Monthly ya Yearly chuniye aur "Pro lein" dabaiye.</li>
+            <li>UPI se payment kijiye (QR ya app se) aur 12 ank ka UTR yahan daaliye.</li>
+            <li>Admin bank me dekhkar verify karta hai (aam taur par 1-2 din). Verify hote hi Pro chalu aur notification aa jati hai.</li>
+        </ol>
+    </div>
+
+    <div class="card">
+        <h2>Niyam aur sawal</h2>
+        <details>
+            <summary>Mere paise aur data ka kya?</summary>
+            <p>Payment seedha UPI se hota hai. Hum sirf aapka UTR number rakhte hain, bank ya card ki koi detail nahi.</p>
+        </details>
+        <details>
+            <summary>Plan kitne din chalta hai?</summary>
+            <p>Monthly 31 din aur Yearly 366 din, verify hone ke din se. Chalte plan me naya payment karne par samay uske baad se jodta hai.</p>
+        </details>
+        <details>
+            <summary>Refund milega?</summary>
+            <p>Verify hone ke baad payment wapas nahi hota. Sirf galat amount ya ek hi plan ke liye do baar payment hone par poora paisa wapas milega.</p>
+        </details>
+        <details>
+            <summary>Payment ke baad dikkat ho to?</summary>
+            <p><a href="mailto:legal@roitx.dpdns.org?subject=Roitx%20Pro%20payment">legal@roitx.dpdns.org</a> par apne UTR ke saath likhein.</p>
+        </details>
+        <details>
+            <summary>Main 18 saal se chhota hoon</summary>
+            <p>Payment apne mata-pita ya guardian ki ijazat se karein.</p>
+        </details>
     </div>
 
     <div class="card" id="ordersCard" style="display:none">
-        <b>Meri payments</b>
+        <h2>Meri payments</h2>
         <div id="orders"></div>
     </div>
 </div>
 
+<div class="cta"><button class="cta-btn" id="ctaBtn" type="button" disabled>Pro lein</button></div>
+
 <div id="payModal" class="modal">
     <div class="modal-box">
         <h3 style="margin:0 0 4px">Payment karein</h3>
-        <div class="small">Roitx Pro <span id="mPeriod"></span> &middot; <b id="mAmount" style="color:var(--accent-cyan)"></b></div>
+        <div class="small">Roitx Pro <span id="mPeriod"></span> &middot; <b id="mAmount" style="color:var(--gold)"></b></div>
         <div class="qr"><img id="qrImg" alt="UPI QR"></div>
         <a id="upiLink" class="upi-btn" href="#">PhonePe / GPay / Paytm kholo</a>
         <p class="small">UPI ID: <span class="copy" id="upiText"></span></p>
         <input type="text" id="utr" placeholder="12 ank ka UTR / Transaction ID" maxlength="12" inputmode="numeric" autocomplete="off">
         <div class="small">Payment ke baad app me <b>UTR / UPI Ref No.</b> dikhta hai, wahi yahan daalein.</div>
         <div class="row">
-            <button id="sendBtn" type="button">Submit karein</button>
-            <button class="ghost" type="button" id="cancelBtn">Cancel</button>
+            <button class="btn" id="sendBtn" type="button">Submit karein</button>
+            <button class="btn ghost" type="button" id="cancelBtn">Cancel</button>
         </div>
     </div>
 </div>
@@ -143,42 +259,50 @@
     const db = window.supabaseClient;
     let user = null;
     let pro = null;
-    let chosen = null;
+    let period = "yearly";
 
     const $ = (id) => document.getElementById(id);
-    const rupee = (n) => "₹" + Number(n).toLocaleString("en-IN");
+    const rupee = (n) => "₹" + Math.round(Number(n)).toLocaleString("en-IN");
     const dateIn = (iso) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
     const maskUpi = (u) => { const p = u.split("@"); return p.length < 2 ? u : p[0].slice(0, 3) + "****" + p[0].slice(-2) + "@" + p[1]; };
+    const priceOf = (p) => (p === "monthly" ? pro.price_monthly_inr : pro.price_yearly_inr);
 
-    function renderOptions() {
-        const box = $("options");
-        box.textContent = "";
-        if (!pro) { box.textContent = "Plan abhi load nahi ho paya. Thodi der baad dobara kholein."; return; }
-        $("mult").textContent = pro.limit_multiplier;
-        const save = pro.price_monthly_inr * 12 - pro.price_yearly_inr;
-        [["monthly", "Monthly", pro.price_monthly_inr, "Har mahine"],
-         ["yearly", "Yearly", pro.price_yearly_inr, save > 0 ? "Saal me " + rupee(save) + " ki bachat" : "Poore saal ke liye"]]
-        .forEach(([period, name, price, note]) => {
-            const row = document.createElement("div");
-            row.className = "opt";
-            const left = document.createElement("div");
-            const b = document.createElement("b");
-            b.textContent = rupee(price);
-            const s = document.createElement("small");
-            s.textContent = name + " · " + note;
-            left.append(b, s);
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.textContent = "Lein";
-            btn.onclick = () => openPay(period, price);
-            row.append(left, btn);
-            box.appendChild(row);
-        });
+    function drawPrice() {
+        const price = priceOf(period);
+        $("priceBig").textContent = rupee(price);
+        $("priceUnit").textContent = period === "monthly" ? "/ mahina" : "/ saal";
+        $("priceNote").textContent = period === "yearly"
+            ? "Sirf " + rupee(pro.price_yearly_inr / 12) + " per mahina"
+            : "Jab chahein band kar sakte hain, kuch auto-renew nahi hota";
+        $("ctaBtn").textContent = "Pro lein · " + rupee(price) + (period === "monthly" ? " / mahina" : " / saal");
+        document.querySelectorAll("#seg button").forEach((b) => b.classList.toggle("on", b.dataset.p === period));
     }
 
-    function openPay(period, price) {
+    function renderPlan() {
+        const seg = $("seg");
+        seg.textContent = "";
+        if (!pro) { $("priceBig").textContent = "—"; $("priceNote").textContent = "Plan abhi load nahi ho paya. Thodi der baad dobara kholein."; return; }
+        const mult = Number(pro.limit_multiplier);
+        $("perkAi").textContent = "AI sawal-jawab ki limit " + mult + " guna zyada";
+        $("cmpAi").textContent = mult + " guna";
+        const save = Math.round((1 - pro.price_yearly_inr / (pro.price_monthly_inr * 12)) * 100);
+        [["monthly", "Monthly"], ["yearly", "Yearly"]].forEach(([p, label]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.dataset.p = p;
+            b.textContent = label;
+            if (p === "yearly" && save > 0) { const s = document.createElement("span"); s.className = "save"; s.textContent = "-" + save + "%"; b.appendChild(s); }
+            b.onclick = () => { period = p; drawPrice(); };
+            seg.appendChild(b);
+        });
+        drawPrice();
+        $("ctaBtn").disabled = false;
+    }
+
+    function openPay() {
+        if (!pro) return;
         if (!user) { location.href = "login.html"; return; }
-        chosen = { period, price };
+        const price = priceOf(period);
         $("mPeriod").textContent = period === "monthly" ? "(1 mahina)" : "(1 saal)";
         $("mAmount").textContent = rupee(price);
         $("upiText").textContent = maskUpi(MY_UPI_ID);
@@ -197,7 +321,7 @@
         btn.disabled = true;
         btn.textContent = "Bhej rahe hain...";
         try {
-            const { error } = await db.rpc("submit_plan_order", { p_plan: "pro", p_period: chosen.period, p_utr: utr });
+            const { error } = await db.rpc("submit_plan_order", { p_plan: "pro", p_period: period, p_utr: utr });
             if (error) throw error;
             $("payModal").style.display = "none";
             alert("🎉 Payment request bhej di gayi. Verify hote hi Pro chalu ho jayega aur notification milegi.");
@@ -214,8 +338,12 @@
         const { data } = await db.rpc("my_plan");
         const box = $("activeBanner");
         if (data && data.plan && data.plan !== "free") {
-            box.textContent = "✅ Roitx Pro chalu hai. " + dateIn(data.expires_at) + " tak. Naya payment karoge to ye uske baad se badhega.";
-            box.classList.remove("hide");
+            const days = Math.max(0, Math.ceil((new Date(data.expires_at) - Date.now()) / 86400000));
+            box.textContent = "";
+            const b = document.createElement("b");
+            b.textContent = "👑 Roitx Pro chalu hai";
+            box.append(b, document.createTextNode(" · " + dateIn(data.expires_at) + " tak (" + days + " din baaki). Naya payment karoge to ye uske baad se badhega."));
+            box.style.display = "block";
         }
     }
 
@@ -246,12 +374,13 @@
     }
 
     window.addEventListener("load", async () => {
+        $("ctaBtn").onclick = openPay;
         $("cancelBtn").onclick = () => { $("payModal").style.display = "none"; };
         $("sendBtn").onclick = sendOrder;
         $("upiText").onclick = () => { navigator.clipboard.writeText(MY_UPI_ID); alert("📋 UPI ID copy ho gaya"); };
         const { data } = await db.from("plans").select("code, price_monthly_inr, price_yearly_inr, limit_multiplier").eq("code", "pro").eq("active", true).maybeSingle();
         pro = data;
-        renderOptions();
+        renderPlan();
         if (typeof window.getCurrentUser === "function") user = await window.getCurrentUser();
         if (user) { loadMyPlan(); loadOrders(); }
     });
