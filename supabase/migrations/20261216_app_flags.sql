@@ -1,0 +1,4 @@
+-- app_flags: chhote on/off switch (Supabase me pehle se chal chuki; ye file record ke liye hai).
+-- plans_live = false: Pro ke sujhav normal users ko nahi dikhte. true karne par sabko dikhte hain.
+--   update public.app_flags set bool_value = true, updated_at = now() where key = 'plans_live';
+-- Padh anon/authenticated sakte hain, likh koi nahi (sirf service role / SQL editor).

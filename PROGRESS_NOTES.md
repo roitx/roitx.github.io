@@ -39,7 +39,11 @@ Last updated: 2026-12-15
 
 ## 16 Dec (premium look + profile)
 - plans.html poora premium look (sunehri design, Monthly/Yearly toggle, Free vs Pro table, sticky "Pro lein" button). Noindex hamesha rahega (user ka faisla).
-- profile.html: "Mera Plan" card (plan, expiry, aaj ka AI use) + PRO badge + sunehri avatar ring. Card sirf staff ko dikhta hai jab tak profile.html ke script me `PLANS_LIVE = true` na ho. Rs 1 test ke baad true karna.
+- profile.html: "Mera Plan" card (plan, expiry, aaj ka AI use) + PRO badge + sunehri avatar ring.
+- LAUNCH SWITCH: Supabase `app_flags` table, key `plans_live` (abhi false). false ho to "Pro lo" ke sujhav sirf staff/Pro ko dikhte hain; true karte hi free logged-in users ko dikhte hain (profile card + chat me limit-hit par button). Site dobara upload NAHI karni.
+    on:  update public.app_flags set bool_value = true,  updated_at = now() where key = 'plans_live';
+    off: update public.app_flags set bool_value = false, updated_at = now() where key = 'plans_live';
+- js/plans-flag.js (switch padhta hai, 5 min cache), js/pro-nudge.js (ask-chat me "Bahut zyada requests ho gayi" aane par free login user ko plans.html ka button).
 - DB: my_ai_usage() (aaj ke 'ai' + 'gen' bucket ka sum, sirf apna). 'brain' aur 'tts' ginti me nahi.
 - Pro perks abhi: 4x AI limit, PRO badge + ring, naye features pehle. Premium notes Pro me shamil NAHI (alag kharide jate hain).
 
