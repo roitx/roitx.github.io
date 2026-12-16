@@ -1,0 +1,6 @@
+-- check_rate_limit() ab plan dekhta hai (Supabase me pehle se chal chuki; ye file record ke liye hai).
+-- Bucket '<scope>:u:<user-uuid>:m|d' ho to limit = p_limit * plan_multiplier(user) (free = 1, pro = plans.limit_multiplier).
+-- Guest (ip:...) aur team (code me hi exempt) par koi asar nahi.
+-- Isse smart-task, smart-task-fast, -stream, -solver, tts-edge, roitx-brain sab apne aap plan-aware hain.
+-- DHYAN: kisi edge function me alag se guna mat lagana, warna double ho jayega.
+-- Function ka poora code: supabase me `select pg_get_functiondef('public.check_rate_limit'::regproc);`

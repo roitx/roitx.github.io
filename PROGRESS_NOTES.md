@@ -31,7 +31,9 @@ Last updated: 2026-12-15
 - `my_plan()` app ke liye, `plan_multiplier(uuid)` sirf service_role, `grant_subscription()` sirf admin.
 - roitx-brain v5 plan multiplier use karta hai. smart-task family (smart-task, -fast, -stream, -solver) abhi plan nahi dekhti - agla kaam.
 - Payment: user ne bahari gateway (Razorpay) mana kiya. Premium notes jaisa UPI + 12 ank UTR + admin approve flow bana: plan_orders table, submit/approve/reject_plan_order functions, plans.html, admin-plan-orders.html.
-- plans.html ko abhi kisi menu/link se nahi joda (noindex). smart-task family me plan multiplier lagne ke baad hi public karna (varna "4 guna limit" ka wada poora nahi hota).
+- Plan ka guna ab DB ke check_rate_limit() me lagta hai (migration rate_limit_plan_aware): saari edge functions (smart-task family, tts-edge, roitx-brain) apne aap plan-aware. Edge function me alag se guna MAT lagana (double ho jayega). roitx-brain v6 me code wala guna hata diya.
+- Test (rollback ke saath): limit 2 par free=2, guest=2, pro=8 calls.
+- plans.html ab tak kisi menu/link se nahi joda (noindex). Public karna user ka faisla.
 - Supabase me chal rahe functions zip se naye hain (roitx-brain). Upar likhne se pehle live version get_edge_function se padho.
 
 ## Dhyan rakho
