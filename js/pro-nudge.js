@@ -8,8 +8,8 @@
     var a = document.createElement('a');
     a.href = 'plans.html';
     a.className = 'pro-nudge-link';
-    a.textContent = '👑 Zyada AI chahiye? Roitx Pro me limit kai guna zyada';
-    a.style.cssText = 'display:block;margin-top:10px;padding:9px 12px;border-radius:12px;text-decoration:none;font-weight:700;font-size:13px;' +
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-0.14em"><path d="M3.2 8.2l4.3 3.9L12 4.8l4.5 7.3 4.3-3.9-1.6 9.4c-.1.5-.5.8-1 .8H5.8c-.5 0-.9-.3-1-.8L3.2 8.2z"/><rect x="5.2" y="19.8" width="13.6" height="1.9" rx=".95"/></svg> Zyada AI chahiye? Roitx Pro me limit kai guna zyada';
+    a.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:9px 12px;border-radius:12px;text-decoration:none;font-weight:700;font-size:13px;' +
       'color:#2b1d00;background:linear-gradient(135deg,#ffe08a,#f5c451 50%,#ff9f43);text-align:center';
     return a;
   }

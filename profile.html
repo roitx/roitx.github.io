@@ -244,7 +244,7 @@
       .plan-line { margin-top: 8px; font-size: 0.84rem; line-height: 1.5; color: #b6c2d6; }
       .plan-btn { display: block; margin-top: 12px; text-align: center; text-decoration: none; padding: 11px; border-radius: 12px;
         font-weight: 800; font-size: 0.9rem; color: #2b1d00; background: linear-gradient(135deg, #ffe08a, #f5c451 50%, #ff9f43); }
-      .pro-badge { display: inline-block; margin: 6px 0 0; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      .pro-badge { display: inline-flex; align-items: center; gap: 5px; margin: 6px 0 0; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
         letter-spacing: 0.5px; color: #2b1d00; background: linear-gradient(135deg, #ffe08a, #ff9f43); }
       #avatarContainer.pro-ring { box-shadow: 0 0 0 3px #f5c451, 0 0 20px rgba(245,196,81,0.55); }
     </style>
@@ -424,6 +424,7 @@
   // (site dobara upload nahi karni). Tab tak sirf staff (admin/teammate) aur Pro users ko dikhta hai.
   (function () {
     var $ = function (id) { return document.getElementById(id); };
+    var CROWN = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-0.14em"><path d="M3.2 8.2l4.3 3.9L12 4.8l4.5 7.3 4.3-3.9-1.6 9.4c-.1.5-.5.8-1 .8H5.8c-.5 0-.9-.3-1-.8L3.2 8.2z"/><rect x="5.2" y="19.8" width="13.6" height="1.9" rx=".95"/></svg>';
 
     async function boot() {
       var db = window.supabaseClient;
@@ -450,7 +451,7 @@
           var b = document.createElement('span');
           b.id = 'proBadge';
           b.className = 'pro-badge';
-          b.textContent = '👑 PRO';
+          b.innerHTML = CROWN + ' PRO';
           h1.insertAdjacentElement('afterend', b);
         }
         var av = $('avatarContainer');
@@ -467,7 +468,7 @@
       if (isPro) {
         var days = Math.max(0, Math.ceil((new Date(plan.expires_at) - Date.now()) / 86400000));
         var till = new Date(plan.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
-        $('planName').textContent = '👑 Roitx Pro';
+        $('planName').innerHTML = CROWN + ' Roitx Pro';
         $('planPill').textContent = 'PRO';
         $('planLine').textContent = till + ' tak chalu (' + days + ' din baaki).';
         $('planBtn').textContent = days <= 5 ? 'Plan badhayein' : 'Plan dekhein';

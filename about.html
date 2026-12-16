@@ -353,6 +353,17 @@
         button.submit-btn:active {
             transform: translateY(0);
         }
+
+        .notice-card {
+            margin: 18px 0; padding: 16px 16px 14px; border-radius: 16px;
+            border: 1px solid rgba(255, 171, 0, 0.38); background: rgba(255, 171, 0, 0.08);
+            color: #f3e8cf; font-size: 14px; line-height: 1.65;
+        }
+        .notice-card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; color: #ffc861; }
+        .notice-card h3 svg { width: 18px; height: 18px; flex: 0 0 18px; }
+        .notice-card p { margin: 0 0 8px; }
+        .notice-card p:last-child { margin-bottom: 0; }
+        .notice-card b { color: #fff; }
     </style>
 
     <!-- Supabase Dependencies -->
@@ -377,6 +388,16 @@
         </a>
     </div>
 
+    <!-- Zaroori suchna (boards ki taiyari) -->
+    <div class="notice-card" role="note">
+        <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+            Zaroori suchna
+        </h3>
+        <p>Main (Rohit) ab <b>12th (Inter) boards</b> ki taiyari me laga hoon. Isliye abhi site par naye notes, naye features aur updates <b>thode kam aur dheere</b> aayenge.</p>
+        <p>Site khuli rahegi aur jo content pehle se hai wo pehle jaisa kaam karega. <b>May-June 2027</b> se site dobara poori tarah, achhe se start ho jayegi. Tab tak aapke sahyog ke liye shukriya.</p>
+    </div>
+
     <!-- Accordion FAQ Section -->
     <div class="faq-section">
         <div class="section-title">Frequently Asked Questions</div>
@@ -391,6 +412,16 @@
             </div>
         </div>
         
+        <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+                <span>Q: Naye updates aur features kab aayenge?</span>
+                <span class="faq-icon">▼</span>
+            </button>
+            <div class="faq-answer">
+                <p>A: Main abhi 12th boards ki taiyari kar raha hoon, isliye updates dheere aa rahe hain. May-June 2027 se site poori tarah dobara active ho jayegi.</p>
+            </div>
+        </div>
+
         <div class="faq-item">
             <button class="faq-question" onclick="toggleFaq(this)">
                 <span>Q: Mai apna feedback kaise bhej sakta hu?</span>

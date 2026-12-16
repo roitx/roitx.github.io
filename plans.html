@@ -41,6 +41,8 @@
 
         /* ---------- hero ---------- */
         .hero { text-align: center; padding: 10px 6px 18px; }
+        .crown svg { color: #2b1d00; }
+        .perks .ic svg { width: 17px; height: 17px; color: var(--gold); }
         .crown {
             width: 74px; height: 74px; margin: 6px auto 12px; border-radius: 50%;
             display: grid; place-items: center; font-size: 2.2rem;
@@ -161,7 +163,7 @@
     <a class="back" href="profile.html">← Wapas</a>
 
     <div class="hero">
-        <div class="crown">👑</div>
+        <div class="crown"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M3.2 8.2l4.3 3.9L12 4.8l4.5 7.3 4.3-3.9-1.6 9.4c-.1.5-.5.8-1 .8H5.8c-.5 0-.9-.3-1-.8L3.2 8.2z"/><rect x="5.2" y="19.8" width="13.6" height="1.9" rx=".95"/></svg></div>
         <h1>Roitx Pro</h1>
         <p class="sub">Padhai me AI ka zyada saath. Seedha UPI se payment, koi bahari app nahi.</p>
     </div>
@@ -175,9 +177,9 @@
             <div class="price"><b id="priceBig">₹--</b><span id="priceUnit"></span></div>
             <div class="per" id="priceNote"></div>
             <ul class="perks">
-                <li><div class="ic">⚡</div><div><span id="perkAi">AI sawal-jawab ki limit zyada</span><small>Chat, solver aur generator, teeno par</small></div></li>
-                <li><div class="ic">👑</div><div>Profile par PRO badge aur sunehri ring<small>Aapki profile alag dikhegi</small></div></li>
-                <li><div class="ic">🚀</div><div>Naye features sabse pehle<small>Jo bhi naya aayega, pehle Pro users ko</small></div></li>
+                <li><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2L5 13.2h5.6L9.8 22l8.4-11.4h-5.7L13.2 2z"/></svg></div><div><span id="perkAi">AI sawal-jawab ki limit zyada</span><small>Chat, solver aur generator, teeno par</small></div></li>
+                <li><div class="ic"><svg viewBox="0 0 24 24"  fill="currentColor" aria-hidden="true"><path d="M3.2 8.2l4.3 3.9L12 4.8l4.5 7.3 4.3-3.9-1.6 9.4c-.1.5-.5.8-1 .8H5.8c-.5 0-.9-.3-1-.8L3.2 8.2z"/><rect x="5.2" y="19.8" width="13.6" height="1.9" rx=".95"/></svg></div><div>Profile par PRO badge aur sunehri ring<small>Aapki profile alag dikhegi</small></div></li>
+                <li><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3 6.3 2.2-6.3 2.2L12 19l-2.2-6.3-6.3-2.2 6.3-2.2L12 2zm7 14l.9 2.1 2.1.9-2.1.9L19 22l-.9-2.1-2.1-.9 2.1-.9L19 16z"/></svg></div><div>Naye features sabse pehle<small>Jo bhi naya aayega, pehle Pro users ko</small></div></li>
             </ul>
         </div>
     </div>
@@ -185,7 +187,7 @@
     <div class="card">
         <h2>Free vs Pro</h2>
         <table>
-            <thead><tr><th></th><th>Free</th><th class="pro">Pro 👑</th></tr></thead>
+            <thead><tr><th></th><th>Free</th><th class="pro">Pro <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-0.16em"><path d="M3.2 8.2l4.3 3.9L12 4.8l4.5 7.3 4.3-3.9-1.6 9.4c-.1.5-.5.8-1 .8H5.8c-.5 0-.9-.3-1-.8L3.2 8.2z"/><rect x="5.2" y="19.8" width="13.6" height="1.9" rx=".95"/></svg></th></tr></thead>
             <tbody>
                 <tr><td>AI sawal-jawab ki limit</td><td>Standard</td><td class="pro" id="cmpAi">Zyada</td></tr>
                 <tr><td>Notes, PYQ, formulas, tests</td><td class="y">✓</td><td class="pro y">✓</td></tr>
@@ -256,6 +258,7 @@
 <script>
     // Premium notes wala hi UPI ID
     const MY_UPI_ID = "9199364179-3@ibl";
+    const CROWN_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-0.14em"><path d="M3.2 8.2l4.3 3.9L12 4.8l4.5 7.3 4.3-3.9-1.6 9.4c-.1.5-.5.8-1 .8H5.8c-.5 0-.9-.3-1-.8L3.2 8.2z"/><rect x="5.2" y="19.8" width="13.6" height="1.9" rx=".95"/></svg>';
     const db = window.supabaseClient;
     let user = null;
     let pro = null;
@@ -316,7 +319,7 @@
 
     async function sendOrder() {
         const utr = $("utr").value.trim();
-        if (!/^\d{12}$/.test(utr)) { alert("⚠️ Kripya 12 ank ka sahi UTR darj karein."); return; }
+        if (!/^\d{12}$/.test(utr)) { alert("Kripya 12 ank ka sahi UTR darj karein."); return; }
         const btn = $("sendBtn");
         btn.disabled = true;
         btn.textContent = "Bhej rahe hain...";
@@ -324,10 +327,10 @@
             const { error } = await db.rpc("submit_plan_order", { p_plan: "pro", p_period: period, p_utr: utr });
             if (error) throw error;
             $("payModal").style.display = "none";
-            alert("🎉 Payment request bhej di gayi. Verify hote hi Pro chalu ho jayega aur notification milegi.");
+            alert("Payment request bhej di gayi. Verify hote hi Pro chalu ho jayega aur notification milegi.");
             await loadOrders();
         } catch (e) {
-            alert("❌ " + (e.message || "Kuch gadbad hui, dobara try karein."));
+            alert("Dikkat: " + (e.message || "Kuch gadbad hui, dobara try karein."));
         } finally {
             btn.disabled = false;
             btn.textContent = "Submit karein";
@@ -341,7 +344,7 @@
             const days = Math.max(0, Math.ceil((new Date(data.expires_at) - Date.now()) / 86400000));
             box.textContent = "";
             const b = document.createElement("b");
-            b.textContent = "👑 Roitx Pro chalu hai";
+            b.innerHTML = CROWN_SVG + " Roitx Pro chalu hai";
             box.append(b, document.createTextNode(" · " + dateIn(data.expires_at) + " tak (" + days + " din baaki). Naya payment karoge to ye uske baad se badhega."));
             box.style.display = "block";
         }
@@ -377,7 +380,7 @@
         $("ctaBtn").onclick = openPay;
         $("cancelBtn").onclick = () => { $("payModal").style.display = "none"; };
         $("sendBtn").onclick = sendOrder;
-        $("upiText").onclick = () => { navigator.clipboard.writeText(MY_UPI_ID); alert("📋 UPI ID copy ho gaya"); };
+        $("upiText").onclick = () => { navigator.clipboard.writeText(MY_UPI_ID); alert("UPI ID copy ho gaya"); };
         const { data } = await db.from("plans").select("code, price_monthly_inr, price_yearly_inr, limit_multiplier").eq("code", "pro").eq("active", true).maybeSingle();
         pro = data;
         renderPlan();

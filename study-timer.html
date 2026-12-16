@@ -189,10 +189,21 @@
     .w-hand.minute { width: 4px; height: 38%; background: #aaa; margin-left: -2px; z-index: 10; }
     .w-hand.second { width: 2px; height: 44%; background: var(--accent); margin-left: -1px; z-index: 20; }
 
-    .stopwatch-dial { display: none; position: relative; width: clamp(230px, 60vw, 270px); height: clamp(230px, 60vw, 270px); border-radius: 50%; align-items: center; justify-content: center; }
-    .sw-ticks { position: absolute; width: 100%; height: 100%; border-radius: 50%; }
-    .sw-time-display { font-size: clamp(26px, 6.5vw, 34px); font-weight: 300; color: #ffffff; z-index: 10; }
-    .sw-red-dot { position: absolute; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; transform-origin: center calc(clamp(230px, 60vw, 270px) / 2); top: 0; box-shadow: 0 0 8px var(--accent); }
+    .stopwatch-dial { display: none; position: relative; width: clamp(262px, 80vw, 332px); height: clamp(262px, 80vw, 332px); align-items: center; justify-content: center; }
+    .sw-face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .sw-plate { fill: #0e0e10; stroke: #1f1f23; stroke-width: 1.5; }
+    .sw-face .tick { stroke: #4a4a50; stroke-width: 1.4; stroke-linecap: round; }
+    .sw-face .tick.major { stroke: #f2f2f7; stroke-width: 2.4; }
+    .sw-num { fill: #d8d8de; font-size: 14.5px; font-style: italic; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+    .sw-sub-ring { fill: #141417; stroke: #2a2a2f; stroke-width: 1; }
+    .sw-sub-num { fill: #a1a1aa; font-size: 8px; font-style: italic; text-anchor: middle; dominant-baseline: central; }
+    .sw-sub-hand { stroke: #f2f2f7; stroke-width: 2.2; stroke-linecap: round; }
+    .sw-hand-line { stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; }
+    .sw-hub { fill: #f2f2f7; }
+    .sw-hub-in { fill: var(--accent); }
+    .sw-time-display { position: absolute; left: 0; right: 0; top: 24%; text-align: center; z-index: 10; color: #ffffff;
+      font-size: clamp(27px, 7.8vw, 36px); font-weight: 700; font-style: italic; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+    .sw-cs { color: var(--accent); }
 
     .timer-ring-box { display: none; position: relative; width: clamp(230px, 60vw, 270px); height: clamp(230px, 60vw, 270px); flex-direction: column; align-items: center; justify-content: center; }
     .timer-svg { position: absolute; width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -484,11 +495,19 @@
 
       <!-- 3. STOPWATCH DISPLAY -->
       <div class="stopwatch-dial" id="sw-minimal-view">
-        <svg class="sw-ticks" viewBox="0 0 300 300">
-          <circle cx="150" cy="150" r="140" stroke="#222" stroke-width="2" stroke-dasharray="2 6" fill="none"/>
+        <svg class="sw-face" viewBox="0 0 300 300" aria-hidden="true">
+          <circle class="sw-plate" cx="150" cy="150" r="148"/>
+          <g id="sw-ticks-g"></g>
+          <g id="sw-nums-g"></g>
+          <g id="sw-sub-g"></g>
+          <line id="sw-sub-hand" class="sw-sub-hand" x1="150" y1="214" x2="150" y2="187"/>
+          <g id="sw-hand">
+            <line class="sw-hand-line" x1="150" y1="178" x2="150" y2="22"/>
+          </g>
+          <circle class="sw-hub" cx="150" cy="150" r="8"/>
+          <circle class="sw-hub-in" cx="150" cy="150" r="3"/>
         </svg>
-        <div class="sw-red-dot" id="sw-dot"></div>
-        <div class="sw-time-display" id="sw-display">00:00:00</div>
+        <div class="sw-time-display" id="sw-display">00:00<span class="sw-cs">.00</span></div>
       </div>
 
       <!-- 4. TIMER RING -->
@@ -1043,10 +1062,47 @@
 
     function renderMinimalStopwatch() {
       const { h, m, s } = swParts();
-      $('sw-display').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      const ms = Math.floor((swElapsedTime % 1000) / 10);
-      $('sw-dot').style.transform = `rotate(${(s + ms / 100) * 6}deg)`;
+      const cs = Math.floor((swElapsedTime % 1000) / 10);
+      const p2 = (n) => String(n).padStart(2, '0');
+      $('sw-display').innerHTML = (h > 0 ? p2(h) + ':' : '') + p2(m) + ':' + p2(s) + '<span class="sw-cs">.' + p2(cs) + '</span>';
+      $('sw-hand').setAttribute('transform', 'rotate(' + ((s + cs / 100) * 6) + ' 150 150)');
+      $('sw-sub-hand').setAttribute('transform', 'rotate(' + (((m % 30) + s / 60) * 12) + ' 150 214)');
     }
+
+    // Stopwatch ka dial (60 nishaan, ank, chhota 30-minute dial) ek baar bana lete hain.
+    function buildSwDial() {
+      const ticks = $('sw-ticks-g'), nums = $('sw-nums-g'), sub = $('sw-sub-g');
+      if (!ticks || ticks.childNodes.length) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const mk = (name, attrs, parent) => {
+        const el = document.createElementNS(NS, name);
+        for (const k in attrs) el.setAttribute(k, attrs[k]);
+        parent.appendChild(el);
+        return el;
+      };
+      const rad = (deg) => deg * Math.PI / 180;
+      for (let i = 0; i < 60; i++) {
+        const a = rad(i * 6), major = i % 5 === 0, r1 = 142, r2 = major ? 128 : 134;
+        mk('line', { x1: 150 + r1 * Math.sin(a), y1: 150 - r1 * Math.cos(a), x2: 150 + r2 * Math.sin(a), y2: 150 - r2 * Math.cos(a), 'class': major ? 'tick major' : 'tick' }, ticks);
+      }
+      for (let n = 0; n < 12; n++) {
+        const a = rad(n * 30), r = 111;
+        const t = mk('text', { x: 150 + r * Math.sin(a), y: 150 - r * Math.cos(a), 'class': 'sw-num' }, nums);
+        t.textContent = n === 0 ? '60' : String(n * 5).padStart(2, '0');
+      }
+      const cx = 150, cy = 214;
+      mk('circle', { cx: cx, cy: cy, r: 34, 'class': 'sw-sub-ring' }, sub);
+      for (let i = 0; i < 30; i++) {
+        const a = rad(i * 12), major = i % 5 === 0, r1 = 33, r2 = major ? 27 : 30;
+        mk('line', { x1: cx + r1 * Math.sin(a), y1: cy - r1 * Math.cos(a), x2: cx + r2 * Math.sin(a), y2: cy - r2 * Math.cos(a), 'class': major ? 'tick major' : 'tick', 'stroke-width': major ? 1.4 : 0.9 }, sub);
+      }
+      [30, 5, 10, 15, 20, 25].forEach((n) => {
+        const a = rad(n * 12), r = 19;
+        const t = mk('text', { x: cx + r * Math.sin(a), y: cy - r * Math.cos(a), 'class': 'sw-sub-num' }, sub);
+        t.textContent = String(n).padStart(2, '0');
+      });
+    }
+    buildSwDial();
 
     function renderFlipStopwatch() {
       const { h, m, s } = swParts();

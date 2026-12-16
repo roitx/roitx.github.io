@@ -47,5 +47,11 @@ Last updated: 2026-12-15
 - DB: my_ai_usage() (aaj ke 'ai' + 'gen' bucket ka sum, sirf apna). 'brain' aur 'tts' ginti me nahi.
 - Pro perks abhi: 4x AI limit, PRO badge + ring, naye features pehle. Premium notes Pro me shamil NAHI (alag kharide jate hain).
 
+## 16 Dec (icons, stopwatch, about)
+- Emoji hataye: plans.html, profile.html (PRO badge, plan card) aur js/pro-nudge.js me 👑/⚡/🚀 ki jagah apne inline SVG (taj, bijli, sitara). Naye UI me emoji mat lagana, SVG use karna.
+- study-timer.html: stopwatch ka minimal view ab analog dial hai (60 nishaan, ank, ghoomta second hand `#sw-hand`, chhota 30-minute dial `#sw-sub-hand`, MM:SS.cs). `buildSwDial()` dial ek baar banata hai. Timer ring aur Flip/Wall views jaise the waise. Rang `var(--accent)` se.
+- about.html: "Zaroori suchna" card + FAQ: owner 12th (Inter) boards ki taiyari me; updates dheere; site May-June 2027 se poori tarah dobara active. Saal user ne 2026 likha tha par aaj Dec 2026 hai, isliye 2027 rakha (user se confirm karna).
+- Dhyan: boards ke dauran plan payments ka approval 1-2 din se zyada ho sakta hai; plans.html ke niyam me samay badalna ho to wahin badlo.
+
 ## Dhyan rakho
 - Secrets (VAPID private key, CRON_SECRET) kabhi repo ya chat me mat daalo.
