@@ -42,6 +42,9 @@
         .banner.hide { display: none; }
         .perks { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.88rem; line-height: 1.9; }
         .perks li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+        .rules { margin: 10px 0 0; padding-left: 18px; font-size: 0.82rem; line-height: 1.6; color: var(--text-muted); }
+        .rules li { margin-bottom: 6px; }
+        .rules a { color: var(--accent-cyan); }
         .opt {
             display: flex; justify-content: space-between; align-items: center; gap: 10px;
             padding: 14px; border-radius: 14px; margin-top: 10px;
@@ -98,6 +101,18 @@
         </ul>
         <div id="options"></div>
         <p class="small" style="margin-top:12px">Payment ke baad aapka UTR admin verify karta hai. Aam taur par 1-2 din lagte hain, aur verify hote hi aapko notification milti hai.</p>
+    </div>
+
+    <div class="card">
+        <b>Niyam (payment se pehle padh lein)</b>
+        <ul class="rules">
+            <li>Payment seedha UPI se hota hai. Hum sirf aapka UTR number rakhte hain, bank ya card ki koi detail nahi.</li>
+            <li>Admin UTR ko bank me dekhkar verify karta hai. Aam taur par 1-2 din lagte hain. Verify hone par Pro chalu hota hai aur notification aati hai.</li>
+            <li>Pro Monthly 31 din aur Yearly 366 din chalta hai, verify hone ke din se. Chalte plan me naya payment karne par samay uske baad se jodta hai.</li>
+            <li><b>Refund:</b> verify hone ke baad payment wapas nahi hota. Sirf galat amount ya ek hi plan ke liye do baar payment hone par poora paisa wapas milega.</li>
+            <li>Galti ya pareshani ho to <a href="mailto:legal@roitx.dpdns.org?subject=Roitx%20Pro%20payment">legal@roitx.dpdns.org</a> par UTR ke saath likhein.</li>
+            <li>Agar aap 18 saal se kam ke hain, to payment apne mata-pita ya guardian ki ijazat se karein.</li>
+        </ul>
     </div>
 
     <div class="card" id="ordersCard" style="display:none">
